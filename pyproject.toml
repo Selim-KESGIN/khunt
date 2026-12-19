@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "kscan"
+name = "khunt"
 version = "0.1.0"
 description = "LLM-free code intelligence for Python: 26 deterministic analyzers, BM25 search, SARIF/CI integration, YAML rule library"
 readme = "README.md"
@@ -55,7 +55,7 @@ embeddings = [
 kscan = "kscan.entry:main"
 
 [project.urls]
-Homepage = "https://github.com/Selim-KESGIN/kscan"
+Homepage = "https://github.com/Selim-KESGIN/khunt"
 
 [tool.setuptools.packages.find]
 include = ["kscan*"]
