@@ -12,11 +12,11 @@ from profiles import ProfileManager
 def _profile_list(fmt: OutputFormatter, pm: Any, args: Any) -> int:
     profiles = pm.list()
     if not profiles:
-        fmt.print_info("Henuz profil yok.")
+        fmt.print_info("Henuz profil none.")
         return 0
 
     table = Table(title="Projeler")
-    table.add_column("Aktif", style="green")
+    table.add_column("Active", style="green")
     table.add_column("Ad", style="cyan")
     table.add_column("Yol", style="white")
     table.add_column("Chunk", style="dim")
@@ -63,9 +63,9 @@ def _profile_current(fmt: OutputFormatter, pm: Any, args: Any) -> int:
     cur = pm.current
     if cur:
         meta = pm.get(cur)
-        fmt.print_info(f"Aktif: {cur} → {meta.get('project_path', '?')}")
+        fmt.print_info(f"Active: {cur} → {meta.get('project_path', '?')}")
     else:
-        fmt.print_info("Aktif profil yok.")
+        fmt.print_info("Active profil none.")
     return 0
 
 

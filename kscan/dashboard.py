@@ -12,7 +12,7 @@ Bilesenler:
   - Risk matrix (churn × complexity)
   - Overall health score (0-100)
 
-Kullanim:
+Usage:
     dash = HealthDashboard()
     dash.show()
     dash.export_json("health_report.json")
@@ -27,11 +27,11 @@ logger = logging.getLogger(__name__)
 
 
 class HealthDashboard:
-    """Proje saglik gostergesi.
+    """Proje health gostergesi.
 
-    Tum analiz modullerini birlestirir:
+    Tum analysis modullerini combines:
       - reviewer, bug_scanner, patterns, depgraph, insights, git_intel
-    Tek bir Rich dashboard'da gorsellestirir.
+    Tek a Rich dashboard'da gorsellestirir.
     """
 
     def __init__(self, meta_path: str = "./data/code_metadata.json") -> None:
@@ -44,7 +44,7 @@ class HealthDashboard:
             with open(self.meta_path, "r", encoding="utf-8") as f:
                 self._meta = json.load(f)
         except Exception as e:
-            logger.error(f"Metadata yuklenemedi: {e}")
+            logger.error(f"Metadata could not be loaded: {e}")
             return False
         self._loaded = True
         return True
@@ -146,7 +146,7 @@ class HealthDashboard:
     # ------------------------------------------------------------------
 
     def compute_score(self) -> Dict[str, Any]:
-        """0-100 arasi genel saglik skoru."""
+        """0-100 between genel health score."""
         stats = self._collect_stats()
         review = self._collect_review()
         bugs = self._collect_bugs()
@@ -154,20 +154,20 @@ class HealthDashboard:
 
         score = 100.0
 
-        # Reviewer skoru (%40 agirlik)
+        # Reviewer score (%40 weight)
         avg_func = review.get("avg_func_score", 100)
         score -= (100 - avg_func) * 0.4
 
-        # Bug skoru (%30 agirlik)
+        # Bug score (%30 weight)
         bug_risk = bugs.get("risk_score", 0)
         score -= min(bug_risk * 0.3, 30)
 
-        # Complexity skew (%20 agirlik)
+        # Complexity skew (%20 weight)
         avg_cc = stats.get("avg_complexity", 3)
         if avg_cc > 5:
             score -= min((avg_cc - 5) * 3, 20)
 
-        # Anti-patterns (%10 agirlik)
+        # Anti-patterns (%10 weight)
         ap_count = patterns.get("anti_patterns", 0)
         score -= min(ap_count * 2, 10)
 
@@ -287,5 +287,5 @@ class HealthDashboard:
             "hours": {k: round(v, 1) for k, v in debt.items()},
             "total_hours": round(total, 1),
             "total_days": round(total / 8, 1),
-            "priority": ("✅ Dusuk" if total < 8 else "🟡 Orta" if total < 24 else "🔴 Yuksek"),
+            "priority": ("✅ Low" if total < 8 else "🟡 Medium" if total < 24 else "🔴 High"),
         }

@@ -1,15 +1,15 @@
 """
 Custom Rule Engine — Faz 17.
-Kullanici tanimli kural motoru. YAML/JSON formatinda kural yazimi,
+Kullanici tanimli rule motoru. YAML/JSON formatinda rule yazimi,
 testing, import/export.
 
-Kural tipleri:
+Rule tipleri:
   - regex: duz regex eslesmesi
   - ast_pattern: AST yapi eslesmesi
-  - keyword: anahtar kelime taramasi
-  - composite: birden fazla alt kuralin AND/OR birlestirimi
+  - keyword: key word scan
+  - composite: an AND/OR combination of multiple sub-rules
 
-Ornek kural (JSON):
+Ornek rule (JSON):
   {{
     "rules": [
       {{
@@ -25,7 +25,7 @@ Ornek kural (JSON):
     ]
   }}
 
-Kullanim:
+Usage:
     engine = CustomRuleEngine()
     engine.load_builtin()
     engine.load_file("my_rules.json")
@@ -45,7 +45,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class CustomRule:
-    """Kullanici tanimli kural."""
+    """Kullanici tanimli rule."""
 
     rule_id: str
     severity: str  # error, warning, info
@@ -58,13 +58,13 @@ class CustomRule:
     sub_rules: List["CustomRule"] = field(default_factory=list)
     logic: str = "AND"  # composite rules: AND/OR
     enabled: bool = True
-    max_matches: int = 0  # 0 = sinirsiz; kural basina dosya basina ust sinir
+    max_matches: int = 0  # 0 = sinirsiz; rule basina file basina ust sinir
 
 
 class CustomRuleEngine:
-    """Kullanici tanimli kural motoru."""
+    """Kullanici tanimli rule motoru."""
 
-    # Built-in kurallar
+    # Built-in rules
     BUILTIN_RULES = [
         CustomRule(
             rule_id="BUILTIN-NO-PRINT-DEBUG",
@@ -122,14 +122,14 @@ class CustomRuleEngine:
         self._rules: List[CustomRule] = []
 
     def load_builtin(self) -> None:
-        """Built-in kurallari yukle."""
+        """Built-in rules yukle."""
         self._rules.extend(self.BUILTIN_RULES)
 
     def load_file(self, path: str) -> bool:
-        """YAML/JSON dosyasindan kural yukle."""
+        """YAML/JSON dosyasindan rule yukle."""
         p = Path(path)
         if not p.exists():
-            logger.warning(f"Kural dosyasi bulunamadi: {path}")
+            logger.warning(f"Rule dosyasi bulunamadi: {path}")
             return False
         try:
             with open(p, "r", encoding="utf-8") as f:
@@ -140,35 +140,35 @@ class CustomRuleEngine:
                 else:
                     data = json.load(f)
             count = self._parse_rules(data.get("rules", []))
-            logger.info(f"{count} kural yuklendi: {path}")
+            logger.info(f"{count} rule yuklendi: {path}")
             return True
         except Exception as e:
-            logger.error(f"Kural yukleme hatasi: {e}")
+            logger.error(f"Rule yukleme error: {e}")
             return False
 
     def load_dir(self, path: str) -> int:
-        """Dizindeki tum kural dosyalarini yukler (kitaplik).
+        """Dizindeki tum rule dosyalarini yukler (kitaplik).
 
-        *.yaml / *.yml / *.json; sirali (deterministik). Donus: yuklenen
-        kural adedi. Bozuk dosya uzerine gecilir (kayit tutulur, digerleri
+        *.yaml / *.yml / *.json; sirali (deterministik). Donus: loaded
+        rule adedi. Bozuk file uzerine gecilir (kayit tutulur, digerleri
         yuklenmeye devam eder).
         """
         p = Path(path)
         if not p.is_dir():
-            logger.warning(f"Kural dizini bulunamadi: {path}")
+            logger.warning(f"Rule dizini bulunamadi: {path}")
             return 0
         toplam = 0
-        for dosya in sorted(p.iterdir()):
-            if dosya.suffix in (".yaml", ".yml", ".json") and dosya.is_file():
+        for file in sorted(p.iterdir()):
+            if file.suffix in (".yaml", ".yml", ".json") and file.is_file():
                 before = len(self._rules)
-                if self.load_file(str(dosya)):
+                if self.load_file(str(file)):
                     toplam += len(self._rules) - before
                 else:
-                    logger.error(f"Kural dosyasi atlandi: {dosya}")
+                    logger.error(f"Rule dosyasi skipped: {file}")
         return toplam
 
     def load_json(self, rules_json: str) -> int:
-        """JSON string'den kural yukle."""
+        """JSON string'den rule yukle."""
         data = json.loads(rules_json)
         return self._parse_rules(data.get("rules", []))
 
@@ -210,7 +210,7 @@ class CustomRuleEngine:
         return count
 
     def scan(self, text: str, file_path: str = "") -> List[Dict[str, Any]]:
-        """Metni tum kurallarla tara (kural basina TUM eslesmeler)."""
+        """Metni tum kurallarla tara (rule basina TUM eslesmeler)."""
         findings: List[Dict[str, Any]] = []
         filename = Path(file_path).name if file_path else ""
 
@@ -233,13 +233,13 @@ class CustomRuleEngine:
     }
 
     def _eval_regex(self, rule: CustomRule, text: str, file_path: str) -> List[Dict[str, Any]]:
-        bulgular: List[Dict[str, Any]] = []
+        findings: List[Dict[str, Any]] = []
         try:
             for m in re.finditer(rule.pattern, text, re.MULTILINE):
-                if rule.max_matches and len(bulgular) >= rule.max_matches:
+                if rule.max_matches and len(findings) >= rule.max_matches:
                     break
                 line_no = text[: m.start()].count("\n") + 1
-                bulgular.append(
+                findings.append(
                     {
                         "rule_id": rule.rule_id,
                         "severity": rule.severity,
@@ -253,10 +253,10 @@ class CustomRuleEngine:
                 )
         except re.error:
             logger.debug(f"Invalid regex in rule {rule.rule_id}")
-        return bulgular
+        return findings
 
     def _eval_keyword(self, rule: CustomRule, text: str, file_path: str) -> List[Dict[str, Any]]:
-        bulgular: List[Dict[str, Any]] = []
+        findings: List[Dict[str, Any]] = []
         keywords = [k.strip() for k in rule.pattern.split(",") if k.strip()]
         text_lower = text.lower()
         for kw in keywords:
@@ -267,7 +267,7 @@ class CustomRuleEngine:
                 if idx < 0:
                     break
                 line_no = text_lower[:idx].count("\n") + 1
-                bulgular.append(
+                findings.append(
                     {
                         "rule_id": rule.rule_id,
                         "severity": rule.severity,
@@ -280,22 +280,22 @@ class CustomRuleEngine:
                     }
                 )
                 baslangic = idx + 1
-                if rule.max_matches and len(bulgular) >= rule.max_matches:
+                if rule.max_matches and len(findings) >= rule.max_matches:
                     break
-            if rule.max_matches and len(bulgular) >= rule.max_matches:
+            if rule.max_matches and len(findings) >= rule.max_matches:
                 break
-        return bulgular
+        return findings
 
     def _eval_ast(self, rule: CustomRule, text: str, file_path: str) -> List[Dict[str, Any]]:
-        bulgular: List[Dict[str, Any]] = []
+        findings: List[Dict[str, Any]] = []
         try:
             tree = ast_module.parse(text)
             pattern = rule.pattern  # AST node type: "Call", "Assign", etc.
             for node in ast_module.walk(tree):
-                if rule.max_matches and len(bulgular) >= rule.max_matches:
+                if rule.max_matches and len(findings) >= rule.max_matches:
                     break
                 if type(node).__name__ == pattern:
-                    bulgular.append(
+                    findings.append(
                         {
                             "rule_id": rule.rule_id,
                             "severity": rule.severity,
@@ -309,7 +309,7 @@ class CustomRuleEngine:
                     )
         except SyntaxError:
             pass
-        return bulgular
+        return findings
 
     def _eval_composite(self, rule: CustomRule, text: str, file_path: str) -> List[Dict[str, Any]]:
         sub_results: List[bool] = []
@@ -346,21 +346,21 @@ class CustomRuleEngine:
         return fnmatch.fnmatch(filename, file_filter)
 
     def test_rule(self, rule_id: str, test_code: str, file_path: str = "test.py") -> Dict[str, Any]:
-        """Tek bir kurali test et."""
+        """Tek a rule test et."""
         for rule in self._rules:
             if rule.rule_id == rule_id:
                 eval_fn = self._RULE_EVALUATORS.get(rule.rule_type)
-                bulgular = eval_fn(self, rule, test_code, file_path) if eval_fn else []
+                findings = eval_fn(self, rule, test_code, file_path) if eval_fn else []
                 return {
                     "rule_id": rule_id,
-                    "triggered": len(bulgular) > 0,
-                    "finding": bulgular[0] if bulgular else None,
-                    "bulgu_sayisi": len(bulgular),
+                    "triggered": len(findings) > 0,
+                    "finding": findings[0] if findings else None,
+                    "bulgu_sayisi": len(findings),
                 }
         return {"error": f"Rule '{rule_id}' not found"}
 
     def export_rules(self, path: str) -> str:
-        """Tum kurallari JSON dosyasina aktar."""
+        """Tum rules JSON dosyasina aktar."""
         rules_data = {
             "rules": [
                 {
@@ -384,7 +384,7 @@ class CustomRuleEngine:
         return str(p)
 
     def list_rules(self) -> List[Dict[str, Any]]:
-        """Tum kurallari listele."""
+        """Tum rules listele."""
         return [
             {
                 "id": r.rule_id,

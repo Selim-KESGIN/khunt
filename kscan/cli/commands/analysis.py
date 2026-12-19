@@ -1,4 +1,4 @@
-"""Code-RAG Pro - Analiz komutlari.
+"""Code-RAG Pro - Analysis komutlari.
 
 Kapsam: report, review, smart-risk, patterns, insights, autodoc,
 standards, analyze, chain, enrich, trend, validate, full-scan,
@@ -245,12 +245,12 @@ def register_subparsers(subparsers: Any) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Komut fonksiyonlari
+# Komut functions
 # ---------------------------------------------------------------------------
 
 
 def cmd_report(args: argparse.Namespace) -> int:
-    """Detayli analiz raporu."""
+    """Detayli analysis report."""
     fmt = OutputFormatter()
     try:
 
@@ -265,12 +265,12 @@ def cmd_report(args: argparse.Namespace) -> int:
             print(_json.dumps(report, indent=2, ensure_ascii=False))
         elif args.output:
             Path(args.output).write_text(report, encoding="utf-8")
-            fmt.print_success(f"Rapor kaydedildi: {args.output}")
+            fmt.print_success(f"Report kaydedildi: {args.output}")
         else:
             fmt.console.print(report)
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
@@ -311,7 +311,7 @@ def cmd_review(args: argparse.Namespace) -> int:
                     fmt.console.print(f"    🔴 {f['name']}(): {f['score']}/100")
             return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
@@ -344,7 +344,7 @@ def cmd_smartrisk(args: argparse.Namespace) -> int:
         fmt.console.print(f"  [dim]{score['summary']}[/dim]")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
@@ -374,7 +374,7 @@ def cmd_patterns(args: argparse.Namespace) -> int:
                 )
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
@@ -407,7 +407,7 @@ def cmd_insights(args: argparse.Namespace) -> int:
                 )
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
@@ -433,7 +433,7 @@ def cmd_docs(args: argparse.Namespace) -> int:
             fmt.console.print(docs)
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
@@ -478,12 +478,12 @@ def cmd_standards(args: argparse.Namespace) -> int:
             fmt.console.print(f"  {icon} [{v.rule_id}] {v.message[:80]}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def cmd_analyze(args: argparse.Namespace) -> int:
-    """Cross-analyzer analiz."""
+    """Cross-analyzer analysis."""
     fmt = OutputFormatter()
     try:
 
@@ -515,12 +515,12 @@ def cmd_analyze(args: argparse.Namespace) -> int:
             fmt.console.print(f"  Risk: {result['combined_risk']} ({result['risk_level']})")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def cmd_chain(args: argparse.Namespace) -> int:
-    """Kural zinciri."""
+    """Rule chain."""
     fmt = OutputFormatter()
     try:
 
@@ -544,12 +544,12 @@ def cmd_chain(args: argparse.Namespace) -> int:
             fmt.console.print("  [green]No rules triggered[/green]")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def cmd_enrich(args: argparse.Namespace) -> int:
-    """Zengin baglam analizi."""
+    """Zengin baglam analysis."""
     fmt = OutputFormatter()
     try:
 
@@ -570,7 +570,7 @@ def cmd_enrich(args: argparse.Namespace) -> int:
                 fmt.console.print(f"  {name}: {data.get('score', '?')}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
@@ -593,12 +593,12 @@ def cmd_trend(args: argparse.Namespace) -> int:
                 fmt.console.print(f"  {entry.get('timestamp', '?')}: {entry.get('score', '?')}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def cmd_validate(args: argparse.Namespace) -> int:
-    """Refactoring oneri dogrulama."""
+    """Refactoring suggestion dogrulama."""
     fmt = OutputFormatter()
     try:
 
@@ -618,16 +618,16 @@ def cmd_validate(args: argparse.Namespace) -> int:
                 fmt.console.print(f"  🔴 {issue}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def cmd_fullscan(args: argparse.Namespace) -> int:
     """Real full scan (26 analyzers).
 
-    `--fast` verilirse eski 5 cross-risk analizor calisir.
-    quick-scan da bu fonksiyonu cagirir; o namespace'te top_n/output/skip
-    tanimli olmayabilir -> getattr ile geri donuslu varsayilanlar.
+    `--fast` verilirse old 5 cross-risk analizor calisir.
+    quick-scan da bu function cagirir; o namespace'te top_n/output/skip
+    may not be defined in that namespace -> fallback defaults via getattr.
     """
     import os
 
@@ -658,15 +658,15 @@ def cmd_fullscan(args: argparse.Namespace) -> int:
         if base_ref:
             diff_sonu = _diff_py_files(args.path, base_ref)
             if diff_sonu is None:
-                fmt.print_error(f"Diff modu: proje bir git deposu degil: {args.path}")
+                fmt.print_error(f"diff mode: project is not a git repository: {args.path}")
                 return 1
             diff_dosyalar = diff_sonu
             if not diff_dosyalar:
-                fmt.print_info("Diff modu: degisen .py dosya yok — tam (normal) tarama yapilacak")
+                fmt.print_info("Diff modu: degisen .py file none — tam (normal) scan yapilacak")
             else:
                 meta_ana = Path("./data/code_metadata.json")
                 if not meta_ana.exists():
-                    fmt.print_error("Diff modu: metadata yok — once `kscan index <proje>` calistirin")
+                    fmt.print_error("Diff modu: metadata none — once `kscan index <proje>` run")
                     return 1
                 meta_listesi = _json.loads(meta_ana.read_text(encoding="utf-8"))
                 kume = set(diff_dosyalar)
@@ -676,8 +676,8 @@ def cmd_fullscan(args: argparse.Namespace) -> int:
                     Path(diff_meta).write_text(_json.dumps(filtreli, ensure_ascii=False), encoding="utf-8")
                     meta_kullanim = diff_meta
                     fmt.print_info(
-                        f"Diff modu: {len(diff_dosyalar)} degisen .py dosya "
-                        f"({len(filtreli)} chunk) — yalniz bunlar tarama kapsaminda"
+                        f"Diff modu: {len(diff_dosyalar)} degisen .py file "
+                        f"({len(filtreli)} chunk) — yalniz bunlar scan kapsaminda"
                     )
                 else:
                     fmt.print_info("diff mode: changed files have no metadata pieces — running a full scan")
@@ -691,112 +691,112 @@ def cmd_fullscan(args: argparse.Namespace) -> int:
             use_cache=use_cache,
             meta_path=meta_kullanim,
         )
-        rapor = suite.run()
-        if "hata" in rapor:
-            fmt.print_error(rapor["hata"])
+        report = suite.run()
+        if "error" in report:
+            fmt.print_error(report["error"])
             return 1
 
         if diff_dosyalar:
-            rapor["diff"] = {
+            report["diff"] = {
                 "base": base_ref,
                 "dosya_sayisi": len(diff_dosyalar),
-                "dosyalar": [os.path.relpath(d, args.path) for d in diff_dosyalar],
+                "files": [os.path.relpath(d, args.path) for d in diff_dosyalar],
             }
 
-        # Rapor dosyasi: --output verilmediyse data/ altina yaz
+        # Report dosyasi: --output verilmediyse data/ altina yaz
         if output is None:
             from datetime import datetime as _dt
 
             output = f"./data/full_scan_{_dt.now().strftime('%Y%m%d_%H%M%S')}.json"
-        Path(output).write_text(_json.dumps(rapor, indent=2, ensure_ascii=False), encoding="utf-8")
+        Path(output).write_text(_json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
 
-        # SARIF bellek ici (baseline karsilastirmasi icin de lazim)
+        # SARIF in memory (also needed for baseline comparison)
         sarif = None
         try:
             from sarif_export import build_sarif
             from strictness import filter_by_strictness
 
-            sarif = build_sarif(rapor)
+            sarif = build_sarif(report)
             esik = int(getattr(args, "strictness", 1) or 1)
             if esik > 1:
                 once = len(sarif["runs"][0]["results"])
                 sarif["runs"][0]["results"] = filter_by_strictness(sarif["runs"][0]["results"], esik)
-                rapor["strictness"] = {
+                report["strictness"] = {
                     "esik": esik,
-                    "gosterilen": len(sarif["runs"][0]["results"]),
+                    "shown": len(sarif["runs"][0]["results"]),
                     "filtrelendi": once - len(sarif["runs"][0]["results"]),
                 }
             if diff_dosyalar:
-                # Diff modu: SARIF'e yalniz degisen dosyalardaki bulgular girer
-                # (proje seviyesi / dosyasiz bulgular diff denetimine girmez).
+                # Diff modu: SARIF'e yalniz degisen dosyalardaki findings girer
+                # (proje seviyesi / dosyasiz findings diff denetimine girmez).
                 kume = set(diff_dosyalar)
                 tutulacak = []
                 for r in sarif["runs"][0]["results"]:
                     art = r["locations"][0]["physicalLocation"]["artifactLocation"]
                     uri = str(art.get("uri", ""))
-                    mutlak = (
+                    absolute = (
                         os.path.normpath(os.path.join(args.path, uri))
                         if art.get("uriBaseId") == "ROOT"
                         else os.path.normpath(uri)
                     )
-                    if mutlak in kume:
+                    if absolute in kume:
                         tutulacak.append(r)
                 once = len(sarif["runs"][0]["results"])
                 sarif["runs"][0]["results"] = tutulacak
-                rapor["diff"]["sarif_filtre"] = {
+                report["diff"]["sarif_filtre"] = {
                     "toplam": once,
                     "degisen_dosyada": len(tutulacak),
                 }
         except ImportError as e:
-            fmt.print_error(f"SARIF disari modul yuklenemedi: {e}")
+            fmt.print_error(f"SARIF disari module could not be loaded: {e}")
 
         sarif_yolu = getattr(args, "sarif", None)
         if sarif_yolu is not None and sarif is not None:
             _write_sarif_dict(sarif, sarif_yolu or str(Path(output).with_suffix(".sarif")), fmt)
 
-        # Baseline kaydet (bu tarama = yeni referans)
+        # Baseline save (bu scan = new referans)
         if getattr(args, "save_baseline", None) is not None and sarif is not None:
             bl_yolu = getattr(args, "save_baseline") or "./data/baseline.json"
             Path(bl_yolu).parent.mkdir(parents=True, exist_ok=True)
             Path(bl_yolu).write_text(_json.dumps(sarif, indent=2, ensure_ascii=False), encoding="utf-8")
             fmt.print_success(f"Baseline kaydedildi: {bl_yolu}")
 
-        # Baseline karsilastirma (yeni sorunlar)
+        # Baseline karsilastirma (new problems)
         bl_begen = getattr(args, "baseline", None)
         if bl_begen is not None and sarif is not None:
             bl_yol = bl_begen or "./data/baseline.json"
             if not Path(bl_yol).exists():
-                fmt.print_error(f"Baseline dosyasi yok: {bl_yol} (once --save-baseline calistirin)")
+                fmt.print_error(f"Baseline dosyasi none: {bl_yol} (once --save-baseline run)")
                 return 1
             try:
                 from baseline_diff import diff_baselines
 
-                eski = _json.loads(Path(bl_yol).read_text(encoding="utf-8"))
-                rapor["baseline"] = diff_baselines(eski["runs"][0]["results"], sarif["runs"][0]["results"])
-                # rapor dosyasina geri yaz (baseline bolumu ile)
-                Path(output).write_text(_json.dumps(rapor, indent=2, ensure_ascii=False), encoding="utf-8")
-                fmt.console.print(f"\n[bold]📌 {rapor['baseline']['ozet']}[/bold]")
+                old = _json.loads(Path(bl_yol).read_text(encoding="utf-8"))
+                report["baseline"] = diff_baselines(old["runs"][0]["results"], sarif["runs"][0]["results"])
+                # write back to the report file (with the baseline section)
+                Path(output).write_text(_json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+                fmt.console.print(f"\n[bold]📌 {report['baseline']['summary']}[/bold]")
             except (KeyError, _json.JSONDecodeError) as e:
                 fmt.print_error(f"Baseline okunamadi: {e}")
                 return 1
 
         if diff_dosyalar:
-            # Diff bolumu (sarif_filtre dahil) rapor dosyasina geri yazilir
-            Path(output).write_text(_json.dumps(rapor, indent=2, ensure_ascii=False), encoding="utf-8")
+            # Diff bolumu (sarif_filtre dahil) report dosyasina back yazilir
+            Path(output).write_text(_json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
 
-        _print_fullscan_summary(rapor, fmt)
-        fmt.print_success(f"Tam tarama raporu: {output}")
+        _print_fullscan_summary(report, fmt)
+        fmt.print_success(f"Full scan report: {output}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def _diff_py_files(project: str, base_ref: str) -> list[str]:
-    """<base_ref>..calisma-agaci arasinda degisen .py dosyalarinin mutlak yolu.
+    """<base_ref>..calisma-tree between degisen .py dosyalarinin absolute yolu.
 
-    Git deponu degilse hata doner (None); degisiklik yoksa bos liste.
-    Untracked (yeni) dosyalar da kapsama alinir (pre-commit acisindan dogru).
+    Git deponu degilse error doner (None); degisiklik yoksa empty liste.
+    Untracked (new) files da kapsama alinir (pre-commit in terms of dogru).
     """
     import subprocess
 
@@ -820,18 +820,18 @@ def _diff_py_files(project: str, base_ref: str) -> list[str]:
     return [os.path.join(project, x) for x in sorted(degisen)]
 
 
-def _write_sarif_dict(sarif: dict, yol: str, fmt: OutputFormatter) -> None:
-    """Hazir SARIF 2.1.0 dokumanini dosyaya yazar (standart CI/IDE formati)."""
+def _write_sarif_dict(sarif: dict, path: str, fmt: OutputFormatter) -> None:
+    """Ready SARIF 2.1.0 dokumanini dosyaya author (standart CI/IDE formati)."""
     try:
-        Path(yol).parent.mkdir(parents=True, exist_ok=True)
-        Path(yol).write_text(_json.dumps(sarif, indent=2, ensure_ascii=False), encoding="utf-8")
-        fmt.print_success(f"SARIF raporu: {yol}")
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        Path(path).write_text(_json.dumps(sarif, indent=2, ensure_ascii=False), encoding="utf-8")
+        fmt.print_success(f"SARIF report: {path}")
     except OSError as e:
         fmt.print_error(f"SARIF yazilamadi: {e}")
 
 
 def _fullscan_fast(path: str, top_n: int, skip: list | None, output: str | None, fmt: OutputFormatter) -> int:
-    """Eski full-scan: yalniz 5 cross-risk analizor."""
+    """Old full-scan: yalniz 5 cross-risk analizor."""
     engine = RAGEngine()
     engine.index(path, glob_pattern="*.py")
     engine.load_index()
@@ -843,55 +843,55 @@ def _fullscan_fast(path: str, top_n: int, skip: list | None, output: str | None,
     results = ctx.analyze_all(top_n=top_n)
     if output:
         Path(output).write_text(_json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
-        fmt.print_success(f"Rapor kaydedildi: {output}")
+        fmt.print_success(f"Report kaydedildi: {output}")
     else:
-        fmt.console.print(f"\n[bold]🔍 Full Scan (fast, 5 analizor): {len(results)} bulgu[/bold]")
+        fmt.console.print(f"\n[bold]🔍 Full Scan (fast, 5 analizor): {len(results)} finding[/bold]")
         for i, r in enumerate(results[:top_n], 1):
             fmt.console.print(f"  [{i}] {r['function']} @ {r['file']}:{r['line']} " f"(risk:{r['combined_risk']})")
     return 0
 
 
-def _print_fullscan_summary(rapor: dict, fmt: OutputFormatter) -> None:
-    """Tam tarama sonucunu konsola ozet tablo olarak yazdirir."""
-    env = rapor.get("envanter", {})
+def _print_fullscan_summary(report: dict, fmt: OutputFormatter) -> None:
+    """Full scan sonucunu konsola summary tablo olarak yazdirir."""
+    env = report.get("inventory", {})
     sayac = env.get("durum_sayisi", {})
-    fmt.console.print(f"\n[bold]🔍 TAM TARAMA: {rapor.get('proje')}[/bold]")
-    idx = rapor.get("index", {})
-    fmt.console.print(f"  Index: {idx.get('dosya', 0)} dosya / {idx.get('chunk', 0)} chunk / {idx.get('sure_sn', 0)}sn")
+    fmt.console.print(f"\n[bold]🔍 Full scan: {report.get('proje')}[/bold]")
+    idx = report.get("index", {})
+    fmt.console.print(f"  Index: {idx.get('file', 0)} file / {idx.get('chunk', 0)} chunk / {idx.get('sure_sn', 0)}sn")
     fmt.console.print(
-        f"  Analizor durumu: ✅ {sayac.get('calisti', 0)} calisti | "
-        f"⚠️ {sayac.get('calistirilamadi', 0)} calistirilamadi | "
-        f"⏭️ {sayac.get('atlandi', 0)} atlandi | ℹ️ {sayac.get('not', 0)} not"
+        f"  Analizor state: ✅ {sayac.get('calisti', 0)} calisti | "
+        f"⚠️ {sayac.get('could not run', 0)} could not run | "
+        f"⏭️ {sayac.get('skipped', 0)} skipped | ℹ️ {sayac.get('not', 0)} not"
     )
-    cache = rapor.get("cache")
+    cache = report.get("cache")
     if cache and cache != "disabled":
         ikon = {"hit": "♻️", "miss": "🆕"}.get(cache, cache)
         fmt.console.print(f"  On bellek: {ikon} {cache} (kod degismedikce sonuc aninda doner)")
-    fmt.console.print(f"  Toplam sure: {rapor.get('suresi_sn', 0)}sn\n")
+    fmt.console.print(f"  Toplam sure: {report.get('suresi_sn', 0)}sn\n")
 
     for ad, v in env.get("liste", {}).items():
         ikon = {
             "calisti": "✅",
-            "calistirilamadi": "⚠️",
-            "atlandi": "⏭️",
+            "could not run": "⚠️",
+            "skipped": "⏭️",
             "not": "ℹ️",
-        }.get(v["durum"], "?")
+        }.get(v["state"], "?")
         not_ = (v.get("not") or "")[:90]
         fmt.console.print(f"  {ikon} {ad:<20} {not_}")
 
-    # En riskli fonksiyonlar (cross-risk)
-    cross = rapor.get("analizorler", {}).get("cross_risk_5", {})
-    fonk = cross.get("sonuc", {}).get("fonksiyonlar", []) if isinstance(cross.get("sonuc"), dict) else []
-    if fonk:
-        fmt.console.print("\n[bold]🔴 En riskli fonksiyonlar (5 cross-risk analizor):[/bold]")
-        for i, r in enumerate(fonk[:5], 1):
+    # En riskli functions (cross-risk)
+    cross = report.get("analizorler", {}).get("cross_risk_5", {})
+    func = cross.get("sonuc", {}).get("fonksiyonlar", []) if isinstance(cross.get("sonuc"), dict) else []
+    if func:
+        fmt.console.print("\n[bold]🔴 En riskli functions (5 cross-risk analizor):[/bold]")
+        for i, r in enumerate(func[:5], 1):
             fmt.console.print(
                 f"  [{i}] {r['function']} @ {r['file']}:{r['line']} (risk:{r['combined_risk']}, {r['risk_level']})"
             )
 
 
 def cmd_pdfreport(args: argparse.Namespace) -> int:
-    """PDF rapor olustur."""
+    """PDF report create."""
     fmt = OutputFormatter()
     try:
 
@@ -900,18 +900,18 @@ def cmd_pdfreport(args: argparse.Namespace) -> int:
             fmt.print_error("Metadata bulunamadi.")
             return 1
         gen.generate(args.output)  # type: ignore[attr-defined]
-        fmt.print_success(f"PDF rapor olusturuldu: {args.output}")
+        fmt.print_success(f"PDF report olusturuldu: {args.output}")
         if args.open_pdf:
 
             _sp.Popen(["open", args.output])
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def cmd_quickscan(args: argparse.Namespace) -> int:
-    """Hizli tarama + rapor."""
+    """Quick scan + report."""
     fmt = OutputFormatter()
 
     engine = RAGEngine()
@@ -930,7 +930,7 @@ def cmd_quickscan(args: argparse.Namespace) -> int:
         ctx = AnalyzerContext(skip=_parse_skip(args.skip))
         if ctx.load():
             results = ctx.analyze_all(top_n=10)
-            fmt.console.print(f"\n[bold]🔍 Quick Scan: {len(results)} bulgu[/bold]")
+            fmt.console.print(f"\n[bold]🔍 Quick Scan: {len(results)} finding[/bold]")
             for i, r in enumerate(results, 1):
                 fmt.console.print(f"  [{i}] {r['function']} @ {r['file']}:{r['line']}")
     except ImportError:
@@ -940,7 +940,7 @@ def cmd_quickscan(args: argparse.Namespace) -> int:
 
 
 def cmd_proreport(args: argparse.Namespace) -> int:
-    """Profesyonel cok formatli rapor."""
+    """Profesyonel multi-format report."""
     fmt = OutputFormatter()
     try:
 
@@ -948,10 +948,10 @@ def cmd_proreport(args: argparse.Namespace) -> int:
         report = gen.render(args.type, args.format)
         if args.output:
             Path(args.output).write_text(report, encoding="utf-8")
-            fmt.print_success(f"Rapor kaydedildi: {args.output}")
+            fmt.print_success(f"Report kaydedildi: {args.output}")
         else:
             fmt.console.print(report)
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1

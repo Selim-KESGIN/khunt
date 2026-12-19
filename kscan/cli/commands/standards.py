@@ -14,7 +14,7 @@ def cmd_standards(args: "argparse.Namespace") -> int:
     checker = StandardsChecker()
     violations = checker.check_all()
 
-    # Kural filtresi
+    # Rule filtresi
     if args.rules:
         rule_ids = {r.strip() for r in args.rules.split(",")}
         violations = [v for v in violations if v.rule_id in rule_ids]
@@ -54,10 +54,10 @@ def cmd_standards(args: "argparse.Namespace") -> int:
 
     fmt.console.print("\n[bold]📐 Coding Rules Compliance Report[/bold]")
     fmt.console.print(
-        f"  Taranan kural: {summary['total_rules_checked']} | " f"Toplam ihlal: {summary['total_violations']}"
+        f"  Taranan rule: {summary['total_rules_checked']} | " f"Toplam ihlal: {summary['total_violations']}"
     )
     fmt.console.print(
-        f"  Skor: [{_score_color(summary['score'])}]"
+        f"  Score: [{_score_color(summary['score'])}]"
         f"{summary['score']}/100 ({summary['grade']})"
         f"[/{_score_color(summary['score'])}]"
     )

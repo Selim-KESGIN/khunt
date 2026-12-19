@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """Code-RAG Pro — Interaktif REPL (Read-Eval-Print Loop).
 
-Terminal uzerinden RAG sorgulari yapmaniza olanak tanir.
-Kullanici girdisi prompt injection'a karsi korunmustur.
+Terminal uzerinden RAG queries yapmaniza olanak tanir.
+Kullanici input prompt injection'a karsi korunmustur.
 
 Usage:
     python cli.py repl
-    veya:
+    or:
     python repl.py
 
 Komutlar:
-    <sorgu>              Arama yapar (BM25 + Vector)
-    ask <soru>           RAG: ara + LLM yanit
+    <query>              Search yapar (BM25 + Vector)
+    ask <question>           RAG: ara + LLM answer
     stats                Index istatistikleri
-    history              Sorgu gecmisi
+    history              Query history
     help                 Komut listesi
     quit / exit / Ctrl+D Cikis
 """
@@ -38,7 +38,7 @@ BANNER = (
     "║     Code-RAG Pro — Interaktif REPL      ║\n"
     "╚══════════════════════════════════════════╝\n"
     "\n"
-    "Komutlar: ask <soru>, stats, history, help, quit\n"
+    "Komutlar: ask <question>, stats, history, help, quit\n"
     "───────────────────────────────────────────\n"
 )
 
@@ -53,7 +53,7 @@ def _safe_query(query: str) -> str:
 
 
 def _do_search(query: str, engine: RAGEngine) -> None:
-    """Arama yapar."""
+    """Search yapar."""
     safe_q = _safe_query(query)
     if not safe_q:
         return
@@ -63,7 +63,7 @@ def _do_search(query: str, engine: RAGEngine) -> None:
 
 
 def _do_ask(query: str, engine: RAGEngine) -> None:
-    """RAG soru-cevap yapar."""
+    """RAG question-answer yapar."""
     safe_q = _safe_query(query)
     if not safe_q:
         return
@@ -76,41 +76,41 @@ def _do_ask(query: str, engine: RAGEngine) -> None:
 
 
 def _do_stats(engine: RAGEngine) -> None:
-    """Index istatistiklerini gosterir."""
+    """Index istatistiklerini shows."""
     stats = engine.stats()
     fmt.print_index_stats(stats)
 
 
 def _do_history() -> None:
-    """Sorgu gecmisini gosterir."""
+    """Query historyni shows."""
     if not HISTORY:
-        fmt.print_info("Sorgu gecmisi bos.")
+        fmt.print_info("Query history empty.")
         return
     for i, entry in enumerate(HISTORY, 1):
         fmt.print_info(f"  {i}. {entry}")
 
 
 def _do_help() -> None:
-    """Yardim mesajini gosterir."""
+    """Yardim mesajini shows."""
     fmt.print_info("""
 Komutlar:
-  <sorgu>            Kod arar (BM25 + Vector hibrit arama)
-  ask <soru>         RAG: ara + LLM ile yanit
+  <query>            Kod searches (BM25 + Vector hibrit search)
+  ask <question>         RAG: search + answer with the LLM
   stats              Index istatistikleri
-  history            Sorgu gecmisi
+  history            Query history
   help               Bu mesaj
   quit / exit        Cikis
 """)
 
 
 def main() -> int:
-    """REPL ana dongusu."""
+    """REPL main dongusu."""
     get_config()
     engine = RAGEngine()
 
     try:
         if not engine.load_index():
-            fmt.print_error("Index bulunamadi! Once 'python cli.py index /path' calistirin.")
+            fmt.print_error("Index bulunamadi! Once 'python cli.py index /path' run.")
             return 1
 
         print(BANNER)

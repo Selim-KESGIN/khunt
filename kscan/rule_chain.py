@@ -1,13 +1,13 @@
 """
 Rule Chain Engine — Faz 2.2.
-YAML/JSON tabanli zincir kurallar ile cross-analyzer tespit.
+Cross-analyzer detection with YAML/JSON-based chained rules.
 
-Birden fazla analizor sonucunu birlestiren kural zincirleri:
-  - "Hem SQL injection var hem churn yuksek" → CRITICAL
-  - "Complexity > 15 VE test yok VE 3+ kisi degistirmis" → HIGH
-  - "God class VE bug var VE churn yuksek" → CRITICAL
+Rule chains that combine results from multiple analyzers:
+  - "Hem SQL injection var hem churn high" → CRITICAL
+  - "Complexity > 15 VE test none VE 3+ kisi degistirmis" → HIGH
+  - "God class VE bug var VE churn high" → CRITICAL
 
-Kullanim:
+Usage:
     engine = RuleChainEngine()
     engine.load_rules("rules.yaml")
     findings = engine.evaluate(analyzer_context, "generate")
@@ -24,30 +24,30 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class ChainCondition:
-    """Tek bir kural zinciri kosulu."""
+    """Tek a rule chain condition."""
 
-    analyzer: str  # analyzer adi (bug_scanner, reviewer, etc.)
-    field: str  # dot.notasyon ile alan (details.total_bugs)
+    analyzer: str  # analyzer name (bug_scanner, reviewer, etc.)
+    field: str  # field in dot notation (details.total_bugs)
     op: str  # operator: eq, neq, gt, gte, lt, lte, contains, regex
-    value: Any  # karsilastirma degeri
+    value: Any  # karsilastirma value
 
 
 @dataclass
 class ChainRule:
-    """Birden fazla kosulun birlestigi kural."""
+    """A rule where multiple conditions are combined."""
 
     rule_id: str
     conditions: List[ChainCondition]
     severity: str  # critical, high, medium, low, info
-    logic: str = "AND"  # AND (tum kosullar) veya OR (herhangi biri)
+    logic: str = "AND"  # AND (all conditions) or OR (any one)
     message: str = ""
     recommendation: str = ""
 
 
 class RuleChainEngine:
-    """Kural zinciri motoru. Analizor sonuclarini birlestirir."""
+    """Rule chain motoru. Analizor sonuclarini combines."""
 
-    # Built-in kural zincirleri
+    # Built-in rule zincirleri
     BUILTIN_RULES = [
         ChainRule(
             rule_id="CRITICAL-SQL-CHURN",
@@ -111,11 +111,11 @@ class RuleChainEngine:
         self._rules: List[ChainRule] = list(self.BUILTIN_RULES)
 
     def load_rules(self, path: str) -> bool:
-        """YAML/JSON dosyasindan kural yukle."""
+        """YAML/JSON dosyasindan rule yukle."""
         try:
             p = Path(path)
             if not p.exists():
-                logger.warning(f"Kural dosyasi bulunamadi: {path}")
+                logger.warning(f"Rule dosyasi bulunamadi: {path}")
                 return False
 
             with open(p, "r", encoding="utf-8") as f:
@@ -138,14 +138,14 @@ class RuleChainEngine:
                 )
                 self._rules.append(rule)
 
-            logger.info(f"{len(data.get('rules', []))} kural yuklendi: {path}")
+            logger.info(f"{len(data.get('rules', []))} rule yuklendi: {path}")
             return True
         except Exception as e:
-            logger.error(f"Kural yukleme hatasi: {e}")
+            logger.error(f"Rule yukleme error: {e}")
             return False
 
     def _get_field(self, data: Dict[str, Any], field_path: str) -> Any:
-        """dot.notasyon ile nested dict'ten deger al."""
+        """Get a value from a nested dict using dot notation."""
         parts = field_path.split(".")
         current = data
         for part in parts:
@@ -156,7 +156,7 @@ class RuleChainEngine:
         return current
 
     def _check_condition(self, condition: ChainCondition, context: Dict[str, Any]) -> bool:
-        """Tek bir kosulu kontrol et."""
+        """Tek a condition kontrol et."""
         analyzer_data = context.get("analyzers", {}).get(condition.analyzer, {})
         actual = self._get_field(analyzer_data, condition.field)
 
@@ -192,7 +192,7 @@ class RuleChainEngine:
         return bool(re.search(str(expected), str(actual)))
 
     def evaluate(self, context: Dict[str, Any]) -> List[Dict[str, Any]]:
-        """Tum kurallari context'e karsi degerlendir."""
+        """Tum rules context'e karsi degerlendir."""
         findings = []
 
         for rule in self._rules:
@@ -221,7 +221,7 @@ class RuleChainEngine:
         return findings
 
     def save_rules(self, path: str) -> str:
-        """Mevcut kurallari JSON dosyasina kaydet."""
+        """Mevcut rules JSON dosyasina save."""
         rules_data = {
             "rules": [
                 {

@@ -7,7 +7,7 @@ from output_formatter import OutputFormatter
 
 
 def cmd_pdfreport(args: "argparse.Namespace") -> int:
-    """Professional PDF raporu olusturur."""
+    """Professional PDF report creates."""
     fmt = OutputFormatter()
     try:
         from pdf_report import PDFReportGenerator
@@ -19,7 +19,7 @@ def cmd_pdfreport(args: "argparse.Namespace") -> int:
         path = gen.save(args.output)
 
         size_kb = Path(path).stat().st_size / 1024
-        fmt.print_success(f"PDF raporu olusturuldu: {path} ({size_kb:.0f} KB)")
+        fmt.print_success(f"PDF report olusturuldu: {path} ({size_kb:.0f} KB)")
 
         if args.open_pdf:
             import subprocess as _sp
@@ -28,7 +28,7 @@ def cmd_pdfreport(args: "argparse.Namespace") -> int:
 
         return 0
     except ImportError as e:  # noqa: F841
-        fmt.print_error("reportlab yuklu degil: pip install reportlab")
+        fmt.print_error("reportlab is not installed: pip install reportlab")
         return 1
     except Exception as e:
         fmt.print_error(f"PDF olusturulamadi: {e}")

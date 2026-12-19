@@ -3,14 +3,14 @@ LLM Prompt Engine — Faz 8.
 Prompt template library, structured output, few-shot examples,
 hallucination detection ve grounding.
 
-Her analiz turu icin optimize edilmis prompt sablonlari:
-  - Code review: yapisal analiz, skorlama
-  - Bug fix: hedefe yonelik duzeltme
+Prompt templates optimized for each analysis type:
+  - Code review: yapisal analysis, skorlama
+  - Bug fix: target yonelik duzeltme
   - Refactoring: davranis korunarak iyilestirme
-  - Security: taint-aware guvenlik analizi
+  - Security: taint-aware guvenlik analysis
   - Documentation: otomatik docstring uretimi
 
-Kullanim:
+Usage:
     pe = PromptEngine()
     prompt = pe.build("code_review", context={"code": "...", "language": "python"})
     result = pe.ground_check(llm_response, metadata_chunks)
@@ -47,10 +47,10 @@ def sanitize_user_input(query: str) -> str:
     """Kullanici girdisini prompt injection'a karsi kontrol et.
 
     Args:
-        query: Kullanici sorgusu.
+        query: Kullanici query.
 
     Returns:
-        Temizlenmis sorgu (boyle bir tehdit yoksa orijinal).
+        Temizlenmis query (boyle a tehdit yoksa orijinal).
 
     Raises:
         PromptInjectionError: Injection pattern'i tespit edildiyse.
@@ -65,7 +65,7 @@ def sanitize_user_input(query: str) -> str:
 
 
 class PromptTemplate:
-    """Tek bir prompt sablonu."""
+    """Tek a prompt sablonu."""
 
     def __init__(
         self,
@@ -86,7 +86,7 @@ class PromptTemplate:
         self.max_tokens = max_tokens
 
     def render(self, **kwargs: Any) -> str:
-        """Degiskenleri template'e gom."""
+        """Variables template'e gom."""
         result = self.user_template
         for key, value in kwargs.items():
             result = result.replace("{" + key + "}", str(value))
@@ -265,12 +265,12 @@ class PromptEngine:
         return self.TEMPLATES.get(name)
 
     def build(self, template_name: str, sanitize: bool = True, **kwargs: Any) -> Dict[str, Any]:
-        """Template render edip LLM cagrisi icin hazirla.
+        """Render the template and prepare it for the LLM call.
 
         Args:
-            template_name: Template ismi.
-            sanitize: True ise kullanici girdisi prompt injection'a karsi kontrol edilir.
-            **kwargs: Template degiskenleri.
+            template_name: Template name.
+            sanitize: True ise kullanici input prompt injection'a karsi kontrol edilir.
+            **kwargs: Template variables.
         """
         tmpl = self.get_template(template_name)
         if not tmpl:
@@ -295,7 +295,7 @@ class PromptEngine:
         }
 
     def ground_check(self, response: str, metadata_chunks: List[Dict[str, Any]]) -> Dict[str, Any]:
-        """LLM yanitindaki dosya:satir referanslarini indeksle dogrula.
+        """LLM yanitindaki file:line referanslarini indeksle dogrula.
 
         Returns:
             grounding_score (0-1): kac referansin dogru oldugu
@@ -339,7 +339,7 @@ class PromptEngine:
         }
 
     def extract_json(self, response: str) -> Optional[Dict[str, Any]]:
-        """LLM yanitindan JSON cikarmaya calis (cok asamali fallback)."""
+        """LLM yanitindan JSON cikarmaya calis (many asamali fallback)."""
         import re
 
         # 1. JSON code block
@@ -365,12 +365,12 @@ class PromptEngine:
         response: str,
         expected_structure: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
-        """Yanitin halusinasyon riskini degerlendir.
+        """Answer halusinasyon riskini degerlendir.
 
         Kontroller:
-          - Yanit bos mu?
+          - Answer empty mu?
           - JSON parse edilebiliyor mu? (JSON bekleniyorsa)
-          - Cok kisa mi? (< 20 karakter)
+          - Many short mi? (< 20 karakter)
           - Tekrar eden cumle var mi?
         """
         checks = {}

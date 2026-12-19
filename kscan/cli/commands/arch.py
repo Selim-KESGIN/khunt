@@ -7,7 +7,7 @@ from output_formatter import OutputFormatter
 
 
 def cmd_arch(args: "argparse.Namespace") -> int:
-    """Mimari analizi."""
+    """Architecture analysis."""
 
     fmt = OutputFormatter()
 

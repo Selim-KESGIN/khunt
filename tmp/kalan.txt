@@ -1,0 +1,1048 @@
+# 10 bagimsiz analizor: cekirdek basina 1 gorev, bosalan cekirdege dinamik atama
+- 10+ kural tabanli kontrol
+10 kural tabanli refactoring stratejisi:
+12 kural tabanli guvenlik ve kalite kontrolu.
+16 analizorun JSON ciktisini alir, LLM'e yorumlatir.
+1. Ayni kodu n=3 kez LLM'e gonder (farkli temperature ile)
+1. Dizin yapisindan (auth/, api/, db/ gibi alt dizinler)
+1. Executive Summary — yonetici icin tek sayfa ozet + saglik notu
+1. Sorgu → BM25 search → top 50 aday
+# 26 resmi analizor (README v9.1.0 §4) — rapor envanteri bu listeye gore doner.
+2. Bug scanner (mevcut 12 kural)
+2. Dosya isminden (auth_*, *_api.py pattern'leri)
+2. Hidden Killers — dusuk severity'li ama production'da sistemi cokertecek riskler
+2. Rule penalty = RuleChain findings (her triggered kural skor ekler)
+2) Sonraki taramalarda `--baseline` ile "yeni neler cikti?" sorusunu sor
+2. Sorgu → BGE-M3 encode → FAISS cosine → top 50 aday
+2) surec ici CodeEmbedder (lib/embedder.py; daemon kapaliysa fallback,
+3. Bayesian adjustment = gecmis veri varsa onceki skorla birlestir
+3. Cikti: BugScanner uyumlu finding formati + JSON report + dashboard
+3. Davranis koruma (AST karsilastirma)
+# 3+ farkli seviye: gercek O(n^2) riski
+# 4096 kesim p99'u kapsar ve GPU aktivasyon bellegini sinirli tutar.
+4. Author Experience (0.10) — yazar kidemli mi?
+4. Import tamamlik (eksik import tespiti)
+4. Sonraki aramalarda benzer chunk'lar yukseltilir
+5  warning (diger)
+7  warning + yuksek risk kurali (injection/leak ailesi)
+8  error (diger)
+9  error + yuksek risk (CVSS>=9 veya CWE etiketli)
+"""'/a/b.py:85' -> ('/a/b.py', 85); satir yoksa 0."""
+"acik riza",
+"action_plan": getattr(rapor, "action_plan", []),
+- add_docstring:  Eksik docstring icin taslak
+_add(r"\bopen\s*\(", "open().read() (senkron dosya I-O, async context)")
+after: str  # Onerilen kod
+"""AI risk yorumlayici — tum raporlari birlestirip yonetici ozeti uretir."""
+anahtar uzayi degisir, eski vektorlar otomatik gecersiz sayilir.
+# Ana islem
+"""Analizorleri cekirdek basina 1 gorev olarak es zamanli calistirir.
+analizorler = rapor.get("analizorler", {})
+Analizorler (tumu hedef dosya uzerinde):
+"Analyze this report as if this project will run on PRODUCTION with "
+"""API key dogrula (endpoint decorator icin)."""
+arr = np.array([1,2,3])  # numpy ilk kullanimda yuklenir
+artifact: Dict[str, Any] = {"uri": dosya}
+artifact = {"uri": goreli, "uriBaseId": "ROOT"}
+"""ASCII mimari diyagrami olustur."""
+| `ask <question>` | RAG: ara + LLM yanit |
+ask <soru>         RAG: ara + LLM ile yanit
+ask <soru>           RAG: ara + LLM yanit
+AST-bazli kod parser — fonksiyon, sinif, metod sinirlarini kesin olarak tespit eder.
+"""AST body sadece pass/... mi?"""
+"""AST dugumunden degisken isimlerini cikar."""
+AST metadata'sini kullanarak Markdown formatinda dokuman uretir.
+AST tabanli veri akisi grafigi ve taint (kirlilik) analizi.
+"""AST tabanli veri akisi ve taint analizi."""
+"""AST'ten fonksiyon imzalarini cikar."""
+# Async context'te senkron dosya I-O (async def icinde open().read()).
+"""Atama degerinden kaynak tipini cikar."""
+# Author experience: dosya yolundan hesapla
+await asyncio.sleep(0.05)  # Gercek analizde burada modul cagrilir
+"Aydinlatma metni, acik riza ve VERBIS kaydi kontrol edin."
+"""Ayni bagimliliklari paylasan benzer fonksiyonlari bul.
+"""Ayni fonksiyon + dosya'ya gore tekrarlari temizle."""
+Ayni fonksiyonun tekrar analizini onler.
+Ayni koda birden fazla LLM onerisi alip konsensus bulur.
+ayni = len(yeni_k & eski_k)
+# Ayni metodu implemente eden baska siniflar var mi?
+# Ayni severity'de coklu kural: diminishing returns
+"""Basarili islem kaydet — circuit breaker'i resetle."""
+# Baseline karsilastirma (yeni sorunlar)
+# Baseline kaydet (bu tarama = yeni referans)
+"""<base_ref>..calisma-agaci arasinda degisen .py dosyalarinin mutlak yolu.
+"""Basit fonksiyon profiler'i.
+"""Basit HTML rapor."""
+# Basit kurallarla ozet uret
+"""Basit LRU cache — in-memory sorgu onbellegi.
+Baska sekiller sessizce atlanir (hata degil — bilinen cekirdek korunur).
+"baslangic_satir": int(parca.get("start_line") or 0),
+# Baslik
+# Baslik satiri
+"Batch boyutunu kucultun. Ornegin 5000 → 2000 dokuman. "
+# Bayes: yeni skor = (prior_mean * confidence + current * 1) / (confidence + 1)
+"""Bellek/CPU kaynak kullanim profili cikarir."""
+Bellek kullanimi: ~1-5 MB / 10K chunk (sadece token index).
+"""Benchmark calistir ve sonuclari dondur."""
+Benzer fonksiyon listesi (Jaccard skoruyla).
+BGE-M3 on the GPU holds ~3 GB of VRAM — more than one instance = OOM.
+BGE-M3 (varsayilan) veya herhangi bir sentence-transformers modeli.
+"""Bir arama sonucu hakkinda geri bildirim kaydet.
+"""Bir degisken kullanimi."""
+"""Bir degisken tanimi."""
+Birden fazla analizor sonucunu birlestiren kural zincirleri:
+# Birden fazla class/sinif referansi var mi?
+"""Birden fazla fonksiyon icin zengin baglam ozeti."""
+"""Birden fazla kosulun birlestigi kural."""
+"""Bir dosyadaki tum fonksiyonlar icin test dosyasi."""
+"""Bir dosyanin diger dosyalarla baglanti yogunlugu.
+"""Bir dosyayi parse et (ayri surec icin)."""
+"""Bir fonksiyon icin tum refactoring onerilerini uret."""
+"""Bir fonksiyon icin tum zengin baglami topla."""
+"""Bir fonksiyonla birlikte degisen diger fonksiyonlar (co-change analysis)."""
+"""Bir fonksiyonun risk faktorleri (0-1 arasi, 1 = yuksek risk)."""
+# birikir -> duplicate chunk'lari diske yazar.
+"blame": lambda gi, args: (gi.blame(args.target) if args.target else {"error": "Fonksiyon adi gerekli"}),
+- Blame: satir bazinda son degisiklik
+- blast_radius: upstream genisligi (kac fonksiyon etkilenir)
+"""BM25 index'ini metadata JSON'dan yeniden olustur."""
+# BM25 vektor sayisindan bagimsiz yuklenir (LLM'siz mod: 0 vektor + N dokuman gecerli)
+bool: True on success.
+# Bos dosya
+Boylece ayni yapidaki kodlar ayni hash'i alir.
+break  # bir metod yeterli
+# Bu degisken bir sink'te kullaniliyor mu?
+"""Bu fonksiyon veya sinif nerede tanimlanmis?
+Bug Pattern Scanner — Yaygin hata desenlerini tespit eder.
+"(built-in + ./data/rules/ kitapligi; kural ekleme = YAML dosyasi)"
+"""Builtin isim golgeleme tespiti — AST + regex fallback."""
+"""built-in + kitaplik (./data/rules) + --load (dosya/dizin)."""
+# Built-in kural zincirleri
+# Bulgular "bugs" anahtari altinda: SARIF/baseline/strictness otomatik alir.
+bulgular.extend(engine.scan(metin, file_path=str(dosya)))
+"""Bulgulari goster (limit'li) + ozet; --json ise JSON dumper."""
+# Bulgu yok = temiz sonuc, hata degil (pipeline dogru calisti).
+Buyuk veri operasyonlarinda bellek sicramalari ve akumulatif sizintilari
+# byte-deterministik kalmasi (cache anahtari) icin dosya listesi siralaniyor
+"""Cache durumunun gecerli olup olmadigini kontrol eder."""
+# Cache: metadata icerik hash'i ile anahtarla (kod degisirse otomatik gecerli kisilir)
+cache = rapor.get("cache")
+cagiranlar[fn] = {"hata": str(e)}
+"cagri yapmayi kolaylastirir ve yeni parametre "
+Calisan analizorun import hatasi digerlerini etkilemez (her biri try/except).
+"""Calisan surec gorevi: suite'un tek bir analizor metodunu kosur.
+"""Calisan surec gorevi: tek fonksiyonu 5 analizorle tarar.
+calisan surec icinde ilgili analizor tarafindan diskten okunur. Module
+"""Calisma zamani kaynak davranisi analizoru.
+calistir: Dict[str, Any] = {
+# CamelCase fonksiyon → snake_case
+cekirdege siradaki gorev dinamik atanir (ProcessPoolExecutor kuyrugu).
+cfg = get_config(reset=True) # Testlerde yeni instance
+"""Chunk'lari sinif ve fonksiyon olarak ayir."""
+- Churn: dosya bazinda degisiklik frekansi
+Cikti: analizor bazinda bulgu + toplam (CWE bug vs kod-stili ayrimi).
+Cikti formatlari:
+- class_hierarchy(cls)    → Sinif hiyerarsisi
+class_name: Sinif adi.
+# CLI giris
+CLI katmani bunu "metadata'da bulunamadi" olarak raporlar.
+- code_rag_errors_total         (counter) — Hata sayisi
+code-rag history                 Sorgu gecmisi
+code-rag like <file>             Geri bildirim
+"""Code-RAG Pro — CLI Ana Giris Noktasi (dispatcher).
+Code-RAG Pro — Özel Hata Tipleri.
+code-rag report                  Kapsamli rapor
+- code_rag_request_duration_seconds (histogram) — Yanit sureleri
+CODING-003: Docstring eksik     CODING-010: Nesting depth
+Cok formatli rapor uretimi (HTML, Markdown, JSON),
+- Cok kisa mi? (< 20 karakter)
+Coklu proje yonetimi, projeler arasi gecis ve karsilastirma.
+compliance_summary=compliance.get("summary", "Veri yok"),
+- composite: birden fazla alt kuralin AND/OR birlestirimi
+# Content bossa, reasoning'i yanit olarak kullan
+# Content'in bos kalmamasi icin 2x token ayir.
+Cosine similarity > threshold olanlari dondurur.
+- Coupling: kac farkli dosya/modul ile etkilesim
+Cozum: Local LLM, tum raporlari birlestirip "CTO Asistani" gibi yorumlar.
+cpu_percent: float  # Surec CPU %
+cross = rapor.get("analizorler", {}).get("cross_risk_5", {})
+- custom_rule_engine: ozel kural dosyasi gerektirir; yoksa not verilir.
+[cyan]ask <soru>[/cyan]           - RAG + LLM ile soru sorma
+[cyan]review <fonksiyon>[/cyan]    - Kod incelemesi
+[cyan]search <sorgu>[/cyan]       - Kodda arama (hibrit)
+daemon icinde her istek/cagri yeni interpreter + import + baglanti maliyeti
+- Dangerous except: except: pass (sessiz hata yutma)
+`data/embed_keys.json` uzerinde orenaklanir: ilk sorgu maliyetini oder,
+dataflow (dosya), cfg_analyzer (dosya), impact (fonksiyon),
+data.pop(eski, None)
+"""./data/rules/ kitapliginin deterministik icerik hash'i (bos dizin = '0')."""
+# Decorator varsa sonraki satiri al
+def build_sarif(rapor: Dict[str, Any]) -> Dict[str, Any]:
+def diff_baselines(eski: List[Dict[str, Any]], yeni: List[Dict[str, Any]]) -> Dict[str, Any]:
+def _extract_findings(rapor: Dict[str, Any], base_uri: str) -> List[Dict[str, Any]]:
+def _kisa(yol: str) -> str:
+def _print_fullscan_summary(rapor: dict, fmt: OutputFormatter) -> None:
+def _write_sarif_dict(sarif: dict, yol: str, fmt: OutputFormatter) -> None:
+deger = sonuc.get(anahtar)
+"degisim_yok": ayni,
+"""Degisken/fonksiyon isimlerini jenerik hale getir.
+denenen = [d["dosya"] for d in dosyalar]
+`dependencies` alaninda func_name gecen tum chunk'lari dondurur.
+description: Aciklama.
+description="Aktif kural zincirini ve kural listesini dondurur.",
+description="Aktif projenin puanini ve bilgilerini dondurur.",
+description="Arama sonucu icin geri bildirim (useful/not-useful). Ranker ogrenir.",
+description="Bir fonksiyonun kontrol akis grafigini (CFG) dondurur.",
+description="Bir fonksiyon veya 'all' icin refactoring onerileri. target=all tum projeyi tarar.",
+description="Bir fonksiyon veya 'all' icin test sablonu uretir.",
+description="Chunk, BM25, vektor sayisi gibi index metriklerini dondurur.",
+description="Cross-analyzer ile fonksiyon analizi. Path: func_name.",
+description="Custom rule chain ile fonksiyon degerlendirme. Path: func_name.",
+description="En yuksek riskli fonksiyonlar. Query: top_n (varsayilan 10).",
+description="Feature tespiti ve karsilastirma: auth, api, crud, vb.",
+description="Flake8 ve Mypy lint sonuclarini dondurur.",
+description="Fonksiyon icin tam gozdelendirilmis analiz konteksti. Path: func_name.",
+description="Indexleme + analiz + rapor — hepsi bir arada.",
+description="Kod tabani icin otomatik dokumantasyon uretir.",
+description="Mevcut prompt template'lerinin listesini dondurur.",
+description="Orjinal kod ile onerilen kod arasinda validasyon.",
+description="Proje profillerini listeler.",
+description="Self-perfect iyilestirme islemini arka planda baslatir.",
+description="Sistem kaynak kullanimi (RAM, CPU, thread).",
+description="Son sorgulari listeler.",
+description="Tum projelerin listesini dondurur.",
+description="Uygulama saglik durumunu, LLM, Redis ve Tracing durumunu dondurur.",
+description="Yeni proje ekle. Body: name, path, description.",
+"description": "Zayif/eksik sifreleme, hassas veri acigi",
+Desen: loomscan --strictness (PHPStan ilhamli, 23-10-2026 karsilastirma).
+DEVIATION_PATTERN = re.compile(r"#\s*DEVIATION:\s*(\S+)")  # KURAL ID
+Dict[str, Any]: Rapor verilerini iceren sozluk.
+# Diff bolumu (sarif_filtre dahil) rapor dosyasina geri yazilir
+- Diff: iki commit arasi fark
+Diger diller icin regex tabanli CodeChunker'a fallback yapar.
+Diger diller: regex fallback (CodeChunker'dan)
+digest.update(dosya.name.encode("utf-8"))
+digest.update(dosya.read_bytes())
+"""Dis dosya fullscan — Code-RAG Pro analizorleriyle hedef dosyayi tara.
+"""Diskten tekrar yukle ve BM25'i yeniden olustur."""
+"""Dizindeki tum kural dosyalarini yukler (kitaplik).
+"""Dizin istatistiklerini gosterir."""
+# Docstring taslagi olustur
+"""Docstring ve cok satirli string'leri temizle, sadece kodu birak."""
+"""Dogal dilde dosya siralamasi — "bu soruyla ilgili dosyalar hangileri?"
+'Dogal dil siralama icin: KSCAN_LLM=1 kscan files "soru"'
+- domain_plugin: analizor degil, analizorler icin framework; rapor'da not.
+Doner: {yeni: [...], duzeltildi: [...], degisim_yok: int, ozet: str}
+- Dosya agirligi (hangi dosyalar daha cok ise yariyor)
+"""Dosya bazinda risk tahmini."""
+# Dosya bazinda topla
+- Dosya bazli test modulu
+dosya = c["file"]
+"""Dosya degisikligi tespit edildi."""
+"""Dosya degisikliklerini izleyip otomatik re-index yapar."""
+"dosya": dosya,
+dosya_en_iyi[dosya] = float(skor)
+Dosya hotspot = toplam_complexity × bagimli_dosya_sayisi
+Dosya icin:
+"dosya": index_result.get("files"),
+dosyalar = [hedef]
+dosyalar = sorted(hedef.rglob("*.py"))
+"dosya": loc["artifactLocation"]["uri"],
+Dosya metadata'da yoksa (index eski veya kapsam disi) bos liste doner;
+"""Dosyanin yazar deneyim seviyesi."""
+# Dosya node'lari
+dosya_parca[dosya] = i
+dosya, _, satir = loc.rpartition(":")
+dosya, satir = _split_location(loc)
+dosya, satir = str(f["file"]), int(f.get("line") or 0)
+"""Dosya sistemi izleyici — degisen dosyalari otomatik reindex'ler.
+dosya_skorlar.setdefault(dosya, []).append(float(skor))
+Dosya skoru = o dosyanin chunk'lari icindeki MAKS skor (en guclu eslesme);
+# Dosya → tum import'lar + tum metin
+"dosya YAZAR (self-healing); tarama modunda otomatik calistirilmaz — `self-perfect` komutuyla"
+Dosya yolu + baslangic satiri eslesmesi ile.
+"""Dosya yoluna gore chunk'lari bul, partial match destegi."""
+"""dot.notasyon ile nested dict'ten deger al."""
+- Dusuk hotspot: basit ve az bagimli → guvenli
+duzeltildi = [r for r in eski if anahtar(r) not in yeni_k]
+"""E5: Dogal dilde dosya siralamasi — 'bu soruyla ilgili dosyalar hangileri?'"""
+E6: kural degisikligi (YAML ekleme/duzenleme) de anahtari degistirir;
+# E6: YAML kural kitapligi — kurallar kod degil veri.
+# Eger hic fonksiyon/sinif yoksa, sabit boyutlu chunking
+# Eger yapi baslangici ise ve min_chunk limiti asilmissa yeni chunk baslat
+"""Eksik docstring'leri tamamla."""
+elif hedef.exists():
+"Embedder askida: LLM katmani kapali (C1 varsayilani). "
+"""Embedding kaynak metni: EMBED_MAX_CHAR'da kesilir (GPU bellegi limiti)."""
+# Embedding kaynak metni ust siniri (karakter). p95 chunk ~4.1K karakter;
+Embedding kaynak onceligi (kullanici dogrultusu 23-10 09:59):
+"""Embedding modelinden kaynaklanan hatalar."""
+envanter[ad] = _fail("calistirilamadi (beklenmeyen durum)")
+env = rapor.get("envanter", {})
+# En yuksek benzerlikli cifti bul
+error = f"Fonksiyon bulunamadi: {target}"
+error = "Metadata bulunamadi"
+# Eski anahtarlari at (yalniz son 4 durum saklansin) — EKLENME sirasina
+"""Eski full-scan: yalniz 5 cross-risk analizor."""
+# Eski istekleri temizle
+eski = _json.loads(Path(bl_yol).read_text(encoding="utf-8"))
+eski_k = _keys(eski)
+etiket = f"{fonk}:{satir}" if satir else fonk
+except Exception as e:  # noqa: BLE001 — CLI'da kullaniciya acik hata ver
+except Exception:  # noqa: BLE001 — daemon yok/hata = fallback
+Exception: Tum denemeler basarisiz olursa son hata
+"executive_summary": getattr(rapor, "executive_summary", ""),
+- executive: Yonetici ozeti (tek sayfa)
+explanation="Docstrings on public functions improve code understanding and IDE support.",
+explanation="PEP8: fonksiyon isimleri snake_case olmalidir.",
+explanation="'with' statement ensures resources are properly closed even on exceptions.",
+export RESOURCE_ANALYZER_ENABLED=true  # sadece test/benchmark'ta
+- extract_method: Uzun/karmasik fonksiyonu bol
+"""Factory: 'create'/'build'/'make' prefix + farkli tipler donduren."""
+- Factory: "create" prefix + farkli tipler donduren metod
+"""FAISS index'i diska yazar (filelock ile)."""
+"""FAISS index olustur (Flat veya IVF).
+# FAISS index tipi: "Flat" (kesin) veya "IVF" (hizli, yaklasik)
+# FAISS index (vektor yoksa dosya yazilmasin: LLM'siz modda _index None kalir)
+f"Answer based on the code context above. "
+# Farkli rapor yapilarini destekle
+fast: True ise git analizini atla (web icin hizli mod).
+`--fast` verilirse eski 5 cross-risk analizor calisir.
+f"ayri bir private metoda cikarmak okunabilirligi artirir "
+Faz 1 — Proje seviyesi (hedef gerektirmez):
+# Faz 2 — Cross-risk (5 analizor, top-N fonksiyon)
+# -- Faz 2: Yeni 18 kural --
+# Faz 2: Yeni Guvenlik ve Performans Kurallari
+# Faz 3 — Hedef bazli (hedefler = Faz 2 top-N)
+# Faz 3: hedef bazli (hedefler = Faz 2 top-N)
+f"'{block['label']}' blogunu (~{block['lines']} satir) "
+f"Bu fonksiyon {lines} satir ve CC={cc}. "
+f"CC={cc} >= {t['error']} — cok yuksek karmasiklik, bolunmeli",
+f"CC={cc} >= {t['warning']} — yuksek karmasiklik",
+f"churn top10 + {len(yazarlar)} yazar",
+f"Cognitive CC={cognitive} >= {t['warning']} — yuksek bilissel yuk",
+f"Diff modu: {len(diff_dosyalar)} degisen .py dosya "
+f"[dim]{ist.get('chunk', 0)} chunk / {ist.get('toplam_dosya', 0)} dosya | "
+f"{d['skor']:.3f}",
+# Feature pattern'leri: dizin/dosya adindaki anahtar kelimeler → feature adi
+# Feature Toggle: sadece TEST/benchmark ortaminda aktif
+f"Hedef dosya metadata'da bulunamadi: {args.file} " "(once 'kscan index <proje>' calistirin)"
+- file_doc(path)         → Dosya dokumani (tum fonksiyonlar)
+file_imports: Dosyanin import satirlari (eksik import kontrolu icin).
+FileNotFoundError: Dosya bulunamazsa.
+# files (E5: dogal dilde dosya siralamasi)
+Final skor = base * 0.6 + rule_penalty * 0.3 + bayes * 0.1
+Finding'leri func._resource_findings alanina yazar.
+- fix: onerilen duzeltme
+f"KVKK/GDPR uyumluluk: {'yuksek' if compliance_count > 0 else 'kontrol edilmedi'}."
+f"{len(bulgular)} bulgu ({len(engine._rules)} kural)",
+f"{len(self._by_class)} sinif, "
+f"{len(self._by_file)} dosya"
+f"{len(self._by_function)} fonksiyon, "
+f"{len(self._top_functions)} fonksiyon x 5 analizor",
+f"{lines} satir >= {t['error']} — cok uzun, bolunmeli",
+f"LLM client hazir: {self._llm_config.base_url} "
+fmt.console.print(f"  [cyan]{feat}[/cyan]: {len(files)} dosya")
+fmt.console.print(f"  [cyan]{t}[/cyan] — {desc[:80] if desc else '(aciklama yok)'}")
+fmt.console.print(f"  [dim]Hedef:[/dim] {target_desc}")
+fmt.console.print(f"[dim]  Hedef: {target}[/dim]\n")
+fmt.console.print(f"  Dosya: {health.get('file_count', 0)}")
+fmt.console.print(f"  Dosya: {result.get('files', 0)} | Fonksiyon: {result.get('functions', 0)}")
+fmt.console.print(f"  Fonksiyon: {health.get('function_count', 0)}")
+fmt.console.print(f"  Ilk skor: {trend.get('first_score', '?')}")
+fmt.console.print(f"  Index: {idx.get('dosya', 0)} dosya / {idx.get('chunk', 0)} chunk / {idx.get('sure_sn', 0)}sn")
+fmt.console.print(f"\n[bold]🔬 Fonksiyon Analizi ({len(feats)}):[/bold]")
+fmt.console.print(f"\n[bold]📊 Kaynak Profili ({args.monitor}s)[/bold]")
+fmt.console.print(f"\n[bold]⚡ {len(suggestions_to_apply)} oneri uygulaniyor...[/bold]")
+fmt.console.print(f"\n[bold]📌 {rapor['baseline']['ozet']}[/bold]")
+fmt.console.print(f"\n[bold]Soru:[/bold] {sonuc.get('soru', '')}")
+fmt.console.print(f"\n[bold]🔍 TAM TARAMA: {rapor.get('proje')}[/bold]")
+fmt.console.print(f"\n[bold]Top {len(top)} Riskli Fonksiyon[/bold]")
+fmt.console.print(f"  On bellek: {ikon} {cache} (kod degismedikce sonuc aninda doner)")
+fmt.console.print(f"[red]❌ Hata ({target_file}): {e}[/red]")
+fmt.console.print(f"  [red]❌ {tool_name} hata: {fix_result['stderr'][:80]}[/red]")
+fmt.console.print(f"  Skor: [bold]{score}/100[/bold] (Not: {grade})")
+fmt.console.print(f"  Son skor: {trend.get('last_score', '?')}")
+fmt.console.print(f"  Toplam sure: {rapor.get('suresi_sn', 0)}sn\n")
+fmt.console.print(f"  Veri noktasi: {result.get('data_points', 0)}")
+fmt.console.print(f"[yellow]⚠ Dosya bulunamadi: {s.location}[/yellow]")
+fmt.console.print("\n[bold]📊 Sistem Kaynak Durumu[/bold]")
+fmt.console.print("\n[bold]📊 Veri Akisi Analizi[/bold]")
+fmt.console.print("[yellow]Uygulanabilir oneri bulunamadi.[/yellow]")
+fmt.print_error("Arama sorgusu gerekli: search <sorgu>")
+fmt.print_error("Bu sorgu icin prompt_id yok")
+fmt.print_error("Eslesme bulunamadi (metadata bos veya --min esigi yuksek olabilir).")
+fmt.print_error(f"Dizin bulunamadi: {args.path}")
+fmt.print_error(f"Dizin bulunamadi: {target}")
+fmt.print_error(f"Dosya siralama hatasi: {e}")
+fmt.print_error(f"Gerekli modul yuklenemedi: {e}")
+fmt.print_error(f"Hedef bir dizin olmalidir: {args.path}")
+fmt.print_error(f"Modul yuklenemedi: {e}")
+fmt.print_error(f"Profil bulunamadi: {args.name}")
+fmt.print_error(f"Sablon bulunamadi: {args.show}")
+fmt.print_error(f"SARIF disari modul yuklenemedi: {e}")
+fmt.print_error(f"Sorgu #{args.query_id} bulunamadi")
+fmt.print_error(f"Sorgu #{args.replay} bulunamadi")
+fmt.print_error("Hedef fonksiyon adi olmali, yol degil; tum proje icin: kscan bugs")
+fmt.print_error("Index bulunamadi! Once 'python cli.py index /path' calistirin.")
+fmt.print_error("Index bulunamadi! python cli.py index /path/to/project")
+fmt.print_error("Metadata bulunamadi.")
+fmt.print_error("Metadata bulunamadi. Once indexleyin.")
+fmt.print_error("--name ve --path gerekli.")
+fmt.print_error("--plugin parametresi gerekli")
+fmt.print_error(rapor["hata"])
+fmt.print_error("Soru gerekli: ask <soru>")
+fmt.print_info("Diff modu: degisen .py dosya yok — tam (normal) tarama yapilacak")
+fmt.print_info(f"👁️ Dosya izleyici baslatiliyor: {args.path or '.'}")
+fmt.print_info(f"Kaynak kullanimi izleniyor ({args.monitor}s)...")
+fmt.print_info(f"{result['skipped']} degismeyen dosya atlandi")
+fmt.print_info("Henuz sorgu gecmisi yok")
+fmt.print_info("Sorgu gecmisi bos.")
+fmt.print_success(f"PDF rapor olusturuldu: {args.output}")
+fmt.print_success(f"Rapor kaydedildi: {args.output}")
+fmt.print_success(f"Rapor kaydedildi: {output}")
+fmt.print_success(f"✅ Rapor kaydedildi: {saved_path}")
+fmt.print_success(f"Rapor: {path}")
+fmt.print_success(f"SARIF raporu: {yol}")
+fmt.print_warning("--apply icin --validate de gerekli. Once dogrulama yapiliyor...")
+fmt.print_warning("Bug bulunamadi.")
+fmt.print_warning(f"okunamadi: {dosya} ({e})")
+fmt.print_warning("Index bulunamadi.")
+fmt.print_warning("Kullanim: rules --scan <dosya|dizin> | rules --list | rules --load <dosya|dizin>")
+f"\n[dim]Özet: {sum(sev_counts.values())} bulgu " + f"({sev_counts.get('error', 0)} hata, "
+f"\n\n[KRITIK HATA GERI BILDIRIM]\n"
+f"# Oneri: Bu blogu ayri bir metoda cikarin\n"
+fonk = parca.get("fonksiyon") or "-"
+"""Fonksiyon adini dosyalarda ara."""
+"""Fonksiyon analiz: complexity, coverage, bug risk."""
+"""Fonksiyon bazinda degisim istatistigi."""
+"""Fonksiyon bazinda karmasiklik trend analizi."""
+"""Fonksiyon cagrisinda taint sink var mi kontrol et."""
+"""Fonksiyon icindeki tum cagrilarin isimlerini cikar."""
+"""Fonksiyon icin tum risk faktorlerini cikar (Faz 3.2: gercek git verisi)."""
+"""Fonksiyon imzasindan parametre isimlerini cikar."""
+"""Fonksiyon imzasini (ilk satir) cikar."""
+# Fonksiyonlar sadece cagrildiginda yuklenir
+Fonksiyon metadata'sini kullanarak:
+# Fonksiyon olarak ara
+"fonksiyon": parca.get("function_name") or parca.get("class_name") or "",
+"fonksiyon": t["function"],
+Fonksiyonun dondugu deger
+"""Fonksiyonun satir araligini bul."""
+Fonksiyon ve dosya bazinda derinlemesine analiz yapar.
+for dosya in dosyalar:
+for dosya in dosyalar[:5]:
+for dosya in sorted(kitaplik.iterdir()):
+for dosya in sorted(p.iterdir()):
+for dosya, skor in dosya_en_iyi.items():
+# For each uncertain variable, check if type-specific ops are used on it
+for eski in list(data.keys())[:-4]:
+for i, skor in enumerate(skorlar):
+f"ornek {orenak} | kaynak {kaynak} ({model}) | sure {sure}sn[/dim]"
+for v in ozet.get("top_violations", [])
+f"{ozet.get('total', len(zengin))} bulgu siniflandirildi",
+f"{ozet.get('total_violations', len(ihlaller))} ihlal, skor {ozet.get('score')}/100 ({ozet.get('grade')})",
+f"{prefix}'{node.name}()' type hint eksik: {', '.join(missing)}",
+f"{prefix}'{node.name}()' type hint eksik: {', '.join(missing)}",  # type: ignore[attr-defined]  # noqa: E501
+f"  Skor: [{_score_color(summary['score'])}]"
+f"subprocess cagrisi ({n} adet) — uzun omurlu surecte her cagrida "
+f"  Taranan kural: {summary['total_rules_checked']} | " f"Toplam ihlal: {summary['total_violations']}"
+f"Type-specific operation ({op_name}) on uncertain variable '{var}' without isinstance check",
+"""Full-scan raporundan SARIF 2.1.0 dokumani uretir."""
+func: Cagirilacak fonksiyon
+func_name: Aranan fonksiyon adi.
+func_name: Referans fonksiyon.
+- function_doc(name)     → Tek fonksiyon dokumani
+f"{unique_imports} farkli import — yuksek bagimlilik",
+f"[yellow]0 chunk[/yellow] ({cfg.index.index_type}) — vektor kapali, BM25-only",
+gecerli bir durum; arama BM25-only devam eder).
+Gecerli Path nesnesi.
+- Gecersiz/yururlukten kalkan mevzuat atiflari (opsiyonel DB ile)
+Gecmis veri varsa Bayesian guncelleme yapar.
+Gercek esik: CC > 25 VE 300+ satir VE 10+ bagimlilik."""
+Gercek God Class esigi: 30+ metod VE 1000+ satir."""
+# gercek kodu farkli olmali (var isimleri farkli)
+"""Geri bildirim."""
+"""Geri bildirimleri kaydet."""
+Geri yuklenmis BM25Index instance.
+GET  /api/v1/report             Kapsamli rapor
+}.get(v["durum"], "?")
+girdi = {
+Girdi/icip cikti: SARIF 2.1.0 (build_sarif ciktisi) — standart format.
+Git deponu degilse hata doner (None); degisiklik yoksa bos liste.
+- git_intel: hedef proje git deposu ise calisir; degilse rapor "calistirilamadi"
+gizli katiller ve aksiyon plani uretir.
+glob_pattern: Dosya filtresi (opsiyonel)
+- God Class: 30+ metod, 1000+ satir
+"""God Class: cok fazla metod/satir/sorumluluk.
+- "God class VE bug var VE churn yuksek" → CRITICAL
+goreli = dosya[len(base_uri) :].lstrip("/")
+# Goreli URI kullanan bulgular uriBaseId=ROOT ile cozulur;
+"""Graphviz DOT dosyasi olustur."""
+Ham JSON raporlarini LLM ile yorumlayarak yonetici ozeti,
+# (handler fonksiyonlari cli.commands/__init__.py'den yuklenir)
+# Hangi dosya uzantilari indexlenecek
+"hata": f"Metadata yazilmadi: {self.meta_path}",
+"hata": index_result["error"],
+"""Hata yonetimi eksiklikleri."""
+havuz = [x for x in deger if isinstance(x, dict)]
+"""Hazir SARIF 2.1.0 dokumanini dosyaya yazar (standart CI/IDE formati)."""
+header.append("Sorgu: ", style="dim")
+"health_grade": getattr(rapor, "health_grade", "?"),
+"health_score": getattr(rapor, "health_score", 0.0),
+- Hedef bazli analizorler: hedef, Faz 2'nin en riskli top-N fonksiyonundan
+# Hedef bazli: en riskli top fonksiyonlarin cagiran haritasi (Faz 2 bitti)
+"""Hedef dosyadan AST ile fonksiyon/sinif chunk'lari cikar (BugScanner icin)."""
+# Hedef metni belirle
+{"hedef": str(target), "sonuc": results},
+hedef = validate_path(args.scan)
+# Hedef yedekleme dizini
+- "Hem SQL injection var hem churn yuksek" → CRITICAL
+# Her adimda kismi sonuc gonder
+Her (ad, metot_adi) cifti ayri calisan surecte kosar; bosalan cekirdege
+Her analiz turu icin optimize edilmis prompt sablonlari:
+Her biri icin before/after kod ornegi ve aciklama uretir.
+Her bulgu bir 1-9 guven seviyesi alir; --strictness N ile yalniz >=N
+# Her dosya icin
+Her fonksiyon icin:
+Her fonksiyon icin zengin context:
+Her fonksiyon ve dosya icin:
+# Her katman icin blok
+"""Her modda hata yakalar; production'da detay gizler."""
+# Her modul kendi subparser'larini kaydeder
+Her proje icin ayri indeks, metadata ve yapilandirma.
+Her proje icin ayri index, metadata ve config saklar.
+- Her public fonksiyon icin en az 2 test
+Her top-level fonksiyon, sinif ve metod ayri chunk olur.
+"hidden_killers": getattr(rapor, "hidden_killers", []),
+| `history --replay 3` | 3 numarali sorguyu tekrar calistir |
+history              Sorgu gecmisi
+history            Sorgu gecmisi
+"""Hizli CVSS skoru hesapla."""
+"""Hizli guvenlik analizi — taint flow'larini dondurur."""
+"""Hizli JSON ozet (CI icin)."""
+"""Hizli tarama + rapor."""
+"""HTTPX client olustur (connection pooling ile)."""
+# Ic ice fonksiyon (wrapper pattern)
+"""ID'ye gore sorgu getir."""
+"""If blogunu isle — 2 dal (then/else) olustur."""
+"""Iki fonksiyon arasindaki en kisa bagimlilik yolunu bul (BFS).
+# Ilk birkac dosya
+Ilk ve son RSS arasindaki fark > esik → akumulatif leak.
+# Imports topla (dosya bazinda)
+Import zincirleri, cagri zincirleri, sinif hiyerarsileri.
+"Improve this {language} code. Focus on:\n"
+"""Index istatistiklerini gosterir."""
+# Inline kod metni (eski davranis)
+"""Insan okunabilir ozet."""
+{"id": "LEGAL-003", "name": "PII/Kisisel Veri Taramasi"},
+idx = rapor.get("index", {})
+if base_uri and dosya.startswith(base_uri):
+if dosya.is_file() and dosya.suffix in (".yaml", ".yml", ".json"):
+if dosya.suffix in (".yaml", ".yml", ".json") and dosya.is_file():
+if goreli:
+if "hata" in r:
+if "hata" in rapor:
+if hedef.is_dir():
+if isinstance(deger, list):
+if mutlak in kume:
+if not isinstance(bug_res, dict) or bug_res.get("durum") != "calisti":
+if not isinstance(kayit, dict) or kayit.get("durum") != "calisti":
+if not isinstance(veri, list):
+if not kural or not mesaj:
+if satir.isdigit():
+if self.load_file(str(dosya)):
+if skor > dosya_en_iyi.get(dosya, -1.0):
+if skor < min_score:
+if text and len(current_chunk_lines) >= 3:  # En az 3 satir olsun
+incremental: True ise sadece degisen dosyalar
+indexer.index("/path", incremental=True)  # Sadece degisenler
+| `index --incremental <path>` | Sadece degisen dosyalari indexle |
+"""isinstance check missing before type-specific op on variable of uncertain type."""
+issues.append(_issue("info", "high_coupling", f"{caller_count} farkli yerden cagriliyor"))
+issues.append(_issue("info", "moderate_length", f"{lines} satir"))
+issues.append(_issue("info", "short_docstring", "Docstring cok kisa"))
+issues.append(_issue("warning", "long_function", f"{lines} satir >= {t['warning']} — uzun"))
+issues.append(_issue("warning", "too_many_imports", f"{ic} import — yuksek bagimlilik"))
+istatistik: {chunk, ornek/yeni, sure_sn, kaynak, model}}
+- JSON: CI/CD entegrasyonu icin
+- .json dosyasi: metadata (dosya yolu, chunk metni, satir numarasi)
+"""JSON formatinda metrikler (dashboard icin)."""
+"""JSON string'den kural yukle."""
+"Kalici worker subprocess'i (stdin/stdout) veya pool kullan; her cagrida " "yeni interpreter baslatma",
+"""Kapsamli kaynak raporu."""
+"""Kapsamli rapor."""
+Karsilastirma anahtari: (ruleId, uri, satir) — satir kayarlari yeni bulgu
+"""Katman bazli ozet."""
+"""Kaynak analizi."""
+"kaynak": "daemon:8091" if daemon else "surec-ici",
+Kaynak deseni: loomscan --sarif (23-10-2026 karsilastirma).
+# Kaynak dizin (proje dizini)
+kaynak = ist.get("kaynak", "?")
+Kaynak onceligi: built-in (5) + ./data/rules/ kitapligi (YAML/JSON)
+"""Kaynak secimi: (model_etiketi, daemon_kullaniliyor)."""
+# Kaynak secimi + (model|metin) anahtar uzayi
+"""Kaynak → Sink taint akisi."""
+- keyword: anahtar kelime taramasi
+_kisa(d["dosya"]),
+# Kisa referans: "Yarg. 12.HD 2024/1234-2025/567"
+- Kisa token filtreleme
+"kisisel veri",
+"Kisisel veri kodda hardcoded olmamali. " "Cevre degiskeni veya vault kullanin."
+- Kisisel veri (PII) sizintisi riski
+"""Kisisel veri (PII) taramasi."""
+"""Kod chunk embedding'lerine dayali dosya siralayici.
+Kod icin ozel tokenizasyon:
+kod = Path(dosya).read_text(encoding="utf-8", errors="replace")
+"""Kod tabanini tarar, chunk'lar, embed eder ve tum index'lere ekler."""
+Kod ve sorgu icin farkli instruction prefix'leri uygulanir.
+# Kompleksite yogunlugu hesapla (satir basina CC)
+| Komut | Aciklama |
+"Komutlar: ask <soru>, stats, history, help, quit\n"
+Komutlar `cli.commands` alt paketinde modullere ayrilmistir.
+Kullanici geri bildirimi ile arama sonuclarini iyilestirir.
+"""Kullanici girdisinden gelen dosya yolunu path traversal'a karsi kontrol et.
+"""Kullanici tanimli kural."""
+"""Kullanici tanimli kural motoru."""
+Kullanici tanimli kural motoru. YAML/JSON formatinda kural yazimi,
+"""Kullanilmayan import'lari dosya bazinda tespit et."""
+Kullanim (Context Manager — onerilen):
+kum.add((r["ruleId"], uri, int(satir)))
+kural adedi. Bozuk dosya uzerine gecilir (kayit tutulur, digerleri
+kural = f.get("rule") or f.get("rule_id") or ""
+# Kural filtresi
+kural = str(finding.get("rule") or finding.get("rule_id") or "").lower()
+Kural tipleri:
+"""Kural zinciri."""
+"""Kural zinciri degerlendirmesi (Faz 2.2)."""
+"""Kural zinciri motoru. Analizor sonuclarini birlestirir."""
+"""KVKK/GDPR uyumluluk anahtar kelime taramasi."""
+"KVKK/GDPR uyumluluk risklerini tarar."
+# Lazy imports — cikarsal importu onlemek icin
+lines.append(f"{indent}    # Based on docstring: {first_sentence}")
+lines.append(f"{indent}    pass  # TODO: implement based on docstring behavior")
+lines = [f"\n'{module_name}' — {len(importers)} referans, {len(by_file)} dosya:"]
+"LLM acik; self_consistency hedef bazli 3x oylama — `self-consistency <hedef>` komutuyla"
+"""LLM context window'a sigmasi icin raporu ozetle."""
+"LLM kapali + hedef bazli komut (3x LLM oylamasi) — `self-consistency <hedef>` ile"
+"LLM kapali (KSCAN_LLM=1 ile acilir); LLM'siz modda calistirilmiyor"
+"[LLM KULLANILAMIYOR] vLLM sunucusu yanit vermiyor.\n"
+# LLM'siz/BM25-only modda bu normal durumdur; durum 'status' komutu gosterir.
+LLM'siz mod: BM25 vektor sayisindan bagimsiz yuklenir (0 vektor + N dokuman
+# LLM'siz mod: vektor store bos olsa da BM25 dokumani varsa arama devam eder
+"""LLM yanitindaki dosya:satir referanslarini indeksle dogrula.
+"""LLM yoksa veya hata verirse kural-tabanli yorum."""
++ --load (dosya veya dizin). Tarama: dosya VEYA dizin.
+logger.debug(f"Vektor katmani kapali (BM25-only devam): {e}")
+logger.debug("ResourceAnalyzer devre disi. " "Aktif etmek icin: export RESOURCE_ANALYZER_ENABLED=true")
+logger.error(f"Kural dosyasi atlandi: {dosya}")
+logger.error(f"Kural yukleme hatasi: {e}")
+logger.error(f"Profil bulunamadi: {name}")
+logger.info("FAISS CPU modunda (GPU bulunamadi)")
+logger.info(f"Bulunan dosya: {len(all_files)}")
+logger.info(f"{count} kural yuklendi: {path}")
+logger.info(f"Hash cache: {count} dosya")
+logger.info(f"{len(data.get('rules', []))} kural yuklendi: {path}")
+logger.info(f"LLM yanit: {len(answer)} chars, {elapsed:.1f}s")
+logger.info(f"  Paralel indexleme: {num_workers} isci ile {len(files_to_index)} dosya")
+logger.info(f"Reindex: {len(changed)} degisen dosya")
+logger.info("Index bulunamadi, ilk indexleme yapiliyor...")
+logger.info("Sorgu gecmisi temizlendi")
+logger.warning("Circuit Breaker: half_open → open (yeni hata)")
+logger.warning("CUDA bulunamadi, CPU moduna geciliyor")
+logger.warning("Dosya okunamadi: %s", file_path)
+logger.warning(f"Dosya hash hesaplama hatasi ({fp}): {e}")
+logger.warning(f"Dosya okunamadi: {file_path} — {e}")
+logger.warning(f"FAISS dosyasi gecersiz veya bos: {ip} (vektor katmani kapali)")
+logger.warning(f"Kural dizini bulunamadi: {path}")
+logger.warning(f"Kural dosyasi bulunamadi: {path}")
+logger.warning(f"Mevcut index yuklenirken hata: {e}")
+logger.warning(f"skip: bilinmeyen analizor '{s}' (gecerli: {', '.join(AnalyzerContext.WEIGHTS)})")
+logger.warning(f"Vector search hatasi, sadece BM25: {e}")
+logger.warning("rules_schema.yaml bulunamadi: %s", schema_path)
+logic: str = "AND"  # AND (tum kosullar) veya OR (herhangi biri)
+"""Manuel ornekleme adimi (batch donguleri icin)."""
+# max(1, ...) kritik: bos VRAM <0,03 GB iken int() 0 doner,
+max_chars: Yaklasik max karakter limiti (~2000 token).
+max_matches: int = 0  # 0 = sinirsiz; kural basina dosya basina ust sinir
+"message": "Bir hata olustu. Detaylar loglarda.",
+message=f"DEVIATION eksik alan: {', '.join(missing)} (Kural: {rule_id})",
+message=f"Plugin {'devre disi' if ok else 'bulunamadi'}: {plugin}",
+message=f"Plugin {'etkinlestirildi' if ok else 'bulunamadi'}: {plugin}",
+message="Gecersiz action. Kullanim: ?action=list|enable|disable&plugin=name",
+"message": "Istek gecersiz",
+Metadata calisan surec tarafindan diskten okunur (worker basina 1 kere).
+"""Metadata icerik hash'i + kural kitapligi hash'i + skip listesi.
+# Metadata JSON da doldurulur: BugScanner / AnalyzerContext / PDF rapor
+"""Metadata JSON'u diska yazar (filelock ile)."""
+# metadata uzerinden calisir. LLM'siz modda bos metadata = sessiz 0 sonuc.
+# meta dizininden goreli yol '..' dolugu uretirdi (kullanici dogrultusu).
+metavar="YOL",
+metin = dosya.read_text(encoding="utf-8", errors="replace")
+"""Metni tum kurallarla tara (kural basina TUM eslesmeler)."""
+"""Mevcut index'e yeni chunk'lar ekle (incremental)."""
+min_score: Alt sinir (0.0 = hepsi; 0.4+ = guclu eslesmeler).
+"""(model|metin) hash'i — model degisince cache otomatik gecersiz."""
+- module_docs(path)      → Modul/package dokumani
+module_name: Modul adi ("openai", "numpy", "torch").
+"""Modul tipine gore dogru metodu cagir."""
+mutlak = (
+name: calistir[name](func_name) for name in calistir if name not in self._skip
+name: Fonksiyon veya sinif adi.
+"""Neo4j Cypher script olustur."""
+"""Node'un parent fonksiyon/class adini bul."""
+# Not: gercek kural taramasi "custom_rules" analizorunde (Faz-1 paralel, E6);
+n_votes: Kac farkli oneri alinacak (varsayilan 3).
+olusturulup load edilir; sonraki isteklerde ayni instance kullanilir.
+"on",
+"""O(n^2) nested loop tespiti — gercek ic ice dongu (3+ farkli seviye)."""
+onceki durumla karsilastirir. Sadece gercekten degisen dosyalar
+"""Onceki geri bildirimleri yukle."""
+"""Onerilen kodda eksik import var mi? Orijinal kodda kullanilan isimleri referans al."""
+# Onerilen kodda kullanilan yeni isimleri bul
+"""Onerilen kodda orijinalden DAHA FAZLA bug var mi?"""
+# Onerilen kodu tara
+ON query_history(timestamp DESC)
+original_code: Orijinal fonksiyon kodu.
+Ornek kural (JSON):
+- Orta hotspot: karmasik VEYA cok bagimli → dikkat edilmeli
+otomatik secilir; kullanici hedef yazmaz.
+- owasp_scanner: bug_scanner cikti pipeline icinde verilir.
+# o zaman mutlak URI kullanilir ve uriBaseId verilmez (SARIF: uri bos olamaz).
+"""Ozel kural motoru."""
+"""Ozel YAML/JSON kural motoru (kitaplik + built-in)."""
+# Ozet
+ozet = {
+ozet = bs.summary()
+ozet = f"baseline: {len(yeni_bulgu)} yeni / {len(duzeltildi)} duzeltildi / {ayni} degisiz"
+"ozet + hotspot + cagrilanmayan + kullanilmayan import + docstring",
+"ozet": ins.summary(),
+"""Ozet kod aciklamasi."""
+"ozet": {k: v for k, v in ozet.items() if k != "top_violations"},
+ozet = os_.summary(self._bugs)
+"ozet": ozet,
+{"ozet": ozet, "ornekler": zengin[:20]},
+ozet = sc.summary()
+{"ozet": {"total": 0}, "ornekler": []},
+p.add_argument("soru", help="Natural-language query (e.g. 'where is the retry logic?')")
+parallel=False: eski seri davranis.
+parallel=True (varsayilan): her cekirdege 1 fonksiyon gorevi; bosalan
+# Parametre sayisi ayni mi?
+parca = d.get("en_iyi_parca", {})
+parca = self._chunks[dosya_parca[dosya]]
+"""Parse source code into an AST, returning None on error."""
+path: Hedef dosya yolu (.json).
+path: Kaynak dosya yolu (.json).
+Path(output).write_text(_json.dumps(rapor, indent=2, ensure_ascii=False), encoding="utf-8")
+"""Path traversal: kullanici girdisiyle dosya yolu olusturma."""
+Path(yol).parent.mkdir(parents=True, exist_ok=True)
+Path(yol).write_text(_json.dumps(sarif, indent=2, ensure_ascii=False), encoding="utf-8")
+"""PDF rapor olustur."""
+"""PERF-001 (CWE-400): Uzun omurlu surecte her cagrida subprocess baslatma.
+"""PERF-002 (CWE-401): Async/uzun omurlu context'te senkron bloklayici cagri.
+- PerfProfiler: Fonksiyon bazinda sure olcumu
+# PII (Kisisel Veri) desenleri
+"""Plugin aktif mi? Varsayilan: evet."""
+Plugin'ler yapilandirma dosyasindan yuklenir, istege bagli olarak aktif edilir.
+POST /api/v1/feedback           Geri bildirim (ogrenme)
+"Potential race condition on shared state",
+print(f"🟢 Basarili! Testler gecti. Yeni Proje Skoru: {new_score:.1f}/100")
+print(f"⚠️ Dosya import edilemiyor: {import_err}")
+print(f"❌ {fn_name}() optimize edilemedi. Orijinal durum geri yuklendi.")
+print(f"HATA: hedef dosya bulunamadi: {target}")
+print(f"  [HATA] {name}: {r['hata']}")
+print(f"\n🛠️  Fonksiyon Ele Aliniyor: {fn_name}() in {rel_path} (Skor: {score}/100)")
+_print_fullscan_summary(rapor, fmt)
+print(f"  ⚡ Validator uyari ({validation['pass_rate']:.0f}%): {', '.join(validation['issues'][:2])}")
+print("⚠️ Modelden gecersiz veya degismeyen kod dondu.")
+print("✨ Mukemmel! Iyilestirilmesi gereken fonksiyon bulunamadi.")
+print(s.after)    # Onerilen refactor
+print(s.before)   # Mevcut kod (ilk 20 satir)
+"priority": ("✅ Dusuk" if total < 8 else "🟡 Orta" if total < 24 else "🔴 Yuksek"),
+"""Profesyonel cok formatli rapor."""
+"""Profesyonel rapor uretici."""
+"""Proje geneli cross-analyzer ozet."""
+"""Proje genel ozet istatistikleri."""
+# proje kokundeki bulgular zaten mutlak URI tasiyormus (loop gerekmez).
+# Proje kokundeki (dosya seviyesi olmayan) bulgularda goreli URI bos kalir;
+"""Proje saglik dashboardunu gosterir."""
+proje = str(rapor.get("proje", ""))
+"""Prompt duzeyinde geri bildirim."""
+# Prompt olustur
+properties.confidence eksikse bulgu korunur (eski raporlara uyum).
+pydantic.ValidationError: Veri validasyonunda hata olursa.
+Pygments syntax highlighting + renkli skor gostergeleri.
+Python dosyalari icin gercek AST kullanir.
+query: Orijinal sorgu.
+query: Orijinal sorgu (keyword boost icin).
+query_vector: (D,) float32 sorgu vektoru.
+"""RAG soru-cevap yapar."""
+"""RAG tabanli soru-cevap: arama + LLM yaniti."""
+raise ConfigError(f"Git reposu bulunamadi: {self.repo_path}")
+raise RuntimeError(f"daemon /embed hatasi: {data.get('hata')}")
+raise RuntimeError(f"Kural dosyasi/dizini bulunamadi: {args.load}")
+raise RuntimeError(f"Kural dosyasi yuklenemedi: {args.load}")
+raise RuntimeError("Vektor uretilemedi (kaynak ve orenek bos)")
+raise ValueError(f"Metadata beklenen tip list, bulunan: {type(veri).__name__}")
+rapor = ai.analyze(girdi)
+rapor["baseline"] = diff_baselines(eski["runs"][0]["results"], sarif["runs"][0]["results"])
+Rapor bolumleri:
+rapor["diff"] = {
+rapor["diff"]["sarif_filtre"] = {
+# rapor dosyasina geri yaz (baseline bolumu ile)
+# Rapor dosyasi: --output verilmediyse data/ altina yaz
+"""Rapor icin kisa bulgu gorunumu."""
+rapor["strictness"] = {
+rapor = suite.run()
+Rapor tipleri:
+"""Read a file safely, returning None on error."""
+# Reasoning model mi? (llama-cpp'de reasoning_content dondurur)
+"""Redis baglantisi al. Baglanti yoksa None dondurur."""
+"""Refactoring oneri dogrulama."""
+refactoring onerileri uretir.
+"""Refaktor onceliklendirme: yuksek churn + yuksek complexity + cok yazar."""
+"""Regex tabanli chunking (AST olmayan diller veya regex fallback icin)."""
+"region": {"startLine": max(satir, 1)},
+"""Rekursif AST yuruyusuyle degisken tanim ve kullanimlarini topla."""
+- rename_function: PEP8 uyumlu isim oner
+ReportGenerator nesnesini baslatir.
+reset: True ise mevcut config'i silip yeni bir instance dondurur.
+"""REST API sunucusunu baslatir."""
+results = _extract_findings(rapor, proje)
+results[name] = {"hata": f"{type(e).__name__}: {e}"}
+results["OWASPScanner"] = {"hata": f"{type(e).__name__}: {e}"}
+"""Retry + backoff ile fonksiyon cagir.
+return dosya, int(satir)
+return {"durum": "atlandi", "not": not_, "sonuc": None}
+return {"durum": "calisti", "not": not_, "sonuc": sonuc}
+return {"durum": "calistirilamadi", "not": not_, "sonuc": None}
+return {"durum": "not", "not": not_, "sonuc": None}
+return "Dusuk risk. Mevcut haliyle devam edilebilir."
+return {"error": f"Dizin bulunamadi: {path}"}
+return {"error": f"Dizin bulunamadi: {root_dir}"}
+return {"error": f"Feature '{feature}' bulunamadi"}
+return {"error": f"'{file_path}' bulunamadi"}
+return {"error": f"'{func_name}' bulunamadi"}
+return {"error": f"'{func_name}' bulunamadi. Benzer: {', '.join(matches[:5])}"}
+return {"error": f"'{func_name}' reposunda bulunamadi"}
+return {"error": f"'{function_name}' bulunamadi"}
+return {"error": f"Proje bulunamadi: {name}"}
+return {"error": "Karsilastirma icin en az 2 proje gerekli"}
+return {"error": "Proje bulunamadi"}
+return _fail(f"hedef proje git deposu degil ({e.__class__.__name__})")
+return _fail(f"kural dosyasi yuklenemedi: {kural_dosyasi}")
+return _fail("kural yok (built-in + kitaplik)")
+return f"'{args.target}' bulunamadi veya metadata yuklu degil."
+return f"'{target}' benzeri bulunamadi."
+return f"'{target}' bulunamadi."
+return f"'{target}' sinifi bulunamadi."
+return f"Yuksek risk. Ozellikle {', '.join(factors)} faktorleri iyilestirilmeli."
+return GenericResponse(success=False, message=f"Fonksiyon bulunamadi: {target}")
+return GenericResponse(success=False, message="Gecersiz action. Kullanim: ?action=list|current")
+return GenericResponse(success=False, message="Metadata bulunamadi")
+return _ok(sonuclar, f"{len(sonuclar)} dosya CFG analizi")
+return _ok(sonuclar, f"{len(sonuclar)} dosya veri akisi analizi")
+return _ok(sonuclar, f"{len(sonuclar)} fonksiyon agirlikli+Bayesian risk")
+return _ok(sonuclar, f"{len(sonuclar)} fonksiyon blast-radius")
+return _ok(sonuclar, f"{len(sonuclar)} fonksiyon komplekslik trendi")
+return _ok(sonuclar, f"{len(sonuclar)} fonksiyon kural zinciri")
+return "Orta risk. İlerleyen sprintlerde ele alinmali."
+return os.path.relpath(yol, proje_kok)
+Returns clone gruplari: ayni hash'e sahip kod parcalari.
+return "Sonuc bulunamadi."
+return {"status": "Yetersiz veri", "samples": len(history)}
+return {"status": "Yetersiz veri", "samples": len(self.entries)}
+return True  # Hata durumunda false positive verme
+return "Veri toplanamadi."
+return yol
+"""Rich tabanli terminal cikti formatlayici.
+RiskReport: Yorumlanmis, insan-okunabilir rapor.
+rss_mb: float  # Python surec RSS (MB)
+RTX 5090'da: GPU FAISS ~10x daha hizli arama.
+rule_chain (fonksiyon), trend (fonksiyon), smart_risk (fonksiyon)
+"rule_chain: kural dosyasi yok (rules_chain.yaml); `chain` komutuyla hedef bazli calistirilabilir"
+"ruleId": f"kscan.{kural}",
+{rule, severity, location: "dosya:satir", message, fix?, cwe?}
+Runtime Resource Behavior Analyzer — Yeni Modul.
+Sabah brifingi gibi: "Iste bugun bilmeniz gerekenler."
+"""Sadece BM25 aramasi."""
+# Sadece buyuk harfle baslayan yeni isimler potansiyel eksik import
+# Sadece gercek boolean operatorlerini say (string/comment icindekileri atla)
+# Sadece son 100 sonucu tut
+"""Sadece vektor aramasi."""
+"""SARIF results listesinden (ruleId, uri, satir) anahtar kumesi."""
+sarif = build_sarif(rapor)
+"""Satir bazinda blame analizi — her satiri kim, ne zaman degistirdi?"""
+satirlar.sort(key=lambda d: d["skor"], reverse=True)
+"satir": loc.get("region", {}).get("startLine", 0),
+satir = loc.get("region", {}).get("startLine", 0)
+satir = parca.get("baslangic_satir", 0)
+sayac[v["durum"]] = sayac.get(v["durum"], 0) + 1
+score: float  # 0-1 arasi (1 = kotu/problemli)
+self._chunks = [c for c in veri if isinstance(c, dict) and c.get("file") and c.get("text")]
+- self_perfect: dosya YAZAR; tarama sirasinda otomatik calistirilMAZ,
+self.project_path = project_path  # git_intel: repo HEDEF projede aranir (CWD degil)
+self._results["cross_risk_5"] = _fail("analiz edilebilir public fonksiyon bulunamadi")
+"""Seri hale getirilmis BM25 index'ini geri yukle.
+seviyedeki bulgular SARIF disarina girer. Varsayilan 1 = her sey (eski
+# Sicrama ani mi (kisa sureli yukselis)?
+"""Singleton: sinif seviyesinde _instance + __new__ veya module-level instance."""
+# Sinif (class method ise)
+- Sinif hiyerarsisi
+Sinifin kendisi bir chunk; her metod ayri chunk.
+# Sinif olarak ara
+siradaki gorev dinamik olarak atanir (ProcessPoolExecutor kuyrugu).
+"""Siralama listesini formatla."""
+"""Sistem durumunu gosterir."""
+skor her zaman 0-1 araliginda kalir (hepsi aktifken 1.0'a bolunur = eski davranis).
+# Skor rengi
+"skor": round(skor, 4),
+Smart Ranker — Ogrenme tabanli arama siralama.
+snippet = " ".join(str(parca.get("text", "")).split())
+sonraki sorgular aninda doner. Model degisirse (daemon <--> surec ici)
+sonuclar.append({"dosya": dosya, "hata": str(e)})
+sonuclar.append({"fonksiyon": t["function"], "hata": str(e)})
+sonuclar.append({"fonksiyon": t.get("function"), "hata": str(e)})
+# Sonuclardaki dosyalarin ortak koku (proje koku) baz alinir —
+sonuclari birlestirir, formatlanmis rapor uretir.
+# Sonuclari olustur
+# Sonuc on bellegi (kod degismedikce tarama aninda)
+sonuc = ranker.rank(args.soru, top=args.top, min_score=args.min_score)
+<sorgu>              Arama yapar (BM25 + Vector)
+"""Sorgu cache anahtari olustur."""
+"""Sorgu gecmisini gosterir."""
+"""Sorgu gecmisini yonetir."""
+Sorgu Gecmisi — SQLite tabanli kalici sorgu kaydi.
+<sorgu>            Kod arar (BM25 + Vector hibrit arama)
+"""Sorgu onbellegini temizle."""
+# Sorgu vektoru AYNI kaynaktan (ayni model = ayni uzay)
+# sorted: rglob sirasi dosya sistemine bagli (scandir) — metadata JSON'unun
+{soru, dosyalar: [{dosya, skor, tutarlilik, en_iyi_parca}],
+"soru": query,
+source: Kaynak (IP adresi, endpoint, v.b.).
+- Spaghetti: CC > 25, 300+ satir, 10+ bagimli
+"""Spaghetti Code: yuksek CC + uzun + cok bagimli.
+"""SQLite tabanli sorgu gecmisi.
+s = sorted(dosya_skorlar[dosya], reverse=True)
+"""start'tan sonraki bos/yorum olmayan satirin index'ini bul."""
+stream: True ise streaming yanit.
+# String literal'lari temizle (kendi hata mesajlarimizi taramamak icin)
+subprocess.run / time.sleep / senkron dosya I-O / senkron HTTP: event-loop'u
+suggested_code: LLM tarafindan onerilen yeni kod.
+Suite kucuk ve picklable'dir (str/int/set/bool + bos dict'ler); metadata
+summary="Cross-analyze (fonksiyon)",
+summary="Geri bildirim",
+summary="Hizli tarama",
+summary="Kaynak profili",
+summary="Kod dizini olustur",
+summary="Kod review (fonksiyon)",
+summary="Kural zinciri",
+summary="PDF rapor",
+summary="Proje karsilastirma",
+summary="RAG soru-cevap",
+summary="Risk tahmini (dosya)",
+summary="Risk tahmini (fonksiyon)",
+summary="Sorgu gecmisi",
+table.add_column("Deger", style="green")
+table.add_column("Dosya", style="cyan")
+table.add_column("Durum", style="green")
+table.add_column("En iyi parca", style="magenta")
+table.add_column("Skor", style="green", justify="right")
+table.add_column("Sorgu", style="white")
+table.add_column("Yol", style="white")
+table.add_row("BM25", "[dim]Bos[/dim]")
+table.add_row("Dosya", str(stats.get("files", 0)))
+table.add_row("Hata", str(stats.get("errors", 0)))
+table.add_row("Hiz", f"{stats.get('files_per_second', 0):.1f} dosya/sn")
+table.add_row("Index", "[dim]Bos[/dim]")
+table.add_row("vLLM", f"[green]Hazir[/green] ({cfg.llm.base_url})")
+table.add_row("vLLM", "[yellow]Bekleniyor[/yellow]")
+table = Table(title="Sorgu Gecmisi")
+t.add_column("Kural")
+- Taint flow: kaynak (input, request) → sink (SQL, eval, subprocess)
+# Taint sources: kullanici/ortamdan gelen veri
+# Tam index: bellek ici durumu sifirla. Ayni instance'da art arda
+"""Tam tarama sonucunu konsola ozet tablo olarak yazdirir."""
+"""Tam taramayi calistirir, entegre rapor dondurur."""
+tanimli olmayabilir -> getattr ile geri donuslu varsayilanlar.
+target_desc = f"{scan_path} ({count} dosya)"
+# `target` fonksiyon ADIDIR, yol degil; yanlis kullanimda sessiz 0 yerine
+target_name: Fonksiyon adi.
+"""Tek analizori skip kontrolu + hata yakalama ile calistirir."""
+"""Tek bir chunk'tan dosya bilgisi ve import'lari cikar."""
+"""Tek bir kural zinciri kosulu."""
+"""Tek bir zaman noktasindaki kaynak durumu."""
+"""Tek dosyadaki kodu tara (metadata chunk'lari dosya bazinda filtrelenir).
+"""Tek fonksiyon icin CFG analizi yap."""
+"""Tek fonksiyon icin Markdown dokuman."""
+"""Tek fonksiyon icin risk tahmini."""
+"""Tek fonksiyon icin test kodu uret."""
+"""Tek fonksiyon icin test taslagi uret."""
+"""Tek fonksiyon icin tum analizorleri calistir."""
+"""Tek komutla proje dizinini index'ler, tarar, MD rapor uretir.
+Tek komutla tum analizleri birlestiren kapsamli rapor.
+# Tek satir string temizle (2 pass nested icin)
+"""Temel kod blogu — tek giris, tek cikis."""
+Temizlenmis sorgu (boyle bir tehdit yoksa orijinal).
+"""Tespit edilen kural ihlali."""
+# Test 3: Docstring varsa onerilen test
+# Test icinde cagrilan fonksiyon adlarini bul
+"""Test sablonu uretir."""
+# Test sinifi ve fonksiyon adi
+Test Skeleton Generator — Fonksiyon imzalarindan pytest test taslagi.
+tests[name] = f"<dosya okunamadi: {saved[name]}>"
+title: str  # Baslik
+top: Donuscek dosya sayisi.
+True on success, False on failure
+"""Tum analiz modullerinden veri topla."""
+Tum analiz modullerini birlestirir, aksiyon alinabilir rapor uretir.
+"""Tum analizorleri birlestirir, zenginlestirilmis baglam ve risk skoru uretir.
+"""Tum analizorleri hedef dosya uzerinde calistir; sonuc dict dondurur."""
+"""Tum bagimsiz analizorleri paralel calistir."""
+"""Tum dedektorleri calistir, finding'leri topla."""
+"""Tum fonksiyonlar icin trend ozeti."""
+Tum komutlar buradan yuklenir. Her komut grubu kendi modulinde
+"""Tum proje icin test dosyalari olustur."""
+"""Tum projeyi tara ve ozet rapor uret."""
+Type 1: Birebir ayni kod (whitespace farki haric)
+"""Type-1 clone: birebir ayni kod (whitespace normalize edilmis).
+Type 2: Ayni yapi, farkli degisken isimleri
+"""Type-2 clone: ayni yapi, farkli degisken isimleri."""
+# Type-specific operations: .varname() on uncertain variable
+Uc cikti:
+Untracked (yeni) dosyalar da kapsama alinir (pre-commit acisindan dogru).
+user_path: Kullanici tarafindan gelen dosya yolu.
+"""Uzun/karmasik fonksiyonlari bol."""
+value: Any  # karsilastirma degeri
+# Varsayilan kural dosyasi (varsa) — yoksa not doner
+# vektor yari kapali, BM25-only devam. Beklenen durum; her batch'te
+"""Veri akis analizi."""
+"""Veri akisi ve taint analizi yapar."""
+"veri isleme",
+"Veri isleme sureclerinin KVKK/GDPR uyumlu oldugundan emin olun. "
+veri = json.loads(self.meta_path.read_text(encoding="utf-8"))
+"""Verilen dosya metadata'da (indexte) var mi?"""
+"veri sorumlusu",
+# /, * veya bos degerleri atla (Python 3 positional-only / keyword-only isaretleri)
+(veya uzun omurlu cagri yolunu) bloklar. Non-blocking (asyncio, pool) tercih.
+"""Write a value to the cache; drop the oldest on overflow."""
+"""YAML/JSON dosyasindan kural yukle."""
+- Yanit bos mu?
+"""Yardim mesajini gosterir."""
+"[yellow]Sonuc bulunamadi.[/yellow]\n" "Farkli bir sorgu deneyin veya daha fazla kod indexleyin.",
+# yeni anahtar "en eski" sanilip siliniyordu (23-10 10:26 dogrulandi).
+Yeni API key (ham — asla loglamayin!)
+"""Yeni API key uret ve eski key'i devre disi birak.
+# Yeni bug sayisi orijinalden fazla olmamali
+yeni_bulgu = [r for r in yeni if anahtar(r) not in eski_k]
+"yeni": [_kisa(r) for r in yeni_bulgu],
+yeni_k = _keys(yeni)
+# Yeni profilin dosyalarini data/ kokune kopyala
+"""Yeni profil olustur.
+"""Yeni proje ekle."""
+yoksa eski kural bulgulari cache'ten donerdi.
+# Yol degisti mi veya dosya modifikasyon zamani guncellendi mi?
+Yuksek complexity + cok cagrilan = en riskli.
+# Yuksek complexity'li fonksiyonlar
+- Yuksek hotspot: cok karmasik VE cok bagimli → riskli kod
+yuksek_risk = cwe.startswith("CWE") or cvss >= 9.0 or kural in _YUKSEK_RISK_KURALLAR

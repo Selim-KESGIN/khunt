@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
 Code-RAG Pro API Server — FastAPI REST API.
-IDE/CI entegrasyonu icin tum analiz endpoint'leri.
+All analysis endpoints for IDE/CI integration.
 
 Endpoint'ler:
-  GET  /api/v1/health            Saglik kontrolu
+  GET  /api/v1/health            Health kontrolu
   POST /api/v1/search             Kod ara
   POST /api/v1/ask                RAG (ara + LLM)
   GET  /api/v1/xref/who_calls     Cross-reference
@@ -13,14 +13,14 @@ Endpoint'ler:
   GET  /api/v1/insights/hotspots
   GET  /api/v1/review/function    Kod review
   GET  /api/v1/review/all
-  GET  /api/v1/bugs               Bug taramasi
-  GET  /api/v1/dashboard          Saglik dashboard'u (JSON)
-  POST /api/v1/feedback           Geri bildirim (ogrenme)
-  GET  /api/v1/report             Kapsamli rapor
+  GET  /api/v1/bugs               Bug scan
+  GET  /api/v1/dashboard          Health dashboard'u (JSON)
+  POST /api/v1/feedback           Feedback (ogrenme)
+  GET  /api/v1/report             Kapsamli report
 
 Baslatma:
   uvicorn server:app --host 0.0.0.0 --port 8001
-  veya:
+  or:
   python server.py
 """
 
@@ -69,7 +69,7 @@ def _read_version() -> str:
 
 security_scheme = HTTPBearer(
     scheme_name="JWT Auth",
-    description="JWT token ile kimlik dogrulama. API key olarak X-API-Key header veya Bearer JWT token kullanilir.",
+    description="Authenticate with a JWT token. Use the X-API-Key header or a Bearer JWT token as the API key.",
 )
 
 _active_connections: Dict[str, WebSocket] = {}
@@ -124,11 +124,11 @@ app = FastAPI(
 )
 
 app.openapi_tags = [
-    {"name": "Health", "description": "Saglik kontrolu"},
-    {"name": "Search", "description": "Kod arama ve RAG sorgulari"},
-    {"name": "Analysis", "description": "Kod analizi, bug taramasi, review"},
+    {"name": "Health", "description": "Health kontrolu"},
+    {"name": "Search", "description": "Kod search ve RAG queries"},
+    {"name": "Analysis", "description": "Code analysis, bug scan, review"},
     {"name": "Projects", "description": "Proje yonetimi"},
-    {"name": "WebSocket", "description": "Real-time analiz"},
+    {"name": "WebSocket", "description": "Real-time analysis"},
 ]
 
 # production mode: prevent stack-trace leaks in error messages
@@ -182,7 +182,7 @@ async def _validation_error_handler(request: Request, exc: RequestValidationErro
         content={
             "success": False,
             "error": "Validation Error",
-            "message": "Istek gecersiz",
+            "message": "Istek invalid",
             "details": {"validation_errors": errors},
         },
     )
@@ -190,7 +190,7 @@ async def _validation_error_handler(request: Request, exc: RequestValidationErro
 
 @app.exception_handler(Exception)
 async def _global_error_handler(request: Request, exc: Exception) -> JSONResponse:
-    """Her modda hata yakalar; production'da detay gizler."""
+    """Her modda error yakalar; production'da detay gizler."""
     logger.error("Unhandled exception: %s", exc, exc_info=True)
     if _PRODUCTION:
         return JSONResponse(
@@ -198,7 +198,7 @@ async def _global_error_handler(request: Request, exc: Exception) -> JSONRespons
             content={
                 "success": False,
                 "error": "Internal Server Error",
-                "message": "Bir hata olustu. Detaylar loglarda.",
+                "message": "A error olustu. Detaylar loglarda.",
             },
         )
     return JSONResponse(
@@ -252,7 +252,7 @@ app.include_router(web)
 
 
 class AppState:
-    """Application state — FastAPI app.state ile yonetilir."""
+    """Application state — managed via FastAPI app.state."""
 
     def __init__(self) -> None:
         self.engine: Optional[RAGEngine] = None
@@ -271,7 +271,7 @@ def get_engine(state: AppState = Depends(get_app_state)) -> RAGEngine:
 
 
 def get_svs() -> ServiceRegistry:
-    """FastAPI Depends ile ServiceRegistry enjeksiyonu (FAZ 4.1)."""
+    """ServiceRegistry injection via FastAPI Depends (phase 4.1)."""
     return get_services()
 
 
@@ -453,8 +453,8 @@ class ProjectResponse(BaseModel):
     "/api/v1/health",
     response_model=HealthResponse,
     tags=["Health"],
-    summary="Saglik kontrolu",
-    description="Uygulama saglik durumunu, LLM, Redis ve Tracing durumunu dondurur.",
+    summary="Health kontrolu",
+    description="Uygulama health statusnu, LLM, Redis ve Tracing durumunu dondurur.",
 )
 async def health(state: AppState = Depends(get_app_state)) -> dict[str, Any]:
     engine = state.engine
@@ -465,7 +465,7 @@ async def health(state: AppState = Depends(get_app_state)) -> dict[str, Any]:
         count = 0
         index_loaded = False
 
-    # LLM durumu
+    # LLM state
     llm_status: Dict[str, Any] = {"available": False}
     try:
         from llm_client import LLMClient
@@ -477,7 +477,7 @@ async def health(state: AppState = Depends(get_app_state)) -> dict[str, Any]:
     except Exception as e:
         llm_status["error"] = str(e)[:200]
 
-    # Redis durumu
+    # Redis state
     redis_status: Dict[str, Any] = {"available": False}
     try:
         import redis
@@ -528,10 +528,10 @@ async def prometheus_metrics(state: AppState = Depends(get_app_state)) -> Any:
     "/api/v1/metrics",
     tags=["Health"],
     summary="JSON metrikler",
-    description="JSON formatinda metrikler — dashboard entegrasyonu icin.",
+    description="Metrics in JSON format — for dashboard integration.",
 )
 async def api_metrics(state: AppState = Depends(get_app_state)) -> Dict[str, Any]:
-    """JSON formatinda metrikler — dashboard entegrasyonu icin."""
+    """Metrics in JSON format — for dashboard integration."""
     metrics = get_metrics()
     engine = state.engine
     if engine and engine.retriever.store:
@@ -546,8 +546,8 @@ async def api_metrics(state: AppState = Depends(get_app_state)) -> Dict[str, Any
     "/api/v1/search",
     response_model=SearchResponse,
     tags=["Search"],
-    summary="Hybrid kod arama",
-    description="BM25 + FAISS hibrit arama. method: hybrid, vector veya bm25.",
+    summary="Hybrid kod search",
+    description="BM25 + FAISS hybrid search. method: hybrid, vector or bm25.",
 )
 async def search(req: SearchRequest, engine: RAGEngine = Depends(get_engine)) -> SearchResponse:
     with create_span("search.query", {"query_length": len(req.query), "method": req.method}):
@@ -581,7 +581,7 @@ async def search(req: SearchRequest, engine: RAGEngine = Depends(get_engine)) ->
 @app.post(
     "/api/v1/ask",
     tags=["Search"],
-    summary="RAG soru-cevap",
+    summary="RAG question-answer",
     description="RAG question answering with an LLM: codebase search + LLM answer.",
 )
 async def ask(req: AskRequest, engine: RAGEngine = Depends(get_engine)) -> dict[str, Any]:
@@ -595,7 +595,7 @@ async def ask(req: AskRequest, engine: RAGEngine = Depends(get_engine)) -> dict[
     response_model=XRefResponse,
     tags=["Analysis"],
     summary="Cross-reference: who calls",
-    description="Bir fonksiyonu cagiran tum yerleri bulur. Query: func.",
+    description="A function caller tum yerleri finds. Query: func.",
 )
 async def xref_calls(func: str = Query(...), svcs: ServiceRegistry = Depends(get_svs)) -> XRefResponse:
     callers = svcs.xref.who_calls(func)
@@ -607,7 +607,7 @@ async def xref_calls(func: str = Query(...), svcs: ServiceRegistry = Depends(get
     response_model=XRefResponse,
     tags=["Analysis"],
     summary="Cross-reference: who imports",
-    description="Bir modulu import eden tum yerleri bulur. Query: module.",
+    description="A module import eden tum yerleri finds. Query: module.",
 )
 async def xref_imports(module: str = Query(...), svcs: ServiceRegistry = Depends(get_svs)) -> XRefResponse:
     importers = svcs.xref.who_imports(module)
@@ -618,8 +618,8 @@ async def xref_imports(module: str = Query(...), svcs: ServiceRegistry = Depends
     "/api/v1/insights/summary",
     response_model=InsightsSummaryResponse,
     tags=["Analysis"],
-    summary="Kod kalitesi ozeti",
-    description="Kod tabani saglik ozeti: ortalama complexity, bug sayisi, kod kokusu.",
+    summary="Kod kalitesi summary",
+    description="Kod tabani health summary: ortalama complexity, bug sayisi, kod kokusu.",
 )
 async def insights_summary(
     svcs: ServiceRegistry = Depends(get_svs),
@@ -645,8 +645,8 @@ async def insights_hotspots(
     "/api/v1/review/function",
     response_model=ReviewResponse,
     tags=["Analysis"],
-    summary="Kod review (fonksiyon)",
-    description="Belirli bir fonksiyonun kod incelemesi. Query: func.",
+    summary="Kod review (function)",
+    description="Specific a function code review. Query: func.",
 )
 async def review_function(func: str = Query(...), svcs: ServiceRegistry = Depends(get_svs)) -> ReviewResponse:
     return ReviewResponse(success=True, review=svcs.reviewer.review_function(func))
@@ -657,7 +657,7 @@ async def review_function(func: str = Query(...), svcs: ServiceRegistry = Depend
     response_model=ReviewResponse,
     tags=["Analysis"],
     summary="Kod review (tum kod tabani)",
-    description="Tum fonksiyonlarin kod incelemesi.",
+    description="Tum functions code review.",
 )
 async def review_all(svcs: ServiceRegistry = Depends(get_svs)) -> ReviewResponse:
     return ReviewResponse(success=True, review=svcs.reviewer.review_all())
@@ -667,8 +667,8 @@ async def review_all(svcs: ServiceRegistry = Depends(get_svs)) -> ReviewResponse
     "/api/v1/bugs",
     response_model=BugsResponse,
     tags=["Analysis"],
-    summary="Bug taramasi",
-    description="Statik bug taramasi ozeti: mutable default, eval, hardcoded secret.",
+    summary="Bug scan",
+    description="Statik bug scan summary: mutable default, eval, hardcoded secret.",
 )
 async def bugs(svcs: ServiceRegistry = Depends(get_svs)) -> BugsResponse:
     return BugsResponse(success=True, bugs=svcs.bug_scanner.summary())
@@ -678,8 +678,8 @@ async def bugs(svcs: ServiceRegistry = Depends(get_svs)) -> BugsResponse:
     "/api/v1/dashboard",
     response_model=DashboardResponse,
     tags=["Analysis"],
-    summary="Saglik dashboard",
-    description="Kod tabani saglik dashboard: puan, bug, complexity, kokusu.",
+    summary="Health dashboard",
+    description="Kod tabani health dashboard: puan, bug, complexity, kokusu.",
 )
 async def dashboard(svcs: ServiceRegistry = Depends(get_svs)) -> DashboardResponse:
     return DashboardResponse(success=True, dashboard=svcs.dashboard.compute_score())
@@ -689,8 +689,8 @@ async def dashboard(svcs: ServiceRegistry = Depends(get_svs)) -> DashboardRespon
     "/api/v1/feedback",
     response_model=FeedbackResponse,
     tags=["Analysis"],
-    summary="Geri bildirim",
-    description="Arama sonucu icin geri bildirim (useful/not-useful). Ranker ogrenir.",
+    summary="Feedback",
+    description="Feedback for a search result (useful/not-useful). The ranker learns.",
 )
 async def feedback(req: FeedbackRequest, svcs: ServiceRegistry = Depends(get_svs)) -> FeedbackResponse:
     ranker = svcs.ranker
@@ -711,7 +711,7 @@ async def feedback(req: FeedbackRequest, svcs: ServiceRegistry = Depends(get_svs
     "/api/v1/report",
     tags=["Analysis"],
     summary="comprehensive report",
-    description="Kod tabani raporu. Query: fmt (json veya markdown).",
+    description="Codebase report. Query: fmt (json or markdown).",
 )
 async def report(fmt: str = Query(default="json"), svcs: ServiceRegistry = Depends(get_svs)) -> Any:
     rg = svcs.report_generator
@@ -727,11 +727,11 @@ async def report(fmt: str = Query(default="json"), svcs: ServiceRegistry = Depen
 @app.get(
     "/api/v1/report/pdf",
     tags=["Analysis"],
-    summary="PDF rapor",
-    description="Professional PDF raporu — binary PDF download.",
+    summary="PDF report",
+    description="Professional PDF report — binary PDF download.",
 )
 async def report_pdf(svcs: ServiceRegistry = Depends(get_svs)) -> Any:
-    """Professional PDF raporu — binary PDF download."""
+    """Professional PDF report — binary PDF download."""
     from fastapi.responses import Response
 
     gen = svcs.pdf_report_generator
@@ -754,8 +754,8 @@ async def report_pdf(svcs: ServiceRegistry = Depends(get_svs)) -> Any:
     "/api/v1/predict/function/{func_name}",
     response_model=PredictResponse,
     tags=["Analysis"],
-    summary="Risk tahmini (fonksiyon)",
-    description="Belirli bir fonksiyonun risk tahmini. Path: func_name.",
+    summary="Risk tahmini (function)",
+    description="Specific a function risk tahmini. Path: func_name.",
 )
 async def predict_function(func_name: str, svcs: ServiceRegistry = Depends(get_svs)) -> PredictResponse:
     return PredictResponse(success=True, prediction=svcs.predictor.predict_function(func_name))
@@ -765,8 +765,8 @@ async def predict_function(func_name: str, svcs: ServiceRegistry = Depends(get_s
     "/api/v1/predict/file",
     response_model=PredictResponse,
     tags=["Analysis"],
-    summary="Risk tahmini (dosya)",
-    description="Belirli bir dosyanin risk tahmini. Query: file_path.",
+    summary="Risk tahmini (file)",
+    description="Specific a dosyanin risk tahmini. Query: file_path.",
 )
 async def predict_file(file_path: str = Query(...), svcs: ServiceRegistry = Depends(get_svs)) -> PredictResponse:
     return PredictResponse(success=True, prediction=svcs.predictor.predict_file(file_path))
@@ -777,7 +777,7 @@ async def predict_file(file_path: str = Query(...), svcs: ServiceRegistry = Depe
     response_model=PredictResponse,
     tags=["Analysis"],
     summary="Risk tahmini (genel)",
-    description="En yuksek riskli fonksiyonlar. Query: top_n (varsayilan 10).",
+    description="En high riskli functions. Query: top_n (varsayilan 10).",
 )
 async def predict_all(top_n: int = Query(default=10), svcs: ServiceRegistry = Depends(get_svs)) -> PredictResponse:
     predictor = svcs.predictor
@@ -801,7 +801,7 @@ class ValidateRequest(BaseModel):
     response_model=ValidateResponse,
     tags=["Analysis"],
     summary="Kod validasyonu",
-    description="Orjinal kod ile onerilen kod arasinda validasyon.",
+    description="Validation between the original code and the suggested code.",
 )
 async def validate(req: ValidateRequest, svcs: ServiceRegistry = Depends(get_svs)) -> ValidateResponse:
     return ValidateResponse(
@@ -816,7 +816,7 @@ async def validate(req: ValidateRequest, svcs: ServiceRegistry = Depends(get_svs
     response_model=TrendResponse,
     tags=["Analysis"],
     summary="Complexity trendi",
-    description="Fonksiyonun complexity trendi. Path: func_name.",
+    description="Function complexity trendi. Path: func_name.",
 )
 async def trend(func_name: str, svcs: ServiceRegistry = Depends(get_svs)) -> TrendResponse:
     return TrendResponse(success=True, trend=svcs.trend_analyzer.get_complexity_trend(func_name))
@@ -827,8 +827,8 @@ async def trend(func_name: str, svcs: ServiceRegistry = Depends(get_svs)) -> Tre
     "/api/v1/enrich/{func_name}",
     response_model=EnrichResponse,
     tags=["Analysis"],
-    summary="Gozdelendirilmis analiz",
-    description="Fonksiyon icin tam gozdelendirilmis analiz konteksti. Path: func_name.",
+    summary="Gozdelendirilmis analysis",
+    description="Fully instrumented analysis context for a function. Path: func_name.",
 )
 async def enrich(func_name: str, svcs: ServiceRegistry = Depends(get_svs)) -> EnrichResponse:
     return EnrichResponse(success=True, context=svcs.enriched_context.get_enriched_context(func_name))
@@ -839,8 +839,8 @@ async def enrich(func_name: str, svcs: ServiceRegistry = Depends(get_svs)) -> En
     "/api/v1/analyze/{func_name}",
     response_model=AnalyzeResponse,
     tags=["Analysis"],
-    summary="Cross-analyze (fonksiyon)",
-    description="Cross-analyzer ile fonksiyon analizi. Path: func_name.",
+    summary="Cross-analyze (function)",
+    description="Function analysis via cross-analyzers. Path: func_name.",
 )
 async def analyze_func(func_name: str, svcs: ServiceRegistry = Depends(get_svs)) -> AnalyzeResponse:
     return AnalyzeResponse(success=True, result=svcs.analyzer_ctx.analyze(func_name))
@@ -851,7 +851,7 @@ async def analyze_func(func_name: str, svcs: ServiceRegistry = Depends(get_svs))
     response_model=AnalyzeResponse,
     tags=["Analysis"],
     summary="Cross-analyze (genel)",
-    description="En problemli fonksiyonlar cross-analyze ile. Query: top_n.",
+    description="Most problematic functions via cross-analysis. Query: top_n.",
 )
 async def analyze_all(top_n: int = Query(default=10), svcs: ServiceRegistry = Depends(get_svs)) -> AnalyzeResponse:
     analyzer_ctx = svcs.analyzer_ctx
@@ -870,7 +870,7 @@ async def analyze_all(top_n: int = Query(default=10), svcs: ServiceRegistry = De
     response_model=ChainResponse,
     tags=["Analysis"],
     summary="Rule chain degerlendirme",
-    description="Custom rule chain ile fonksiyon degerlendirme. Path: func_name.",
+    description="Function evaluation with a custom rule chain. Path: func_name.",
 )
 async def chain(func_name: str, svcs: ServiceRegistry = Depends(get_svs)) -> ChainResponse:
     result = svcs.analyzer_ctx.analyze(func_name)
@@ -969,7 +969,7 @@ async def trigger_self_perfect(bg: BackgroundTasks) -> dict[str, Any]:
     response_model=GitHotspotsResponse,
     tags=["Analysis"],
     summary="Git hotspot'lar",
-    description="Git history'ye gore en cok degisen bolgeler. Query: top_n.",
+    description="Git history'ye gore en many degisen bolgeler. Query: top_n.",
 )
 async def git_hotspots(top_n: int = Query(default=10), svcs: ServiceRegistry = Depends(get_svs)) -> GitHotspotsResponse:
     return GitHotspotsResponse(success=True, hotspots=svcs.git_analytics.get_hotspot_rankings(top_n))
@@ -980,7 +980,7 @@ async def git_hotspots(top_n: int = Query(default=10), svcs: ServiceRegistry = D
     "/api/v1/owasp/scan",
     response_model=OwaspResponse,
     tags=["Analysis"],
-    summary="OWASP taramasi",
+    summary="OWASP scan",
     description="OWASP-based security scan: categories A1-A10.",
 )
 async def owasp_scan(svcs: ServiceRegistry = Depends(get_svs)) -> OwaspResponse:
@@ -1009,8 +1009,8 @@ class DataFlowRequest(BaseModel):
     "/api/v1/dataflow/analyze",
     response_model=DataFlowResponse,
     tags=["Analysis"],
-    summary="Dataflow analizi",
-    description="Guvensiz dataflow analizi: source → sink taint tracking.",
+    summary="Dataflow analysis",
+    description="Guvensiz dataflow analysis: source → sink taint tracking.",
 )
 async def dataflow_analyze(req: DataFlowRequest) -> DataFlowResponse:
     from dataflow import analyze_code_security
@@ -1033,8 +1033,8 @@ class ProjectAddRequest(BaseModel):
     "/api/v1/projects",
     response_model=ProjectResponse,
     tags=["Projects"],
-    summary="Proje ekle",
-    description="Yeni proje ekle. Body: name, path, description.",
+    summary="Proje add",
+    description="New proje add. Body: name, path, description.",
 )
 async def project_add(req: ProjectAddRequest) -> ProjectResponse:
     from project_manager import get_project_manager
@@ -1063,7 +1063,7 @@ async def project_list() -> ProjectResponse:
     response_model=ProjectResponse,
     tags=["Projects"],
     summary="Proje sil",
-    description="Bir projeyi siler. Path: name.",
+    description="A projeyi siler. Path: name.",
 )
 async def project_remove(name: str) -> ProjectResponse:
     from project_manager import get_project_manager
@@ -1076,7 +1076,7 @@ async def project_remove(name: str) -> ProjectResponse:
     response_model=ProjectResponse,
     tags=["Projects"],
     summary="Proje degistir",
-    description="Aktif projeyi degistirir. Path: name.",
+    description="Active projeyi degistirir. Path: name.",
 )
 async def project_switch(name: str) -> ProjectResponse:
     from project_manager import get_project_manager
@@ -1088,8 +1088,8 @@ async def project_switch(name: str) -> ProjectResponse:
     "/api/v1/projects/current",
     response_model=ProjectResponse,
     tags=["Projects"],
-    summary="Aktif proje",
-    description="Aktif projenin puanini ve bilgilerini dondurur.",
+    summary="Active proje",
+    description="Active projenin puanini ve bilgilerini dondurur.",
 )
 async def project_current() -> ProjectResponse:
     from project_manager import get_project_manager
@@ -1131,9 +1131,9 @@ async def project_compare(names: str = "") -> ProjectResponse:
 
 @app.websocket("/ws/analysis")
 async def ws_analysis(websocket: WebSocket) -> None:
-    """WebSocket uzerinden adim adim analiz.
+    """WebSocket uzerinden step step analysis.
 
-    Adimlar: bug_scan, code_review, pattern_detect, complexity,
+    Steps: bug_scan, code_review, pattern_detect, complexity,
     risk_predict, git_intel, clone_detect.
     """
     await websocket.accept()
@@ -1252,15 +1252,15 @@ _STREAMING_HANDLERS = {
 
 
 async def _run_streaming_analysis(websocket: WebSocket, target: str) -> None:
-    """Adim adim analiz yapip ilerlemeyi WebSocket uzerinden gonder."""
+    """Step step analysis yapip ilerlemeyi WebSocket uzerinden gonder."""
     svcs = get_svs()
     steps = [
-        ("bug_scan", "Bug taramasi yapiliyor..."),
-        ("code_review", "Kod incelemesi yapiliyor..."),
+        ("bug_scan", "running bug scan..."),
+        ("code_review", "running code review..."),
         ("pattern_detect", "Tasarim deseni tespiti..."),
-        ("complexity", "Complexity analizi..."),
+        ("complexity", "Complexity analysis..."),
         ("risk_predict", "Risk tahmini..."),
-        ("git_intel", "Git analizi..."),
+        ("git_intel", "Git analysis..."),
         ("clone_detect", "Klon tespiti..."),
     ]
 
@@ -1274,9 +1274,9 @@ async def _run_streaming_analysis(websocket: WebSocket, target: str) -> None:
                 "progress": progress,
             }
         )
-        await asyncio.sleep(0.05)  # Gercek analizde burada modul cagrilir
+        await asyncio.sleep(0.05)  # Gercek in analysis here module is called
 
-        # Her adimda kismi sonuc gonder
+        # Her in step partial sonuc gonder
         try:
             handler = _STREAMING_HANDLERS.get(step_id)
             if handler:
@@ -1295,14 +1295,14 @@ async def _run_streaming_analysis(websocket: WebSocket, target: str) -> None:
                 {
                     "type": "error",
                     "step": step_id,
-                    "message": "Analiz adimi basarisiz oldu",
+                    "message": "Analysis step basarisiz oldu",
                 }
             )
 
     await websocket.send_json(
         {
             "type": "complete",
-            "message": "Analiz tamamlandi",
+            "message": "Analysis tamamlandi",
             "progress": 100,
         }
     )
@@ -1336,7 +1336,7 @@ class IndexRequest(BaseModel):
     response_model=GenericResponse,
     tags=["Analysis"],
     summary="Kod dizini olustur",
-    description="Proje dizinini FAISS + BM25 ile indexler. Body: path, incremental.",
+    description="Index the project directory with FAISS + BM25. Body: path, incremental.",
 )
 async def api_index(req: IndexRequest, bg: BackgroundTasks) -> GenericResponse:
     from rag_engine import RAGEngine
@@ -1356,7 +1356,7 @@ async def api_index(req: IndexRequest, bg: BackgroundTasks) -> GenericResponse:
     response_model=GenericResponse,
     tags=["Analysis"],
     summary="Dizin istatistikleri",
-    description="Chunk, BM25, vektor sayisi gibi index metriklerini dondurur.",
+    description="Chunk, BM25, vector sayisi like index metriklerini dondurur.",
 )
 async def api_stats() -> GenericResponse:
     from rag_engine import RAGEngine
@@ -1375,8 +1375,8 @@ async def api_stats() -> GenericResponse:
     "/api/v1/status",
     response_model=GenericResponse,
     tags=["Analysis"],
-    summary="Sistem durumu",
-    description="LLM baglanti durumu, index yuklu mu, yapilandirma bilgisi.",
+    summary="Sistem state",
+    description="LLM connection state, whether the index is loaded, and configuration info.",
 )
 async def api_status() -> GenericResponse:
     from config import get_config
@@ -1425,8 +1425,8 @@ async def api_patterns() -> GenericResponse:
     "/api/v1/refactor/{target}",
     response_model=GenericResponse,
     tags=["Analysis"],
-    summary="Refactoring onerileri",
-    description="Bir fonksiyon veya 'all' icin refactoring onerileri. target=all tum projeyi tarar.",
+    summary="Refactoring suggestions",
+    description="Refactoring suggestions for a function or 'all'. target=all scans the whole project.",
 )
 async def api_refactor(target: str, llm: bool = False) -> GenericResponse:
     from refactor import RefactorEngine
@@ -1459,7 +1459,7 @@ async def api_refactor(target: str, llm: bool = False) -> GenericResponse:
     response_model=GenericResponse,
     tags=["Analysis"],
     summary="Test uretimi",
-    description="Bir fonksiyon veya 'all' icin test sablonu uretir.",
+    description="Produces a test template for a function or 'all'.",
 )
 async def api_testgen(target: str) -> GenericResponse:
     from testgen import TestGenerator
@@ -1485,7 +1485,7 @@ async def api_testgen(target: str) -> GenericResponse:
             return GenericResponse(success=True, data={"tests": tests, "count": len(saved)})
     code = tg.generate(target)
     if "not found" in code:
-        return GenericResponse(success=False, message=f"Fonksiyon bulunamadi: {target}")
+        return GenericResponse(success=False, message=f"Function bulunamadi: {target}")
     return GenericResponse(success=True, data={"function": target, "test_code": code})
 
 
@@ -1494,8 +1494,8 @@ async def api_testgen(target: str) -> GenericResponse:
     "/api/v1/arch",
     response_model=GenericResponse,
     tags=["Analysis"],
-    summary="Mimari analizi",
-    description="Katman yapisi, bagimliliklar ve mimari diagram verisi.",
+    summary="Architecture analysis",
+    description="Katman yapisi, dependencies ve mimari diagram verisi.",
 )
 async def api_arch(action: str = "layers") -> GenericResponse:
     from architect import ArchitectureAnalyzer
@@ -1556,8 +1556,8 @@ async def api_standards(rules: str = "", limit: int = 50) -> GenericResponse:
     "/api/v1/resource",
     response_model=GenericResponse,
     tags=["Analysis"],
-    summary="Kaynak profili",
-    description="Sistem kaynak kullanimi (RAM, CPU, thread).",
+    summary="Source profili",
+    description="Sistem source usage (RAM, CPU, thread).",
 )
 async def api_resource(snapshot: bool = True) -> GenericResponse:
     try:
@@ -1573,7 +1573,7 @@ async def api_resource(snapshot: bool = True) -> GenericResponse:
         }
         return GenericResponse(success=True, data=data)
     except ImportError:
-        return GenericResponse(success=False, message="psutil kurulu degil")
+        return GenericResponse(success=False, message="psutil is not installed")
 
 
 # --- Performance (GET) ---
@@ -1631,7 +1631,7 @@ async def api_domain(action: str = "list", plugin: str = "") -> GenericResponse:
         )
     return GenericResponse(
         success=False,
-        message="Gecersiz action. Kullanim: ?action=list|enable|disable&plugin=name",
+        message="Invalid action. Usage: ?action=list|enable|disable&plugin=name",
     )
 
 
@@ -1641,7 +1641,7 @@ async def api_domain(action: str = "list", plugin: str = "") -> GenericResponse:
     response_model=GenericResponse,
     tags=["Analysis"],
     summary="Otomatik dokumantasyon",
-    description="Kod tabani icin otomatik dokumantasyon uretir.",
+    description="Generates automatic documentation for the codebase.",
 )
 async def api_autodoc(func: str = "") -> GenericResponse:
     try:
@@ -1662,8 +1662,8 @@ async def api_autodoc(func: str = "") -> GenericResponse:
     "/api/v1/history",
     response_model=GenericResponse,
     tags=["Analysis"],
-    summary="Sorgu gecmisi",
-    description="Son sorgulari listeler.",
+    summary="Query history",
+    description="Son queries listeler.",
 )
 async def api_history(limit: int = 20, clear: bool = False) -> GenericResponse:
     from query_history import QueryHistory
@@ -1695,7 +1695,7 @@ async def api_profiles(action: str = "list", name: str = "") -> GenericResponse:
         cur = pm.current
         meta = pm.get(cur) if cur else {}
         return GenericResponse(success=True, data={"active": cur, "meta": meta})
-    return GenericResponse(success=False, message="Gecersiz action. Kullanim: ?action=list|current")
+    return GenericResponse(success=False, message="Invalid action. Usage: ?action=list|current")
 
 
 # --- Dependency Graph (GET) ---
@@ -1703,8 +1703,8 @@ async def api_profiles(action: str = "list", name: str = "") -> GenericResponse:
     "/api/v1/depgraph",
     response_model=GenericResponse,
     tags=["Analysis"],
-    summary="Bagimlilik grafigi",
-    description="Proje modulleri arasi bagimlilik grafigi.",
+    summary="Dependency graph",
+    description="Proje modules between dependency graph.",
 )
 async def api_depgraph() -> GenericResponse:
     try:
@@ -1731,8 +1731,8 @@ async def api_depgraph() -> GenericResponse:
     "/api/v1/advisor",
     response_model=GenericResponse,
     tags=["Analysis"],
-    summary="Gelistirme onerileri",
-    description="Proaktif kod gelistirme onerileri.",
+    summary="Gelistirme suggestions",
+    description="Proaktif kod gelistirme suggestions.",
 )
 async def api_advisor() -> GenericResponse:
     try:
@@ -1789,8 +1789,8 @@ async def api_lint() -> GenericResponse:
     "/api/v1/rules",
     response_model=GenericResponse,
     tags=["Analysis"],
-    summary="Kural zinciri",
-    description="Aktif kural zincirini ve kural listesini dondurur.",
+    summary="Rule chain",
+    description="Active rule zincirini ve rule listesini dondurur.",
 )
 async def api_rules() -> GenericResponse:
     try:
@@ -1809,8 +1809,8 @@ async def api_rules() -> GenericResponse:
     "/api/v1/cfg/{func_name}",
     response_model=GenericResponse,
     tags=["Analysis"],
-    summary="CFG analizi",
-    description="Bir fonksiyonun kontrol akis grafigini (CFG) dondurur.",
+    summary="CFG analysis",
+    description="A function kontrol flow grafigini (CFG) dondurur.",
 )
 async def api_cfg(func_name: str) -> GenericResponse:
     try:
@@ -1828,8 +1828,8 @@ async def api_cfg(func_name: str) -> GenericResponse:
     "/api/v1/quickscan",
     response_model=GenericResponse,
     tags=["Analysis"],
-    summary="Hizli tarama",
-    description="Indexleme + analiz + rapor — hepsi bir arada.",
+    summary="Quick scan",
+    description="Indexleme + analysis + report — hepsi a arada.",
 )
 async def api_quickscan(path: str = "") -> GenericResponse:
     from config import get_config
@@ -1858,7 +1858,7 @@ async def api_quickscan(path: str = "") -> GenericResponse:
             )
     finally:
         engine.close()
-    return GenericResponse(success=True, data={"message": "Tarama tamamlandi"})
+    return GenericResponse(success=True, data={"message": "Scan tamamlandi"})
 
 
 # --- Backup (POST) ---

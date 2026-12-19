@@ -1,24 +1,24 @@
 """
 Professional Report Engine — Faz 18.
-Cok formatli rapor uretimi (HTML, Markdown, JSON),
+Multi-format report uretimi (HTML, Markdown, JSON),
 uyumluluk sablonlari ve audit trail.
 
-Rapor tipleri:
-  - executive: Yonetici ozeti (tek sayfa)
-  - detailed: Tum analiz sonuclari
-  - security: OWASP/CVSS guvenlik raporu
+Report tipleri:
+  - executive: Manager summary (tek sayfa)
+  - detailed: Tum analysis sonuclari
+  - security: OWASP/CVSS guvenlik report
   - compliance: Uyumluluk kontrol listesi
 
 Formatlar:
-  - HTML: Tam sayfa, CSS ile stillendirilmis, baskilabilir
+  - HTML: full page, CSS-styled, printable
   - Markdown: README uyumlu
-  - JSON: CI/CD entegrasyonu icin
+  - JSON: for CI/CD integration
 
 Audit Trail:
-  - Tum raporlar zaman damgasiyla kaydedilir
-  - Audit log: kim, ne zaman, hangi raporu aldi
+  - Tum reports zaman damgasiyla kaydedilir
+  - Audit log: kim, ne zaman, hangi report aldi
 
-Kullanim:
+Usage:
     generator = ProfessionalReport()
     html = generator.render("executive", fmt="html")
     generator.save(html, "report.html")
@@ -37,7 +37,7 @@ AUDIT_PATH = "./data/audit_log.json"
 
 
 class ProfessionalReport:
-    """Profesyonel rapor uretici."""
+    """Profesyonel report uretici."""
 
     def __init__(self, meta_path: str = "./data/code_metadata.json") -> None:
         self.meta_path = meta_path

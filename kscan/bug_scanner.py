@@ -1,24 +1,24 @@
 """
-Bug Pattern Scanner — Yaygin hata desenlerini tespit eder.
+Bug Pattern Scanner — Yaygin error desenlerini tespit eder.
 
 Tespit edilen pattern'ler:
   - Resource leak: open() without close() / with statement
   - Bare except: except: (KeyboardInterrupt dahil her seyi yutar)
   - Mutable default: def foo(x=[])  → shared mutable state
   - None comparison: if x == None → if x is None
-  - Dangerous except: except: pass (sessiz hata yutma)
+  - Dangerous except: except: pass (sessiz error yutma)
   - Unused import detection (via metadata)
   - Overly broad except: except Exception: pass
   - Shadowing: builtin isimlerini golgeleme (list, dict, id, type)
   - Eval/exec usage: guvenlik riski
   - Hardcoded secrets: password = "..." pattern
 
-Her tespit icin:
+For each finding:
   - severity: error / warning / info
-  - cwe_id: ilgili CWE guvenlik referansi
-  - fix: onerilen duzeltme
+  - cwe_id: related CWE guvenlik referansi
+  - fix: suggested duzeltme
 
-Kullanim:
+Usage:
     scanner = BugScanner()
     scanner.load("./data/code_metadata.json")
     bugs = scanner.scan()
@@ -38,8 +38,8 @@ logger = logging.getLogger(__name__)
 class BugScanner:
     """Otomatik bug pattern tarayici.
 
-    12 kural tabanli guvenlik ve kalite kontrolu.
-    Her tespit CWE (Common Weakness Enumeration) ID'si ile referanslanir.
+    12 rule tabanli guvenlik ve kalite kontrolu.
+    Each finding is referenced by a CWE (Common Weakness Enumeration) ID.
     """
 
     RULES = [
@@ -87,7 +87,7 @@ class BugScanner:
             "CWE-617",
         ),
         ("yoda_condition", "info", "Yoda condition (if None == x)", "CWE-000"),
-        # -- Faz 2: Yeni 18 kural --
+        # -- Faz 2: New 18 rule --
         (
             "sql_injection",
             "error",
@@ -142,7 +142,7 @@ class BugScanner:
             "CWE-362",
         ),
         # CWE-000 removed: ("god_function_lines", ...),
-        # NOTE: deep_nesting_critical (CWE-000) kaldirildi — keyfi esik, gercek CWE degil
+        # NOTE: deep_nesting_critical (CWE-000) removed — arbitrary threshold, not a real CWE
         ("broad_except_critical", "warning", "Too broad exception handling", "CWE-396"),
         (
             "missing_return",
@@ -151,7 +151,7 @@ class BugScanner:
             "CWE-000",
         ),
         ("unchecked_input", "warning", "User input used without validation", "CWE-20"),
-        # -- Faz 3: Performans / verimlilik kurallari (22 Eki) --
+        # -- Faz 3: Performans / verimlilik rules (22 Eki) --
         (
             "repeated_subprocess",
             "warning",
@@ -180,7 +180,7 @@ class BugScanner:
             with open(meta_path, "r", encoding="utf-8") as f:
                 self._chunks = json.load(f)
         except Exception as e:
-            logger.error(f"Metadata yuklenemedi: {e}")
+            logger.error(f"Metadata could not be loaded: {e}")
             return False
         self._loaded = True
         return True
@@ -202,17 +202,17 @@ class BugScanner:
         return all_bugs
 
     def scan_function(self, func_name: str) -> List[Dict[str, Any]]:
-        """Tek fonksiyonu tara."""
+        """Tek function tara."""
         for ch in self._chunks:
             if ch.get("function_name") == func_name:
                 return self._scan_chunk(ch)
         return []
 
     def scan_file(self, file_path: str) -> List[Dict[str, Any]]:
-        """Tek dosyadaki kodu tara (metadata chunk'lari dosya bazinda filtrelenir).
+        """Tek dosyadaki kodu tara (metadata chunk'lari file bazinda filtrelenir).
 
-        Dosya metadata'da yoksa (index eski veya kapsam disi) bos liste doner;
-        CLI katmani bunu "metadata'da bulunamadi" olarak raporlar.
+        Returns an empty list when the file is not in metadata (stale index or out of scope);
+        CLI katmani bunu "metadata'da bulunamadi" olarak reports.
         """
         if not self._loaded:
             return []
@@ -232,7 +232,7 @@ class BugScanner:
         return all_bugs
 
     def file_in_metadata(self, file_path: str) -> bool:
-        """Verilen dosya metadata'da (indexte) var mi?"""
+        """Verilen file metadata'da (indexte) var mi?"""
         target = str(Path(file_path).resolve())
         for ch in self._chunks:
             ch_file = ch.get("file", "")
@@ -245,7 +245,7 @@ class BugScanner:
         return False
 
     def summary(self) -> Dict[str, Any]:
-        """Bug taramasi ozeti."""
+        """Bug scan summary."""
         bugs = self.scan()
         by_severity: defaultdict[str, int] = defaultdict(int)
         by_rule: defaultdict[str, int] = defaultdict(int)
@@ -253,7 +253,7 @@ class BugScanner:
             by_severity[b["severity"]] += 1
             by_rule[b["rule"]] += 1
 
-        # Risk skoru: error×10 + warning×3 + info×1
+        # Risk score: error×10 + warning×3 + info×1
         risk = by_severity.get("error", 0) * 10 + by_severity.get("warning", 0) * 3
 
         return {
@@ -314,11 +314,11 @@ class BugScanner:
         bugs.extend(_check_unnecessary_copy(text, fn, loc))
         bugs.extend(_check_unprotected_shared(text, fn, loc))
         # CWE-000 removed
-        # deep_nesting_critical kurali kaldirildi — keyfi esik
+        # deep_nesting_critical rule kaldirildi — keyfi esik
         bugs.extend(_check_broad_except_critical(text, fn, loc))
         bugs.extend(_check_missing_return(text, fn, loc))
         bugs.extend(_check_unchecked_input(text, fn, loc))
-        # Faz 3: Performans / verimlilik (22 Eki) — MCP yavaslatma hatasi sinifi.
+        # Faz 3: Performans / verimlilik (22 Eki) — MCP yavaslatma error cls_name.
         # clean (string/docstring-stripped) kullanilir: kod tarafindaki gercek
         # subprocess/time.sleep cagrilarini yakalar, docstring/str icindeki
         # anilari (false positive) yikar.
@@ -338,7 +338,7 @@ class BugScanner:
     # ------------------------------------------------------------------
 
     # ------------------------------------------------------------------
-    # Faz 2: Yeni Guvenlik ve Performans Kurallari
+    # Faz 2: New Guvenlik ve Performans Rules
     # ------------------------------------------------------------------
 
     # ------------------------------------------------------------------
@@ -513,18 +513,18 @@ def _clean_line(line: str) -> str:
 
 
 def _strip_code(code: str) -> str:
-    """Docstring ve cok satirli string'leri temizle, sadece kodu birak."""
-    # Cok satirli string/docstring temizle
+    """Docstring ve many satirli string'leri temizle, only kodu birak."""
+    # Many satirli string/docstring temizle
     clean = re.sub(r'"{3}.*?"{3}', '""', code, flags=re.DOTALL)
     clean = re.sub(r"'{3}.*?'{3}", '""', clean, flags=re.DOTALL)
-    # Tek satir string temizle (2 pass nested icin)
+    # Clean single-line strings (for 2-pass nesting)
     for _ in range(2):
         clean = re.sub(r'(["\'])(?:(?!\1).)*?\1', '""', clean)
     return clean
 
 
 def _next_code_line(lines: list[str], start: int) -> int:
-    """start'tan sonraki bos/yorum olmayan satirin index'ini bul."""
+    """start'tan next empty/yorum olmayan satirin index'ini bul."""
     for i in range(start, len(lines)):
         stripped = lines[i].strip()
         if stripped and not stripped.startswith("#"):
@@ -589,7 +589,7 @@ def _silent_pass_regex(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
 
 
 def _is_pass_body(body: list[str]) -> bool:
-    """AST body sadece pass/... mi?"""
+    """AST body only pass/... mi?"""
     return (
         len(body) == 1
         and isinstance(body[0], (ast.Pass, ast.Constant))
@@ -599,7 +599,7 @@ def _is_pass_body(body: list[str]) -> bool:
 
 def _check_broad_except_pass(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
     """except Exception: pass tespiti — AST + regex fallback."""
-    # Smart filter: logger.debug/logging call varsa normal except, ihlal degil
+    # Smart filter: a logger.debug/logging call is a normal except, not a violation
     if any(log_kw in text for log_kw in ("logger.", "logging.", "LOG.")):
         return []
     tree = _get_ast(text)
@@ -661,7 +661,7 @@ def _broad_except_pass_regex(text: str, fn: str, loc: str) -> List[Dict[str, Any
 
 
 def _check_shadow_builtin(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
-    """Builtin isim golgeleme tespiti — AST + regex fallback."""
+    """Builtin name golgeleme tespiti — AST + regex fallback."""
     builtins = {
         "list",
         "dict",
@@ -842,7 +842,7 @@ def _check_assert(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
 
 
 def _check_sql_injection(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
-    """SQL injection: f-string veya % formatting ile SQL sorgusu."""
+    """SQL injection: SQL query built with f-string or % formatting."""
     bugs = []
     patterns = [
         (r'execute\s*\(\s*f["\']', "f-string in SQL execute"),
@@ -867,9 +867,9 @@ def _check_sql_injection(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
 
 
 def _check_command_injection(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
-    """Command injection: shell=True veya kullanici girdisi ile subprocess."""
+    """Command injection: subprocess with shell=True or user input."""
     bugs = []
-    # String literal'lari temizle (kendi hata mesajlarimizi taramamak icin)
+    # Strip string literals (so we do not scan our own error messages)
     clean = re.sub(r'(["\'])(?:(?!\1).)*?\1', '""', text)
     clean = re.sub(r'(["\'])(?:(?!\1).)*?\1', '""', clean)  # nested strings
     if re.search(r"shell\s*=\s*True", clean):
@@ -900,11 +900,11 @@ def _check_command_injection(text: str, fn: str, loc: str) -> List[Dict[str, Any
 
 
 def _check_repeated_subprocess(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
-    """PERF-001 (CWE-400): Uzun omurlu surecte her cagrida subprocess baslatma.
+    """PERF-001 (CWE-400): Long omurlu in process her cagrida subprocess baslatma.
 
-    subprocess.run/Popen/check_output/check_call/call/getoutput: bir server/MCP/
-    daemon icinde her istek/cagri yeni interpreter + import + baglanti maliyeti
-    demektir. Kalici worker/pool kullanilirsa bu maliyet yalniz bir kez olusur.
+    subprocess.run/Popen/check_output/check_call/call/getoutput: a server/MCP/
+    Inside the daemon, every request/call costs a new interpreter + import + connection
+    demektir. Kalici worker/pool kullanilirsa bu maliyet yalniz a kez olusur.
     """
     bugs: List[Dict[str, Any]] = []
     n = len(
@@ -920,20 +920,21 @@ def _check_repeated_subprocess(text: str, fn: str, loc: str) -> List[Dict[str, A
                 "warning",
                 loc,
                 fn,
-                f"subprocess cagrisi ({n} adet) — uzun omurlu surecte her cagrida "
+                f"subprocess cagrisi ({n} adet) — long omurlu in process her cagrida "
                 "interpreter+import maliyeti; kalici worker/pool degerlendir",
                 "CWE-400",
-                "Kalici worker subprocess'i (stdin/stdout) veya pool kullan; her cagrida " "yeni interpreter baslatma",
+                "Use a persistent worker subprocess (stdin/stdout) or a pool; do not "
+                "start a new interpreter on every call",
             )
         )
     return bugs
 
 
 def _check_blocking_in_async(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
-    """PERF-002 (CWE-401): Async/uzun omurlu context'te senkron bloklayici cagri.
+    """PERF-002 (CWE-401): Async/long omurlu context'te senkron bloklayici call.
 
-    subprocess.run / time.sleep / senkron dosya I-O / senkron HTTP: event-loop'u
-    (veya uzun omurlu cagri yolunu) bloklar. Non-blocking (asyncio, pool) tercih.
+    subprocess.run / time.sleep / senkron file I-O / senkron HTTP: event-loop'u
+    (or the long-lived call path) blocks. Prefer non-blocking (asyncio, pool).
     """
     bugs: List[Dict[str, Any]] = []
 
@@ -945,16 +946,16 @@ def _check_blocking_in_async(text: str, fn: str, loc: str) -> List[Dict[str, Any
                     "warning",
                     loc,
                     fn,
-                    f"Senkron bloklayici cagri: {label} — event-loop/cagri yolunu bloklar",
+                    f"Senkron bloklayici call: {label} — event-loop/call yolunu bloklar",
                     "CWE-401",
-                    "Non-blocking kullanim: asyncio (create_subprocess_exec / "
-                    "asyncio.sleep) veya calisma havuzu (thread pool)",
+                    "Non-blocking usage: asyncio (create_subprocess_exec / "
+                    "asyncio.sleep) or a worker pool (thread pool)",
                 )
             )
 
     # time.sleep — en guclu bloklayici sinyal (sync uyku).
     _add(r"\btime\.sleep\s*\(", "time.sleep()")
-    # subprocess — blocking I/O (PERF-001 ile kesisir; burada bloklayici olarak).
+    # subprocess — blocking I/O (overlaps with PERF-001; treated as blocking here).
     _add(r"\bsubprocess\.run\s*\(", "subprocess.run()")
     _add(r"\bsubprocess\.Popen\s*\(", "subprocess.Popen()")
     _add(r"\bsubprocess\.check_output\s*\(", "subprocess.check_output()")
@@ -963,14 +964,14 @@ def _check_blocking_in_async(text: str, fn: str, loc: str) -> List[Dict[str, Any
         r"\brequests\.(get|post|put|delete|head|patch)\s*\(",
         "requests.* (senkron HTTP)",
     )
-    # Async context'te senkron dosya I-O (async def icinde open().read()).
+    # Synchronous file I/O in an async context (open().read() inside async def).
     if re.search(r"async\s+def\s+\w+", text) and re.search(r"\bopen\s*\([^)]*\)\s*\.\s*read", text):
-        _add(r"\bopen\s*\(", "open().read() (senkron dosya I-O, async context)")
+        _add(r"\bopen\s*\(", "open().read() (senkron file I-O, async context)")
     return bugs
 
 
 def _check_path_traversal(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
-    """Path traversal: kullanici girdisiyle dosya yolu olusturma."""
+    """Path traversal: kullanici girdisiyle file yolu olusturma."""
     bugs = []
     if re.search(r"os\.path\.join\s*\([^)]*request\.", text, re.IGNORECASE):
         bugs.append(
@@ -990,7 +991,7 @@ def _check_path_traversal(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
 def _check_race_condition(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
     """Race condition: paylasilan state'e korumasiz erisim (singleton haric)."""
     bugs: list[Dict[str, Any]] = []
-    # Singleton pattern: if X is None: X = ...  — bu race condition degil
+    # Singleton pattern: if X is None: X = ...  — this is not a race condition
     if re.search(r"if\s+\w+\s+is\s+None\s*:\s*\w+\s*=", text):
         return bugs
     if re.search(r"\bglobal\s+\w+", text) and not re.search(r"(Lock|RLock|Semaphore|threading\.)", text):
@@ -1029,7 +1030,7 @@ def _check_deadlock_risk(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
 
 
 def _check_nested_loop(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
-    """O(n^2) nested loop tespiti — gercek ic ice dongu (3+ farkli seviye)."""
+    """O(n^2) nested loop tespiti — gercek ic ice dongu (3+ different seviye)."""
     bugs = []
     clean = _strip_code(text)
     lines = clean.split("\n")
@@ -1039,7 +1040,7 @@ def _check_nested_loop(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
         if re.search(r"for\s+\w+\s+in\s+(range\(|enumerate\(|\w+\[)", stripped):
             indent = len(line) - len(line.lstrip())
             nest_levels.append(indent)
-    # 3+ farkli seviye: gercek O(n^2) riski
+    # 3+ different seviye: gercek O(n^2) riski
     if len(set(nest_levels)) >= 3:
         bugs.append(
             _bug(
@@ -1547,7 +1548,7 @@ def _bug(
 
 
 class BugHistory:
-    """Gecmis bug taramalarini takip eder, trend analizi yapar."""
+    """Gecmis bug taramalarini takip eder, trend analysis yapar."""
 
     def __init__(self, history_path: str = "./data/bug_history.json") -> None:
         self.path = history_path
@@ -1563,7 +1564,7 @@ class BugHistory:
             return []
 
     def save_scan(self, bugs: List[Dict[str, Any]]) -> None:
-        """Bir tarama sonucunu gecmise ekle."""
+        """A scan sonucunu gecmise add."""
         from datetime import datetime
 
         entry: Dict[str, Any] = {

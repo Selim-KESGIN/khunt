@@ -5,7 +5,7 @@ from rag_engine import RAGEngine
 
 
 def cmd_stats(args: argparse.Namespace) -> int:
-    """Dizin istatistiklerini gosterir."""
+    """Dizin istatistiklerini shows."""
     fmt = OutputFormatter()
     engine = RAGEngine()
     try:

@@ -1,9 +1,9 @@
 """
 Control Flow Graph Analyzer — Faz 5.
 AST tabanli CFG uretimi, gercek McCabe cyclomatic complexity,
-dead code detection ve exception flow analizi.
+dead code detection ve exception flow analysis.
 
-Kullanim:
+Usage:
     analyzer = CFGAnalyzer()
     analyzer.build(code)
     print(analyzer.complexity())      # McCabe E - N + 2P
@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class BasicBlock:
-    """Temel kod blogu — tek giris, tek cikis."""
+    """Temel kod blogu — tek input, tek cikis."""
 
     id: int
     start_line: int
@@ -33,7 +33,7 @@ class BasicBlock:
 
 @dataclass
 class CFG:
-    """Kontrol Akis Grafi."""
+    """Kontrol Flow Grafi."""
 
     blocks: List[BasicBlock]
     edges: List[Tuple[int, int]]  # (from_id, to_id)
@@ -42,7 +42,7 @@ class CFG:
 
 
 class CFGAnalyzer:
-    """Kontrol akis grafi uretici ve analiz motoru."""
+    """Kontrol flow grafi uretici ve analysis motoru."""
 
     def __init__(self) -> None:
         self._blocks: List[BasicBlock] = []
@@ -103,7 +103,7 @@ class CFGAnalyzer:
         return block
 
     def _process_statement(self, node: ast.AST, from_block: int) -> int:
-        """Bir statement'i isle, son blogun ID'sini dondur."""
+        """A statement'i isle, son blogun ID'sini dondur."""
         block = self._new_block(
             getattr(node, "lineno", 1),
             getattr(node, "end_lineno", getattr(node, "lineno", 1)),
@@ -122,7 +122,7 @@ class CFGAnalyzer:
             return block.id
 
     def _process_if(self, node: ast.If, from_id: int) -> int:
-        """If blogunu isle — 2 dal (then/else) olustur."""
+        """If blogunu isle — 2 dal (then/else) create."""
         # Then branch
         then_id = from_id
         for stmt in node.body:
@@ -250,7 +250,7 @@ class CFGAnalyzer:
         return sum(1 for i, s in enumerate(statements) if isinstance(s, ast.Return) and i < last_idx)
 
     def exception_coverage(self) -> Dict[str, Any]:
-        """Exception handling kapsamini analiz et."""
+        """Exception handling kapsamini analysis et."""
         if not self._cfg_graph:
             return {"try_blocks": 0}
 
@@ -270,7 +270,7 @@ class CFGAnalyzer:
 
 
 def analyze_function_complexity(code: str) -> Dict[str, Any]:
-    """Tek fonksiyon icin CFG analizi yap."""
+    """Run CFG analysis for a single function."""
     analyzer = CFGAnalyzer()
     analyzer.build(code)
     return {

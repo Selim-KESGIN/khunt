@@ -25,7 +25,7 @@ def cmd_clones(args: "argparse.Namespace") -> int:
         elif args.type == "semantic":
             clones = cd.find_semantic_similar(args.threshold)
         else:
-            fmt.print_error(f"Bilinmeyen klon tipi: {args.type}")
+            fmt.print_error(f"Unknown klon tipi: {args.type}")
             return 1
 
         if args.json:
@@ -44,5 +44,5 @@ def cmd_clones(args: "argparse.Namespace") -> int:
                 )
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1

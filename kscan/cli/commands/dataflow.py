@@ -7,7 +7,7 @@ from output_formatter import OutputFormatter
 
 
 def cmd_dataflow(args: "argparse.Namespace") -> int:
-    """Veri akisi ve taint analizi yapar."""
+    """Data flow ve taint analysis yapar."""
     fmt = OutputFormatter()
     try:
         from dataflow import DataFlowAnalyzer
@@ -15,7 +15,7 @@ def cmd_dataflow(args: "argparse.Namespace") -> int:
         analyzer = DataFlowAnalyzer()
         source = validate_path(args.file).read_text(encoding="utf-8") if args.file else args.code
         if not source:
-            fmt.print_error("Kod belirtilmedi (--file veya --code).")
+            fmt.print_error("no code given (--file or --code).")
             return 1
 
         analyzer.analyze(source)
@@ -38,9 +38,9 @@ def cmd_dataflow(args: "argparse.Namespace") -> int:
                 )
             )
         else:
-            fmt.console.print("\n[bold]📊 Veri Akisi Analizi[/bold]")
+            fmt.console.print("\n[bold]📊 Data flow Analysis[/bold]")
             fmt.console.print(f"  Taint flow'lar: {len(taint_flows)}")
-            fmt.console.print(f"  Kullanilmayan degiskenler: {len(unused)}")
+            fmt.console.print(f"  Kullanilmayan variables: {len(unused)}")
             fmt.console.print(f"  Use-before-def: {len(ubd)}")
             if taint_flows:
                 fmt.console.print("\n[bold]⚠️ Taint Flow'lar:[/bold]")
@@ -53,5 +53,5 @@ def cmd_dataflow(args: "argparse.Namespace") -> int:
                     fmt.console.print(f"  🔴 {u.get('name', '?')} (line {u.get('line', '?')})")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1

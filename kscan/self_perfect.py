@@ -351,7 +351,7 @@ def _print_banner(initial_score: float, success: bool, initial_err: str) -> None
     print("🚀 Code-RAG Pro Smart Self-Healing & Debugging Loop")
     print("==================================================")
     BACKUP_DIR.mkdir(parents=True, exist_ok=True)
-    print(f"📊 Baslangic Proje Saglik Skoru: {initial_score:.1f}/100")
+    print(f"📊 Baslangic Proje Health Score: {initial_score:.1f}/100")
     if not success:
         print("⚠️  Bazi testler basarisiz. Self-perfect kendi testlerini de duzeltecek.")
         failed_tests = [line for line in initial_err.split("\n") if "FAILED" in line or "ERROR" in line]
@@ -430,7 +430,7 @@ def _build_feedback_prompt(pytest_error_feedback: str) -> str:
     if not pytest_error_feedback:
         return ""
     return (
-        f"\n\n[KRITIK HATA GERI BILDIRIM]\n"
+        f"\n\n[KRITIK Error Feedback]\n"
         f"Your previous attempt broke the tests with this error:\n"
         f"```\n{pytest_error_feedback[:800]}\n```\n"
         f"INSTRUCTION: do NOT rewrite the whole code or change the algorithm. "
@@ -507,7 +507,7 @@ def _test_file_import(fpath: str) -> Optional[str]:
 def _handle_success(backup_path: Path) -> bool:
     backup_path.unlink()
     new_score = get_health_score()
-    print(f"🟢 Basarili! Testler gecti. Yeni Proje Skoru: {new_score:.1f}/100")
+    print(f"🟢 Basarili! Testler gecti. New Proje Score: {new_score:.1f}/100")
     return True
 
 
@@ -538,10 +538,10 @@ def _attempt_single_refactor(
         print(f"⚠️ Validator reddetti ({validation['pass_rate']:.0f}%): {', '.join(validation['issues'][:2])}")
         return f"Validator: {'; '.join(validation['issues'])}"
     if validation["pass_rate"] < 100:
-        print(f"  ⚡ Validator uyari ({validation['pass_rate']:.0f}%): {', '.join(validation['issues'][:2])}")
+        print(f"  ⚡ Validator warning ({validation['pass_rate']:.0f}%): {', '.join(validation['issues'][:2])}")
     new_file_content = replace_function_in_file(file_content, fn_name, new_text)
     if not new_file_content:
-        print("⚠️ AST parser fonksiyonu yerlestiremedi.")
+        print("⚠️ AST parser function yerlestiremedi.")
         return None
     with open(fpath, "w", encoding="utf-8") as f:
         f.write(new_file_content)
@@ -562,7 +562,7 @@ def _process_function_attempts(fn_info: dict, rev, llm: LLMClient, backup_dir: P
     old_text = fn_info["text"]
     score = fn_info["score"]
     rel_path = Path(fpath).name
-    print(f"\n🛠️  Fonksiyon Ele Aliniyor: {fn_name}() in {rel_path} (Skor: {score}/100)")
+    print(f"\n🛠️  Function It Aliniyor: {fn_name}() in {rel_path} (Score: {score}/100)")
     if not old_text.strip():
         return False
     backup_path = backup_dir / f"{rel_path}.bak"
@@ -576,12 +576,12 @@ def _process_function_attempts(fn_info: dict, rev, llm: LLMClient, backup_dir: P
     while current_attempt <= max_attempts:
         with open(fpath, "r", encoding="utf-8") as f:
             file_content = f.read()
-        print(f"🧠 Modelden refaktor onerisi isteniyor (Deneme {current_attempt}/{max_attempts})...")
+        print(f"🧠 Modelden refaktor suggestion isteniyor (Deneme {current_attempt}/{max_attempts})...")
         prompt = _build_refactor_prompt(fn_name, old_text, formatted_issues, pytest_error_feedback)
         response_code = llm.generate(prompt, [])
         new_text = _extract_code_from_response(response_code)
         if not new_text or new_text == old_text:
-            print("⚠️ Modelden gecersiz veya degismeyen kod dondu.")
+            print("⚠️ The model returned invalid or unchanged code.")
             break
         result = _attempt_single_refactor(fpath, fn_name, old_text, new_text, file_content, rel_path)
         if result == "SUCCESS":
@@ -597,7 +597,7 @@ def _process_function_attempts(fn_info: dict, rev, llm: LLMClient, backup_dir: P
         current_attempt += 1
     if not success_flag:
         _restore_original(fpath, backup_path)
-        print(f"❌ {fn_name}() optimize edilemedi. Orijinal durum geri yuklendi.")
+        print(f"❌ {fn_name}() optimize edilemedi. Orijinal state back yuklendi.")
     return success_flag
 
 
@@ -610,7 +610,7 @@ def main() -> None:
     report = rev.review_all()
     funcs_to_improve = _build_funcs_to_improve(rev, report)
     if not funcs_to_improve:
-        print("✨ Mukemmel! Iyilestirilmesi gereken fonksiyon bulunamadi.")
+        print("✨ Mukemmel! Iyilestirilmesi gereken function bulunamadi.")
         return
     print(f"🔍 identified {len(funcs_to_improve)} functions to improve.")
     llm = LLMClient()
@@ -619,7 +619,7 @@ def main() -> None:
     final_score = get_health_score()
     print("\n==================================================")
     print("🏁 Self-Perfection Dongusu Tamamlandi!")
-    print(f"📈 Nihai Proje Saglik Skoru: {final_score:.1f}/100 (Onceki: {initial_score:.1f})")
+    print(f"📈 Nihai Proje Health Score: {final_score:.1f}/100 (Onceki: {initial_score:.1f})")
     print("==================================================")
 
 

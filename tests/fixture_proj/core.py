@@ -12,7 +12,7 @@ def bos_fonk(x: int) -> int:
 
 
 def sessiz_hata(y: int) -> int:
-    """Kusur iceren ornek: bare except (BugScanner hedefi)."""
+    """Kusur iceren ornek: bare except (BugScanner target)."""
     try:
         return y / 0
     except:  # noqa: E722
@@ -20,7 +20,7 @@ def sessiz_hata(y: int) -> int:
 
 
 class KucukSinif:
-    """Kucuk sinif ornegi (chunk tip: class)."""
+    """Kucuk cls_name ornegi (chunk tip: class)."""
 
     def metot(self) -> int:
         """Sinif metodu ornegi."""

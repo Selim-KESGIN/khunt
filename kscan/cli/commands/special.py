@@ -107,7 +107,7 @@ def register_subparsers(subparsers: Any) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Komut fonksiyonlari
+# Komut functions
 # ---------------------------------------------------------------------------
 
 
@@ -132,12 +132,12 @@ def cmd_xref(args: argparse.Namespace) -> int:
             fmt.console.print(f"    → {c}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def cmd_depgraph(args: argparse.Namespace) -> int:
-    """Bagimlilik grafigi."""
+    """Dependency graph."""
     fmt = OutputFormatter()
     try:
 
@@ -157,17 +157,17 @@ def cmd_depgraph(args: argparse.Namespace) -> int:
 
             print(_json.dumps(deps, indent=2, ensure_ascii=False))
         else:
-            fmt.console.print("\n[bold]🔀 Bagimlilik Grafigi[/bold]")
+            fmt.console.print("\n[bold]🔀 Dependency graph[/bold]")
             for d in deps.get("edges", [])[:30]:
                 fmt.console.print(f"  {d.get('source', '?')} → {d.get('target', '?')}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def cmd_legal(args: argparse.Namespace) -> int:
-    """Lisans/uyumluluk analizi."""
+    """Lisans/uyumluluk analysis."""
     fmt = OutputFormatter()
     try:
 
@@ -182,12 +182,12 @@ def cmd_legal(args: argparse.Namespace) -> int:
 
             print(_json.dumps(result, indent=2, ensure_ascii=False))
         else:
-            fmt.console.print("\n[bold]⚖️  Lisans Analizi[/bold]")
+            fmt.console.print("\n[bold]⚖️  Lisans Analysis[/bold]")
             for r in (result.get("files", result) if isinstance(result, dict) else result):
                 fmt.console.print(f"  {r.get('file', '?')}: {r.get('license', '?')}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
@@ -206,20 +206,20 @@ def cmd_testgen(args: argparse.Namespace) -> int:
         elif args.file:
             tests = tg.generate_for_file(args.file)  # type: ignore[attr-defined]
         else:
-            fmt.print_error("--function veya --file belirtilmelidir.")
+            fmt.print_error("--function or --file must be given.")
             return 1
 
-        fmt.console.print("\n[bold]🧪 Olusturulan Testler:[/bold]\n")
+        fmt.console.print("\n[bold]🧪 Created Testler:[/bold]\n")
         for t in tests[:5]:
             fmt.console.print(f"  {t.get('name', t.get('content', ''))[:200]}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def cmd_refactor(args: argparse.Namespace) -> int:
-    """Refactoring onerileri."""
+    """Refactoring suggestions."""
     fmt = OutputFormatter()
     try:
 
@@ -233,14 +233,14 @@ def cmd_refactor(args: argparse.Namespace) -> int:
         elif args.file:
             suggestions = re.analyze_file(args.file)
         else:
-            fmt.print_error("--function veya --file belirtilmelidir.")
+            fmt.print_error("--function or --file must be given.")
             return 1
 
         if args.json:
 
             print(_json.dumps(suggestions, indent=2, ensure_ascii=False))
         else:
-            fmt.console.print(f"\n[bold]🔧 Refactoring Onerileri ({len(suggestions)}):[/bold]")
+            fmt.console.print(f"\n[bold]🔧 Refactoring Suggestions ({len(suggestions)}):[/bold]")
             for s in suggestions[:20]:
                 fmt.console.print(
                     f"  🟡 {s.get('file', '?')}:{s.get('line', '?')} — "
@@ -248,7 +248,7 @@ def cmd_refactor(args: argparse.Namespace) -> int:
                 )
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
@@ -273,7 +273,7 @@ def cmd_self_perfect(args: argparse.Namespace) -> int:
         fmt.console.print(f"  {_json.dumps(result, indent=2, ensure_ascii=False)[:1000]}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
@@ -292,12 +292,12 @@ def cmd_self_consistency(args: argparse.Namespace) -> int:
             fmt.console.print(f"    → {r.get('suggestion', r.get('answer', str(r)))[:120]}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def cmd_architect(args: argparse.Namespace) -> int:
-    """Mimari oneriler."""
+    """Mimari suggestions."""
     fmt = OutputFormatter()
     try:
 
@@ -318,19 +318,19 @@ def cmd_architect(args: argparse.Namespace) -> int:
 
             print(_json.dumps(result, indent=2, ensure_ascii=False))
         else:
-            fmt.console.print("\n[bold]🏗️ Mimari Analiz[/bold]")
+            fmt.console.print("\n[bold]🏗️ Mimari Analysis[/bold]")
             if isinstance(result, dict):
                 fmt.console.print(f"  {_json.dumps(result, indent=2, ensure_ascii=False)[:1000]}")
             else:
                 fmt.console.print(f"  {result}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def cmd_advisor(args: argparse.Namespace) -> int:
-    """Gelistirme onerileri."""
+    """Gelistirme suggestions."""
     fmt = OutputFormatter()
     try:
 
@@ -341,11 +341,11 @@ def cmd_advisor(args: argparse.Namespace) -> int:
 
         result = adv.briefing()
 
-        fmt.console.print("\n[bold]💡 Gelistirme Onerileri[/bold]")
+        fmt.console.print("\n[bold]💡 Gelistirme Suggestions[/bold]")
         fmt.console.print(f"  {result}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
@@ -368,5 +368,5 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
                 )
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1

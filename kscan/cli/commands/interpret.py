@@ -13,13 +13,13 @@ from reviewer import CodeReviewer
 
 
 def cmd_interpret(args: "argparse.Namespace") -> int:
-    """AI risk yorumlayici — tum raporlari birlestirip yonetici ozeti uretir."""
+    """AI risk yorumlayici — tum reports birlestirip manager summary uretir."""
 
     fmt = OutputFormatter()
     try:
 
         # Tum analizor raporlarini topla
-        fmt.print_info("📊 Analizor raporlari toplaniyor...")
+        fmt.print_info("📊 Analizor reports toplaniyor...")
 
         reports: Dict[str, Any] = {}
 
@@ -58,7 +58,7 @@ def cmd_interpret(args: "argparse.Namespace") -> int:
             reports["patterns"] = {"error": str(e)}
 
         # AI yorumlama
-        fmt.print_info("🤖 AI raporu yorumluyor...")
+        fmt.print_info("🤖 AI report yorumluyor...")
         interpreter = AIRiskInterpreter()
         risk_report = interpreter.analyze(reports)
 
@@ -68,14 +68,14 @@ def cmd_interpret(args: "argparse.Namespace") -> int:
             print(_json.dumps(risk_report.to_dict(), indent=2, ensure_ascii=False))
         elif args.output:
             interpreter.save(risk_report, args.output)
-            fmt.print_success(f"Rapor kaydedildi: {args.output}")
+            fmt.print_success(f"Report kaydedildi: {args.output}")
         else:
             fmt.console.print(risk_report.markdown)
 
         return 0
     except ImportError as e:
-        fmt.print_error(f"Gerekli modul yuklenemedi: {e}")
+        fmt.print_error(f"Required module could not be loaded: {e}")
         return 1
     except Exception as e:
-        fmt.print_error(f"AI yorumlama hatasi: {e}")
+        fmt.print_error(f"AI yorumlama error: {e}")
         return 1

@@ -21,10 +21,10 @@ def cmd_selfperfect(args: "argparse.Namespace") -> int:
         selfperfect_main()
         return 0
     except ImportError as e:
-        fmt.print_error(f"self_perfect modulu yuklenemedi: {e}")
+        fmt.print_error(f"self_perfect module could not be loaded: {e}")
         return 1
     except SystemExit as e:
         return e.code if isinstance(e.code, int) else 0
     except Exception as e:
-        fmt.print_error(f"Self-perfect hatasi: {e}")
+        fmt.print_error(f"Self-perfect error: {e}")
         return 1

@@ -1,20 +1,20 @@
 """
-Smart Ranker — Ogrenme tabanli arama siralama.
-Kullanici geri bildirimi ile arama sonuclarini iyilestirir.
+Smart Ranker — Ogrenme tabanli search ranking.
+Improves search results using user feedback.
 
 Mekanizma:
-  1. Kullanici arama yapar
+  1. Kullanici search yapar
   2. Sonuclardan birini "faydali" isaretler
   3. Sistem o chunk'in ozelliklerini ogrenir
-  4. Sonraki aramalarda benzer chunk'lar yukseltilir
+  4. Next searches similar chunk'lar yukseltilir
 
-Ogrenilen ozellikler:
-  - Dosya agirligi (hangi dosyalar daha cok ise yariyor)
-  - Dil agirligi (python > markdown?)
-  - Chunk tipi agirligi (function > class > module)
+Ogrenilen features:
+  - File weight (which files are more useful)
+  - Dil weight (python > markdown?)
+  - Chunk tipi weight (function > class > module)
   - Keyword boost (hangi terimler onemli)
 
-Kullanim:
+Usage:
     ranker = SmartRanker()
     ranker.load_feedback()
     results = ranker.rerank(raw_results, query)
@@ -32,9 +32,9 @@ FEEDBACK_PATH = "./data/feedback.json"
 
 
 class SmartRanker:
-    """Ogrenme tabanli arama siralayici.
+    """Ogrenme tabanli search siralayici.
 
-    Basit ama etkili: kullanici hangi sonuclari begendiyse
+    Simple but effective: whichever results the user liked
     o dosyayi, o dildeki kodu, o chunk tipini yukseltir.
     """
 
@@ -51,7 +51,7 @@ class SmartRanker:
     # ------------------------------------------------------------------
 
     def load_feedback(self, path: str = FEEDBACK_PATH) -> bool:
-        """Onceki geri bildirimleri yukle."""
+        """Onceki feedbackleri yukle."""
         try:
             with open(path) as f:
                 data = json.load(f)
@@ -68,7 +68,7 @@ class SmartRanker:
         return True
 
     def save_feedback(self, path: str = FEEDBACK_PATH) -> None:
-        """Geri bildirimleri kaydet."""
+        """Feedbackleri save."""
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         with open(path, "w") as f:
             json.dump(
@@ -83,10 +83,10 @@ class SmartRanker:
             )
 
     def record_feedback(self, result: Dict[str, Any], useful: bool = True) -> None:
-        """Bir arama sonucu hakkinda geri bildirim kaydet.
+        """A search sonucu hakkinda feedback save.
 
         Args:
-            result: Arama sonucu dict'i (file, language, chunk_type, text).
+            result: Search sonucu dict'i (file, language, chunk_type, text).
             useful: True = faydali, False = faydasiz.
         """
         if not result:
@@ -115,7 +115,7 @@ class SmartRanker:
         logger.debug(f"Feedback recorded: {fpath} ({lang}) → {'useful' if useful else 'not'}")
 
     def record_batch(self, results: List[Dict[str, Any]], useful_indices: List[int]) -> None:
-        """Birden fazla sonucu toplu isaretle."""
+        """Mark multiple results in bulk."""
         for i, r in enumerate(results):
             self.record_feedback(r, useful=(i in useful_indices))
 
@@ -124,14 +124,14 @@ class SmartRanker:
     # ------------------------------------------------------------------
 
     def rerank(self, results: List[Dict[str, Any]], query: str = "") -> List[Dict[str, Any]]:
-        """Sonuclari ogrenilmis agirliklarla yeniden sirala.
+        """Sonuclari ogrenilmis agirliklarla again sirala.
 
         Args:
-            results: Ham arama sonuclari.
-            query: Orijinal sorgu (keyword boost icin).
+            results: Ham search sonuclari.
+            query: the original query (for keyword boost).
 
         Returns:
-            Yeniden siralanmis sonuclar.
+            Again siralanmis sonuclar.
         """
         if not self._loaded or not self._total_feedback:
             return results
@@ -180,7 +180,7 @@ class SmartRanker:
     # ------------------------------------------------------------------
 
     def _extract_keywords(self, text: str, top_n: int = 10) -> List[str]:
-        """Metinden anahtar kelimeleri cikar."""
+        """Metinden key kelimeleri cikar."""
         import re
 
         words = re.findall(r"[a-zA-Z_]{3,}", text.lower())

@@ -2,7 +2,7 @@
 API Authentication — Phase 16 (hardened) + token blacklist.
 API-key authentication + JWT + rate limiting + token blacklist.
 
-Kullanim (server.py'de):
+Usage (server.py'de):
     from api_auth import AuthMiddleware, require_auth
     app.add_middleware(AuthMiddleware)
     # or per endpoint:
@@ -12,14 +12,14 @@ Kullanim (server.py'de):
         ...
 
 API key'leri:
-  - Ortam degiskeni: CODE_RAG_API_KEY
+  - Ortam var: CODE_RAG_API_KEY
   - Header: X-API-Key: <key>
   - Query: ?api_key=<key>
 
 JWT:
   - Header: Authorization: Bearer <token>
-  - generate_jwt_token() ile token uret
-  - JWT_SECRET ortam degiskeni ile imzalanir
+  - Generate a token with generate_jwt_token()
+  - Signed with the JWT_SECRET environment variable
 
 Token Blacklist:
   - blacklist the token via blackit_token()
@@ -28,7 +28,7 @@ Token Blacklist:
 
 Rate Limiting:
   - Varsayilan: 100 istek / dakika / IP
-  - Ortam degiskeni: RATE_LIMIT_REQUESTS, RATE_LIMIT_WINDOW
+  - Ortam var: RATE_LIMIT_REQUESTS, RATE_LIMIT_WINDOW
 """
 
 import hashlib
@@ -46,7 +46,7 @@ from logging_config import audit_log
 
 logger = logging.getLogger("auth")
 
-# Varsayilan API key — ortam degiskeninden veya sabit
+# Default API key — from the environment variable or a constant
 DEFAULT_API_KEY = os.getenv("CODE_RAG_API_KEY", "code-rag-pro-dev-key")
 
 # JWT ayarlari
@@ -58,7 +58,7 @@ JWT_EXPIRATION_MINUTES = int(os.getenv("JWT_EXPIRATION_MINUTES", "60"))
 RATE_LIMIT_REQUESTS = int(os.getenv("RATE_LIMIT_REQUESTS", "100"))
 RATE_LIMIT_WINDOW = int(os.getenv("RATE_LIMIT_WINDOW", "60"))  # saniye
 
-# Per-endpoint rate limits (daha hassas kontrol)
+# Per-endpoint rate limits (finer control)
 ENDPOINT_RATE_LIMITS: Dict[str, tuple[int, int]] = {
     "/api/v1/search": (30, 60),  # 30 istek / dakika
     "/api/v1/ask": (10, 60),  # 10 istek / dakika
@@ -127,7 +127,7 @@ def _check_rate_limit(ip: str, path: str = "") -> tuple[int, bool, str]:
         key = ip
     window_start = now - window
 
-    # Eski istekleri temizle
+    # Old istekleri temizle
     _rate_limit_store[key] = [t for t in _rate_limit_store[key] if t > window_start]
 
     count = len(_rate_limit_store[key])
@@ -139,14 +139,14 @@ def _check_rate_limit(ip: str, path: str = "") -> tuple[int, bool, str]:
 
 
 def _sanitize_key(key: str) -> str:
-    """API key'i hash'le — loglarda asla ham key gorunmesin."""
+    """API key'i hash'le — loglarda never ham key gorunmesin."""
     return hashlib.sha256(key.encode()).hexdigest()[:16]
 
 
 class AuthMiddleware(BaseHTTPMiddleware):
     """API key validation + rate limiting middleware.
 
-    Public endpoint'leri atlar, digerlerinde API key kontrolu yapar
+    Public endpoint'leri skips, digerlerinde API key kontrolu yapar
     ve rate limiting uygular.
     """
 
@@ -164,11 +164,11 @@ class AuthMiddleware(BaseHTTPMiddleware):
         path = request.url.path
         client_ip = request.client.host if request.client else "unknown"
 
-        # Public path'leri atla
+        # Public path'leri skip
         if any(path.startswith(p) for p in PUBLIC_PATHS):
             return await call_next(request)  # type: ignore[no-any-return]
 
-        # Web path'leri atla
+        # Web path'leri skip
         if path.startswith("/web/"):
             return await call_next(request)  # type: ignore[no-any-return]
 
@@ -225,16 +225,16 @@ class AuthMiddleware(BaseHTTPMiddleware):
 
 
 def verify_api_key(request: Request) -> bool:
-    """API key dogrula (endpoint decorator icin)."""
+    """Validate an API key (for the endpoint decorator)."""
     api_key = request.headers.get("X-API-Key") or request.query_params.get("api_key")
     return api_key == DEFAULT_API_KEY
 
 
 def rotate_api_key() -> str:
-    """Yeni API key uret ve eski key'i devre disi birak.
+    """New API key uret ve old key'i devre disi birak.
 
     Returns:
-        Yeni API key (ham — asla loglamayin!)
+        New API key (ham — never loglamayin!)
     """
     import secrets
 
@@ -255,7 +255,7 @@ def generate_jwt_token(subject: str, extra_claims: Optional[Dict[str, Any]] = No
     """JWT token uret.
 
     Args:
-        subject: Token'in sahibi (kullanici adi, ID vb.)
+        subject: Token'in sahibi (kullanici name, ID vb.)
         extra_claims: Ek claim'ler (role, permissions vb.)
 
     Returns:
@@ -305,7 +305,7 @@ def _extract_jwt_from_request(request: Request) -> Optional[str]:
         request: FastAPI Request objesi.
 
     Returns:
-        Token string veya None.
+        The token string, or None.
     """
     auth_header = request.headers.get("Authorization", "")
     if auth_header.startswith("Bearer "):
@@ -322,7 +322,7 @@ _in_memory_blacklist: Dict[str, float] = {}  # token_hash -> expiry_time
 
 
 def _get_redis_client() -> Optional[Any]:
-    """Redis baglantisi al. Baglanti yoksa None dondurur."""
+    """Redis connection al. Connection yoksa None dondurur."""
     global _redis_client
     if _redis_client is not None:
         return _redis_client
@@ -334,7 +334,7 @@ def _get_redis_client() -> Optional[Any]:
         _redis_client.ping()
         return _redis_client
     except Exception:
-        _redis_client = None  # Redis yok, in-memory kullan
+        _redis_client = None  # Redis none, in-memory kullan
         return None
 
 
@@ -385,7 +385,7 @@ def is_token_blacklisted(token: str) -> bool:
         token: Kontrol edilecek JWT token.
 
     Returns:
-        True eger token kara listedeyse, False degilde.
+        True if the token is blacklisted, False otherwise.
     """
     token_hash = hashlib.sha256(token.encode()).hexdigest()
     r = _get_redis_client()

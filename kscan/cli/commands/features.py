@@ -6,7 +6,7 @@ from output_formatter import OutputFormatter
 
 
 def cmd_features(args: "argparse.Namespace") -> int:
-    """Feature-bazli kod kalitesi analizi."""
+    """Feature-bazli kod kalitesi analysis."""
     fmt = OutputFormatter()
     try:
         from feature_analyzer import FeatureAnalyzer
@@ -37,7 +37,7 @@ def cmd_features(args: "argparse.Namespace") -> int:
                 return 1
             fmt.console.print(f"\n[bold]🔍 Feature: {args.feature}[/bold]")
             fmt.console.print(f"  Dosya: {health.get('file_count', 0)}")
-            fmt.console.print(f"  Fonksiyon: {health.get('function_count', 0)}")
+            fmt.console.print(f"  Function: {health.get('function_count', 0)}")
             fmt.console.print(f"  Score: {health.get('health_score', 0):.1f}/100")
             fmt.console.print(f"  Ort. complexity: {health.get('avg_complexity', 0):.1f}")
             return 0
@@ -53,8 +53,8 @@ def cmd_features(args: "argparse.Namespace") -> int:
         # Default: list features
         fmt.console.print(f"\n[bold]🧩 Feature'lar ({len(features)}):[/bold]")
         for feat, files in sorted(features.items(), key=lambda x: -len(x[1])):
-            fmt.console.print(f"  [cyan]{feat}[/cyan]: {len(files)} dosya")
+            fmt.console.print(f"  [cyan]{feat}[/cyan]: {len(files)} file")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1

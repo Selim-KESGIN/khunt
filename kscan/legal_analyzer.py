@@ -1,15 +1,15 @@
 """
 Legal Domain Analyzer — Faz 9.
-Hukuk/mevzuat alanina ozel kod analizi.
+Hukuk/mevzuat field ozel code analysis.
 
 Tespit ettikleri:
   - regulatory citations (laws, regulations, communiqués...)
   - Yargitay/Danistay karar referanslari
-  - Gecersiz/yururlukten kalkan mevzuat atiflari (opsiyonel DB ile)
+  - Invalid/repealed regulatory citations (with an optional DB)
   - Kisisel veri (PII) sizintisi riski
   - KVKK/GDPR uyumluluk kontrolleri
 
-Kullanim:
+Usage:
     from domain_plugin import get_registry
     from legal_analyzer import LegalAnalyzer
     registry = get_registry()
@@ -41,11 +41,11 @@ class LegalAnalyzer(DomainPlugin):
     def description(self) -> str:
         return (
             "Kanun, yonetmelik, teblig atiflarini tespit eder. "
-            "Yargitay/Danistay karar referanslarini analiz eder. "
-            "KVKK/GDPR uyumluluk risklerini tarar."
+            "Yargitay/Danistay karar referanslarini analysis eder. "
+            "KVKK/GDPR uyumluluk risklerini scans."
         )
 
-    # Mevzuat atif desenleri
+    # Mevzuat citation desenleri
     MEVZUAT_PATTERNS = [
         # Kanun: "4857 sayili Is Kanunu", "4857 sk.", "Kanun No: 4857"
         (
@@ -85,7 +85,7 @@ class LegalAnalyzer(DomainPlugin):
             r"(\d{4}/\d{1,6})\s*(K\.|Karar)",
             "yargitay_karar",
         ),
-        # Kisa referans: "Yarg. 12.HD 2024/1234-2025/567"
+        # Short referans: "Yarg. 12.HD 2024/1234-2025/567"
         (
             r"(Yarg|Yargıtay)\s*[\.,]?\s*(\d{1,2})\.\s*HD\s*" r"(\d{4}/\d{1,6})\s*[-–]\s*(\d{4}/\d{1,6})",
             "yargitay_kisa",
@@ -104,14 +104,14 @@ class LegalAnalyzer(DomainPlugin):
         (r"\b(\d{16})\b", "kredi_karti", "Kredi karti numarasi"),
     ]
 
-    # KVKK/GDPR anahtar kelimeleri
+    # KVKK/GDPR key kelimeleri
     COMPLIANCE_KEYWORDS = [
         "veri sorumlusu",
-        "acik riza",
-        "aydinlatma metni",
+        "explicit consent",
+        "disclosure text",
         "kisisel veri",
         "ozel nitelikli",
-        "veri isleme",
+        "veri processing",
         "KVKK",
         "GDPR",
         "VERBIS",
@@ -123,9 +123,9 @@ class LegalAnalyzer(DomainPlugin):
 
     def get_rules(self) -> List[Dict[str, str]]:
         return [
-            {"id": "LEGAL-001", "name": "Mevzuat Atif Kontrolu"},
+            {"id": "LEGAL-001", "name": "Mevzuat Citation Kontrolu"},
             {"id": "LEGAL-002", "name": "Yargitay Karar Referansi"},
-            {"id": "LEGAL-003", "name": "PII/Kisisel Veri Taramasi"},
+            {"id": "LEGAL-003", "name": "PII/Kisisel Veri Scan"},
             {"id": "LEGAL-004", "name": "KVKK/GDPR Uyumluluk"},
         ]
 
@@ -150,12 +150,12 @@ class LegalAnalyzer(DomainPlugin):
         for pattern, mevzuat_type in self.MEVZUAT_PATTERNS:
             for m in re.finditer(pattern, text, re.IGNORECASE):
                 line_no = text[: m.start()].count("\n") + 1
-                atif = m.group(0).strip()
+                citation = m.group(0).strip()
                 findings.append(
                     {
                         "rule_id": "LEGAL-001",
                         "severity": "info",
-                        "message": f"Mevzuat atfi: {atif}",
+                        "message": f"Mevzuat atfi: {citation}",
                         "location": f"{file_path}:{line_no}",
                         "suggestion": f"{mevzuat_type} referansi dogrulanmali",
                         "atif_type": mevzuat_type,
@@ -182,7 +182,7 @@ class LegalAnalyzer(DomainPlugin):
         return findings
 
     def _check_pii(self, text: str, file_path: str) -> List[Dict[str, Any]]:
-        """Kisisel veri (PII) taramasi."""
+        """Kisisel veri (PII) scan."""
         findings: list[Dict[str, Any]] = []
         # Skip if text is clearly test data (contains 'test', 'mock', 'fake')
         text_lower = text[:500].lower()
@@ -199,7 +199,7 @@ class LegalAnalyzer(DomainPlugin):
                         "message": f"{pii_desc} tespit edildi",
                         "location": f"{file_path}:{line_no}",
                         "suggestion": (
-                            "Kisisel veri kodda hardcoded olmamali. " "Cevre degiskeni veya vault kullanin."
+                            "Personal data must not be hardcoded in code. " "Use an environment variable or a vault."
                         ),
                         "pii_type": pii_type,
                     }
@@ -207,7 +207,7 @@ class LegalAnalyzer(DomainPlugin):
         return findings
 
     def _check_compliance(self, text: str, file_path: str) -> List[Dict[str, Any]]:
-        """KVKK/GDPR uyumluluk anahtar kelime taramasi."""
+        """KVKK/GDPR uyumluluk key word scan."""
         findings = []
         text_lower = text.lower()
         found_keywords = [kw for kw in self.COMPLIANCE_KEYWORDS if kw.lower() in text_lower]
@@ -219,11 +219,11 @@ class LegalAnalyzer(DomainPlugin):
                 {
                     "rule_id": "LEGAL-004",
                     "severity": "info",
-                    "message": f"KVKK/GDPR ilgili terimler: {', '.join(found_keywords[:5])}",
+                    "message": f"KVKK/GDPR related terimler: {', '.join(found_keywords[:5])}",
                     "location": f"{file_path}:{line_no}",
                     "suggestion": (
-                        "Veri isleme sureclerinin KVKK/GDPR uyumlu oldugundan emin olun. "
-                        "Aydinlatma metni, acik riza ve VERBIS kaydi kontrol edin."
+                        "Veri processing sureclerinin KVKK/GDPR uyumlu oldugundan emin olun. "
+                        "Disclosure text, explicit consent ve VERBIS kaydi kontrol edin."
                     ),
                 }
             )
@@ -241,7 +241,7 @@ class LegalAnalyzer(DomainPlugin):
         pii_errors = sum(1 for f in findings if f["rule_id"] == "LEGAL-003" and f["severity"] == "error")
 
         score = 100
-        score -= pii_errors * 20  # Her PII hatasi -20 puan
+        score -= pii_errors * 20  # Her PII error -20 puan
 
         return {
             "compliance_score": max(0, score),
@@ -254,6 +254,6 @@ class LegalAnalyzer(DomainPlugin):
             "summary": (
                 f"{mevzuat_count} mevzuat atfi, {court_count} mahkeme referansi, "
                 f"{pii_count} PII sorunu ({pii_errors} kritik). "
-                f"KVKK/GDPR uyumluluk: {'yuksek' if compliance_count > 0 else 'kontrol edilmedi'}."
+                f"KVKK/GDPR uyumluluk: {'high' if compliance_count > 0 else 'kontrol edilmedi'}."
             ),
         }

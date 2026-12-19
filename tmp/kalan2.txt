@@ -1,0 +1,1150 @@
+kscan/__main__.py:5:Kullanim:
+kscan/__main__.py:10:code-rag graph <cmd> <target>    Bagimlilik grafi
+kscan/__main__.py:11:code-rag insights <cmd>          Kod analizi
+kscan/__main__.py:13:code-rag impact <func>           Etki analizi
+kscan/__main__.py:14:code-rag bugs                    Bug taramasi
+kscan/__main__.py:16:code-rag dashboard               Saglik paneli
+kscan/__main__.py:19:code-rag arch <cmd>              Mimari analizi
+kscan/__main__.py:26:code-rag history                 Sorgu gecmisi
+kscan/__main__.py:27:code-rag like <file>             Geri bildirim
+kscan/advisor.py:3:Tum analiz modullerini birlestirir, aksiyon alinabilir report uretir.
+kscan/advisor.py:5:Rapor bolumleri:
+kscan/advisor.py:13:Kullanim:
+kscan/advisor.py:30:Sabah brifingi gibi: "Iste bugun bilmeniz gerekenler."
+kscan/advisor.py:54:"""Tum analiz modullerinden veri topla."""
+kscan/advisor.py:79:"""Modul tipine gore dogru metodu cagir."""
+kscan/advisor.py:101:def _safe_import(self, module: str, cls: str) -> Any:
+kscan/advisor.py:103:mod = __import__(module)
+kscan/advisor.py:106:logger.debug(f"Safe import failed for {module}.{cls}", exc_info=True)
+kscan/advisor.py:189:"""Hizli JSON summary (CI icin)."""
+kscan/ai_interpreter.py:3:Ham JSON raporlarini LLM ile yorumlayarak yonetici summary,
+kscan/ai_interpreter.py:6:Sorun: 16 analizorun urettigi ham JSON'lari kimse okumuyor.
+kscan/ai_interpreter.py:7:Cozum: Local LLM, tum reports birlestirip "CTO Asistani" gibi yorumlar.
+kscan/ai_interpreter.py:10:1. Executive Summary — yonetici icin tek sayfa summary + saglik notu
+kscan/ai_interpreter.py:14:Kullanim:
+kscan/ai_interpreter.py:183:# Ham report LLM'e uygun boyuta indirge (ozetle)
+kscan/ai_interpreter.py:190:if response.startswith("[LLM HATASI]") or not response:
+kscan/ai_interpreter.py:209:"""LLM context window'a sigmasi icin report ozetle."""
+kscan/ai_interpreter.py:290:# Prompt olustur
+kscan/ai_interpreter.py:301:"""LLM yanitindan JSON cikar (cok asamali fallback)."""
+kscan/ai_interpreter.py:435:"""Raporu Markdown dosyasi olarak kaydet."""
+kscan/ai_interpreter.py:445:"""Kolaylik fonksiyonu: reports yorumla."""
+kscan/analyzer_context.py:5:Her fonksiyon icin zengin context:
+kscan/analyzer_context.py:6:- Bug taramasi (BugScanner)
+kscan/analyzer_context.py:9:- Git analizi (GitAnalytics)
+kscan/analyzer_context.py:15:Kullanim:
+kscan/analyzer_context.py:32:"""Calisan process gorevi: tek fonksiyonu 5 analizorle tarar.
+kscan/analyzer_context.py:35:Module seviyesinde tanimli olmasi ProcessPoolExecutor tarafindan pickle
+kscan/analyzer_context.py:49:score: float  # 0-1 arasi (1 = kotu/problemli)
+kscan/analyzer_context.py:57:Agirliklar:
+kscan/analyzer_context.py:61:- Git intel:   0.15 (degisim sikligi)
+kscan/analyzer_context.py:80:self.project_path = project_path  # git_intel: repo HEDEF projede aranir (CWD degil)
+kscan/analyzer_context.py:87:"""Atlanacak analizor adlari; bilinmeyen adlar uyarilarak yoksayilir."""
+kscan/analyzer_context.py:88:bilinmeyen = [s for s in skip if s not in AnalyzerContext.WEIGHTS]
+kscan/analyzer_context.py:89:for s in bilinmeyen:
+kscan/analyzer_context.py:90:logger.warning(f"skip: bilinmeyen analizor '{s}' (gecerli: {', '.join(AnalyzerContext.WEIGHTS)})")
+kscan/analyzer_context.py:248:"""Tek fonksiyon icin tum analizorleri run."""
+kscan/analyzer_context.py:287:Skip'li calismada agirliklar active analizorler uzerine normalize edilir;
+kscan/analyzer_context.py:328:parallel=True (varsayilan): her cekirdege 1 fonksiyon gorevi; bosalan
+kscan/analyzer_context.py:329:cekirdege siradaki gorev dinamik atanir (ProcessPoolExecutor kuyrugu).
+kscan/analyzer_context.py:366:logger.warning(f"Paralel analiz error ({fn}): {e}")
+kscan/api_auth.py:5:Kullanim (server.py'de):
+kscan/api_auth.py:130:# Eski istekleri temizle
+kscan/api_auth.py:142:"""API key'i hash'le — loglarda asla ham key gorunmesin."""
+kscan/api_auth.py:167:# Public path'leri atla
+kscan/api_auth.py:171:# Web path'leri atla
+kscan/api_auth.py:234:"""Yeni API key uret ve old key'i devre disi birak.
+kscan/api_auth.py:237:Yeni API key (ham — asla loglamayin!)
+kscan/api_auth.py:258:subject: Token'in sahibi (kullanici adi, ID vb.)
+kscan/api_auth.py:325:"""Redis baglantisi al. Baglanti yoksa None dondurur."""
+kscan/api_auth.py:388:True eger token kara listedeyse, False degilde.
+kscan/architect.py:11:Ciktilar:
+kscan/architect.py:14:- Bilesen bagimlilik matrisi
+kscan/architect.py:17:Kullanim:
+kscan/architect.py:109:"""Kod mimarisi analiz ve gorsellestirme motoru."""
+kscan/architect.py:184:"""Katmanlar arasi bagimlilik matrisi."""
+kscan/architect.py:219:"""ASCII mimari diyagrami olustur."""
+kscan/architect.py:275:# Bagimlilik matrisi
+kscan/architect.py:295:"""Graphviz DOT dosyasi olustur."""
+kscan/architect.py:318:# Edge'ler (katmanlar arasi bagimlilik)
+kscan/architect.py:332:"""Neo4j Cypher script olustur."""
+kscan/autodoc.py:5:Cikti formatlari:
+kscan/autodoc.py:6:- function_doc(name)     → Tek fonksiyon dokumani
+kscan/autodoc.py:7:- file_doc(path)         → Dosya dokumani (tum fonksiyonlar)
+kscan/autodoc.py:8:- module_docs(path)      → Modul/package dokumani
+kscan/autodoc.py:12:Kullanim:
+kscan/autodoc.py:32:Her fonksiyon icin:
+kscan/autodoc.py:37:- Bagimliliklar (imports + calls)
+kscan/autodoc.py:85:"""Tek fonksiyon icin Markdown dokuman."""
+kscan/autodoc.py:108:"""Chunk'lari cls_name ve fonksiyon olarak ayir."""
+kscan/autodoc.py:220:# Public fonksiyonlar (_ ile baslamayanlar)
+kscan/autodoc.py:244:"""Tum dokumanlari diske kaydet.
+kscan/autodoc.py:274:"""Tek fonksiyonu Markdown olarak render et."""
+kscan/baseline_diff.py:4:1) Bir kere tarama yapip `--save-baseline` ile referans kaydet
+kscan/baseline_diff.py:5:2) Sonraki taramalarda `--baseline` ile "new neler output?" sorusunu sor
+kscan/baseline_diff.py:10:Girdi/icip output: SARIF 2.1.0 (build_sarif ciktisi) — standart format.
+kscan/baseline_diff.py:33:"""Rapor icin short bulgu gorunumu."""
+kscan/benchmark.py:3:Zaman icinde proje sagligini takip eder, trend analizi yapar.
+kscan/benchmark.py:5:Kullanim:
+kscan/benchmark.py:24:"""Proje benchmark ve trend analizi."""
+kscan/benchmark.py:70:# Sadece son 100 sonucu tut
+kscan/benchmark.py:79:"""Trend analizi: zaman icinde iyilesme/kotulesme."""
+kscan/bm25_index.py:3:Vektor aramasini (FAISS) keyword aramasiyla birlestirerek
+kscan/bm25_index.py:4:hibrit arama (hybrid search) saglar.
+kscan/bm25_index.py:12:Bellek kullanimi: ~1-5 MB / 10K chunk (only token index).
+kscan/bm25_index.py:14:Kullanim:
+kscan/bm25_index.py:30:"""Basit BM25 implementasyonu (scikit-learn/rank_bm25 bagimsiz).
+kscan/bm25_index.py:58:metadatas: Her biri 'text' alani iceren metadata listesi.
+kscan/bm25_index.py:111:query: Arama query.
+kscan/bm25_index.py:165:- Kisa token filtreleme
+kscan/bm25_index.py:253:"""Seri hale getirilmis BM25 index'ini geri yukle.
+kscan/bm25_index.py:259:Geri yuklenmis BM25Index instance.
+kscan/bm25_index.py:271:"""BM25 index'i diska kaydet (JSON).
+kscan/bm25_index.py:274:path: Hedef file yolu (.json).
+kscan/bm25_index.py:287:path: Kaynak file yolu (.json).
+kscan/bug_scanner.py:18:- cwe_id: ilgili CWE guvenlik referansi
+kscan/bug_scanner.py:19:- fix: onerilen duzeltme
+kscan/bug_scanner.py:21:Kullanim:
+kscan/bug_scanner.py:90:# -- Faz 2: Yeni 18 rule --
+kscan/bug_scanner.py:205:"""Tek fonksiyonu tara."""
+kscan/bug_scanner.py:215:CLI katmani bunu "metadata'da bulunamadi" olarak raporlar.
+kscan/bug_scanner.py:248:"""Bug taramasi summary."""
+kscan/bug_scanner.py:289:# Module-level checker functions
+kscan/bug_scanner.py:331:# Rule implementations (module-level functions below)
+kscan/bug_scanner.py:341:# Faz 2: Yeni Guvenlik ve Performans Kurallari
+kscan/bug_scanner.py:350:# Module-Level Bug Checkers (Faz 1.1: God Class refaktor)
+kscan/bug_scanner.py:516:"""Docstring ve cok satirli string'leri temizle, only kodu birak."""
+kscan/bug_scanner.py:517:# Cok satirli string/docstring temizle
+kscan/bug_scanner.py:527:"""start'tan sonraki empty/yorum olmayan satirin index'ini bul."""
+kscan/bug_scanner.py:870:"""Command injection: shell=True veya kullanici girdisi ile subprocess."""
+kscan/bug_scanner.py:903:"""PERF-001 (CWE-400): Uzun omurlu surecte her cagrida subprocess baslatma.
+kscan/bug_scanner.py:906:daemon icinde her istek/call new interpreter + import + baglanti maliyeti
+kscan/bug_scanner.py:923:f"subprocess cagrisi ({n} adet) — uzun omurlu surecte her cagrida "
+kscan/bug_scanner.py:933:"""PERF-002 (CWE-401): Async/uzun omurlu context'te senkron bloklayici call.
+kscan/bug_scanner.py:936:(veya uzun omurlu call yolunu) bloklar. Non-blocking (asyncio, pool) tercih.
+kscan/bug_scanner.py:950:"Non-blocking kullanim: asyncio (create_subprocess_exec / "
+kscan/bug_scanner.py:957:# subprocess — blocking I/O (PERF-001 ile kesisir; burada bloklayici olarak).
+kscan/bug_scanner.py:1550:"""Gecmis bug taramalarini takip eder, trend analizi yapar."""
+kscan/bug_scanner.py:1566:"""Bir tarama sonucunu gecmise ekle."""
+kscan/cfg_analyzer.py:4:dead code detection ve exception flow analizi.
+kscan/cfg_analyzer.py:6:Kullanim:
+kscan/cfg_analyzer.py:23:"""Temel kod blogu — tek giris, tek cikis."""
+kscan/cfg_analyzer.py:36:"""Kontrol Akis Grafi."""
+kscan/cfg_analyzer.py:45:"""Kontrol akis grafi uretici ve analiz motoru."""
+kscan/cfg_analyzer.py:125:"""If blogunu isle — 2 dal (then/else) olustur."""
+kscan/cfg_analyzer.py:253:"""Exception handling kapsamini analiz et."""
+kscan/cfg_analyzer.py:273:"""Tek fonksiyon icin CFG analizi yap."""
+kscan/cli/__init__.py:1:"""Code-RAG Pro — CLI Paket Modulu.
+kscan/cli/__init__.py:11:# Fonksiyonlar only cagrildiginda yuklenir
+kscan/cli/__init__.py:28:OutputFormatter().print_error(f"Bilinmeyen komut: {args.command}")
+kscan/cli/cli_main.py:2:"""Code-RAG Pro — CLI Ana Giris Noktasi (dispatcher).
+kscan/cli/cli_main.py:4:Tum komutlar buradan yuklenir. Her komut grubu kendi modulinde
+kscan/cli/cli_main.py:37:# -- command -> module function map --
+kscan/cli/cli_main.py:74:# CLI giris
+kscan/cli/cli_main.py:97:fmt.print_error(f"Bilinmeyen komut: {args.command}")
+kscan/cli/commands/analysis.py:1:"""Code-RAG Pro - Analiz komutlari.
+kscan/cli/commands/analysis.py:253:"""Detayli analiz report."""
+kscan/cli/commands/analysis.py:268:fmt.print_success(f"Rapor kaydedildi: {args.output}")
+kscan/cli/commands/analysis.py:273:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/analysis.py:314:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/analysis.py:347:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/analysis.py:377:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/analysis.py:410:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/analysis.py:436:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/analysis.py:481:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/analysis.py:486:"""Cross-analyzer analiz."""
+kscan/cli/commands/analysis.py:518:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/analysis.py:523:"""Kural zinciri."""
+kscan/cli/commands/analysis.py:547:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/analysis.py:552:"""Zengin baglam analizi."""
+kscan/cli/commands/analysis.py:573:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/analysis.py:596:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/analysis.py:621:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/analysis.py:629:quick-scan da bu fonksiyonu cagirir; o namespace'te top_n/output/skip
+kscan/cli/commands/analysis.py:630:tanimli olmayabilir -> getattr ile geri donuslu varsayilanlar.
+kscan/cli/commands/analysis.py:665:fmt.print_info("Diff modu: degisen .py file yok — tam (normal) tarama yapilacak")
+kscan/cli/commands/analysis.py:669:fmt.print_error("Diff modu: metadata yok — once `kscan index <proje>` calistirin")
+kscan/cli/commands/analysis.py:680:f"({len(filtreli)} chunk) — yalniz bunlar tarama kapsaminda"
+kscan/cli/commands/analysis.py:706:# Rapor dosyasi: --output verilmediyse data/ altina yaz
+kscan/cli/commands/analysis.py:737:mutlak = (
+kscan/cli/commands/analysis.py:742:if mutlak in kume:
+kscan/cli/commands/analysis.py:751:fmt.print_error(f"SARIF disari modul yuklenemedi: {e}")
+kscan/cli/commands/analysis.py:757:# Baseline kaydet (bu tarama = new referans)
+kscan/cli/commands/analysis.py:769:fmt.print_error(f"Baseline dosyasi yok: {bl_yol} (once --save-baseline calistirin)")
+kscan/cli/commands/analysis.py:776:# report dosyasina geri yaz (baseline bolumu ile)
+kscan/cli/commands/analysis.py:784:# Diff bolumu (sarif_filtre dahil) report dosyasina geri yazilir
+kscan/cli/commands/analysis.py:788:fmt.print_success(f"Tam tarama report: {output}")
+kscan/cli/commands/analysis.py:791:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/analysis.py:796:"""<base_ref>..calisma-agaci arasinda degisen .py dosyalarinin mutlak yolu.
+kscan/cli/commands/analysis.py:799:Untracked (new) files da kapsama alinir (pre-commit acisindan dogru).
+kscan/cli/commands/analysis.py:824:"""Hazir SARIF 2.1.0 dokumanini dosyaya yazar (standart CI/IDE formati)."""
+kscan/cli/commands/analysis.py:834:"""Eski full-scan: yalniz 5 cross-risk analizor."""
+kscan/cli/commands/analysis.py:846:fmt.print_success(f"Rapor kaydedildi: {output}")
+kscan/cli/commands/analysis.py:855:"""Tam tarama sonucunu konsola summary tablo olarak yazdirir."""
+kscan/cli/commands/analysis.py:858:fmt.console.print(f"\n[bold]🔍 TAM TARAMA: {report.get('proje')}[/bold]")
+kscan/cli/commands/analysis.py:882:# En riskli fonksiyonlar (cross-risk)
+kscan/cli/commands/analysis.py:886:fmt.console.print("\n[bold]🔴 En riskli fonksiyonlar (5 cross-risk analizor):[/bold]")
+kscan/cli/commands/analysis.py:894:"""PDF report olustur."""
+kscan/cli/commands/analysis.py:909:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/analysis.py:914:"""Hizli tarama + report."""
+kscan/cli/commands/analysis.py:943:"""Profesyonel cok formatli report."""
+kscan/cli/commands/analysis.py:951:fmt.print_success(f"Rapor kaydedildi: {args.output}")
+kscan/cli/commands/analysis.py:956:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/analyze.py:11:"""Cross-analyzer entegre analiz (Faz 2.1)."""
+kscan/cli/commands/arch.py:10:"""Mimari analizi."""
+kscan/cli/commands/ask.py:11:"""RAG tabanli question-answer: arama + LLM answer."""
+kscan/cli/commands/backup.py:20:# Hedef yedekleme dizini
+kscan/cli/commands/backup.py:24:# Kaynak dizin (proje dizini)
+kscan/cli/commands/benchmark.py:9:"""Proje benchmark ve trend analizi yapar."""
+kscan/cli/commands/benchmark.py:21:fmt.console.print("\n[bold]📈 Trend Analizi[/bold]")
+kscan/cli/commands/benchmark.py:26:fmt.console.print(f"  Degisim: {trend.get('change_pct', 0):+.1f}%")
+kscan/cli/commands/benchmark.py:36:fmt.console.print(f"  Dosya: {result.get('files', 0)} | Fonksiyon: {result.get('functions', 0)}")
+kscan/cli/commands/benchmark.py:45:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/bugs.py:9:"""Bug pattern taramasi yapar."""
+kscan/cli/commands/bugs.py:11:# `target` fonksiyon ADIDIR, path degil; yanlis kullanimda sessiz 0 yerine
+kscan/cli/commands/bugs.py:14:fmt.print_error("Hedef fonksiyon adi olmali, path degil; tum proje icin: kscan bugs")
+kscan/cli/commands/cfg.py:10:"""Control Flow Graph analizi yapar."""
+kscan/cli/commands/cfg.py:41:fmt.console.print("\n[bold]🔀 CFG Analizi[/bold]")
+kscan/cli/commands/cfg.py:48:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/chain.py:11:"""Kural zinciri degerlendirmesi (Faz 2.2)."""
+kscan/cli/commands/clones.py:28:fmt.print_error(f"Bilinmeyen klon tipi: {args.type}")
+kscan/cli/commands/clones.py:47:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/config.py:71:table.add_column("Aktif", style="green")
+kscan/cli/commands/config.py:118:fmt.print_info(f"Aktif: {cur} → {meta.get('project_path', '?')}")
+kscan/cli/commands/config.py:120:fmt.print_info("Aktif profil yok.")
+kscan/cli/commands/config.py:134:"""Ozet kod aciklamasi."""
+kscan/cli/commands/config.py:194:"""Prompt duzeyinde geri bildirim."""
+kscan/cli/commands/config.py:200:fmt.print_error(f"Sorgu #{args.query_id} bulunamadi")
+kscan/cli/commands/dashboard.py:10:"""Proje saglik dashboardunu gosterir."""
+kscan/cli/commands/dataflow.py:10:"""Veri akisi ve taint analizi yapar."""
+kscan/cli/commands/dataflow.py:41:fmt.console.print("\n[bold]📊 Veri Akisi Analizi[/bold]")
+kscan/cli/commands/dataflow.py:43:fmt.console.print(f"  Kullanilmayan degiskenler: {len(unused)}")
+kscan/cli/commands/dataflow.py:56:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/docs.py:31:fmt.print_warning("Kullanim: docs generate|function|file <target>")
+kscan/cli/commands/domain.py:92:fmt.print_info(f"🔍 {args.plugin} plugin ile {len(chunks)} chunk analiz ediliyor...")
+kscan/cli/commands/domain.py:114:t.add_column("Kural")
+kscan/cli/commands/domain.py:144:fmt.print_error(f"could not load module: {e}")
+kscan/cli/commands/enrich.py:9:"""Zenginlestirilmis kod baglami analizi."""
+kscan/cli/commands/enrich.py:37:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/features.py:9:"""Feature-bazli kod kalitesi analizi."""
+kscan/cli/commands/features.py:40:fmt.console.print(f"  Fonksiyon: {health.get('function_count', 0)}")
+kscan/cli/commands/features.py:59:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/files.py:1:"""E5: Dogal dilde file siralamasi — 'bu soruyla ilgili files hangileri?'"""
+kscan/cli/commands/files.py:27:"Embedder askida: LLM katmani kapali (C1 varsayilani). "
+kscan/cli/commands/files.py:28:'Dogal dil siralama icin: KSCAN_LLM=1 kscan files "question"'
+kscan/cli/commands/files.py:33:except Exception as e:  # noqa: BLE001 — CLI'da kullaniciya acik error ver
+kscan/cli/commands/files.py:34:fmt.print_error(f"Dosya siralama error: {e}")
+kscan/cli/commands/files.py:47:# Sonuclardaki dosyalarin ortak koku (proje koku) baz alinir —
+kscan/cli/commands/files.py:48:# meta dizininden goreli path '..' dolugu uretirdi (kullanici dogrultusu).
+kscan/cli/commands/files.py:74:func = piece.get("fonksiyon") or "-"
+kscan/cli/commands/files.py:85:fmt.console.print(f"\n[bold]Soru:[/bold] {sonuc.get('question', '')}")
+kscan/cli/commands/git.py:120:"""Git analizi."""
+kscan/cli/commands/git.py:132:fmt.print_error(f"Bilinmeyen komut: {cmd}")
+kscan/cli/commands/graph.py:28:"""Bagimlilik grafi komutlari."""
+kscan/cli/commands/graph.py:52:return "En cok import edilen moduller:\n" + str(dg.format_ranking(items, "module"))
+kscan/cli/commands/graph.py:57:return "En cok cagrilan fonksiyonlar:\n" + str(dg.format_ranking(items, "function"))
+kscan/cli/commands/history.py:12:"""Sorgu gecmisini yonetir."""
+kscan/cli/commands/history.py:24:fmt.print_error(f"Sorgu #{args.replay} bulunamadi")
+kscan/cli/commands/history.py:47:table = Table(title="Sorgu Gecmisi")
+kscan/cli/commands/history.py:49:table.add_column("Sorgu", style="white")
+kscan/cli/commands/impact.py:9:"""Degisiklik etki analizi."""
+kscan/cli/commands/index.py:17:fmt.print_error(f"Hedef bir dizin olmalidir: {args.path}")
+kscan/cli/commands/insights.py:45:fmt.console.print("\n[bold]📊 Proje Ozeti[/bold]\n")
+kscan/cli/commands/insights.py:77:"""Kod kalitesi analizi."""
+kscan/cli/commands/interpret.py:16:"""AI risk yorumlayici — tum reports birlestirip yonetici summary uretir."""
+kscan/cli/commands/interpret.py:71:fmt.print_success(f"Rapor kaydedildi: {args.output}")
+kscan/cli/commands/interpret.py:77:fmt.print_error(f"Gerekli modul yuklenemedi: {e}")
+kscan/cli/commands/legal.py:19:fmt.print_error(f"could not load module: {e}")
+kscan/cli/commands/legal.py:24:# Hedef metni belirle
+kscan/cli/commands/legal.py:93:fmt.console.print("\n[bold cyan]🔒 KVKK/GDPR Uyumluluk Raporu[/bold cyan]")
+kscan/cli/commands/legal.py:95:fmt.console.print(f"  [dim]Hedef:[/dim] {target_desc}")
+kscan/cli/commands/legal.py:109:# Normal analiz
+kscan/cli/commands/legal.py:124:t.add_column("Kural")
+kscan/cli/commands/like.py:10:"""Geri bildirim."""
+kscan/cli/commands/lint.py:152:fmt.console.print(f"[red]❌ {len(results['issues'])} sorun bulundu[/red]")
+kscan/cli/commands/owasp.py:9:"""OWASP Top 10 guvenlik taramasi yapar."""
+kscan/cli/commands/owasp.py:36:fmt.console.print(f"\n[bold]🛡️ OWASP Top 10 Analizi: {len(classified)} bug[/bold]")
+kscan/cli/commands/owasp.py:50:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/perf.py:31:fmt.print_info(f"Paralel analiz ({args.workers} workers): {args.parallel}")
+kscan/cli/commands/perf.py:37:fmt.console.print(f"\n[bold]⚡ Paralel Analiz ({elapsed:.0f}ms)[/bold]")
+kscan/cli/commands/perf.py:43:fmt.print_warning("Kullanim: perf --cache-stats | --clear-cache | --parallel <func>")
+kscan/cli/commands/perf.py:46:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/predict.py:31:fmt.console.print(f"\n[bold]Top {len(top)} Riskli Fonksiyon[/bold]")
+kscan/cli/commands/prediction.py:90:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/prediction.py:110:fmt.console.print(f"\n[bold]⚡ Performans Raporu ({len(issues)} entry, {total:.2f}ms):[/bold]")
+kscan/cli/commands/prediction.py:115:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/prediction.py:120:"""Fonksiyon analiz: complexity, coverage, bug risk."""
+kscan/cli/commands/prediction.py:141:fmt.console.print(f"\n[bold]🔬 Fonksiyon Analizi ({len(feats)}):[/bold]")
+kscan/cli/commands/prediction.py:154:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/prediction.py:159:"""Etki alan analizi."""
+kscan/cli/commands/prediction.py:174:fmt.console.print(f"\n[bold]🌐 Etki Alan Analizi: {args.target}[/bold]")
+kscan/cli/commands/prediction.py:179:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/profiles.py:19:table.add_column("Aktif", style="green")
+kscan/cli/commands/profiles.py:66:fmt.print_info(f"Aktif: {cur} → {meta.get('project_path', '?')}")
+kscan/cli/commands/profiles.py:68:fmt.print_info("Aktif profil yok.")
+kscan/cli/commands/projects.py:10:"""Coklu proje yonetimi."""
+kscan/cli/commands/projects.py:40:fmt.print_success(f"Aktif proje: {args.name}")
+kscan/cli/commands/projects.py:46:fmt.console.print(f"Aktif proje: [cyan]{cur.name}[/cyan] → {cur.path}")
+kscan/cli/commands/projects.py:48:fmt.console.print("Aktif proje yok.")
+kscan/cli/commands/projects.py:51:fmt.print_warning("Kullanim: projects list|add|remove|switch|current")
+kscan/cli/commands/projects.py:54:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/prompts.py:10:"""LLM prompt sablon yoneticisi."""
+kscan/cli/commands/prompts.py:24:fmt.console.print(f"  [cyan]{t}[/cyan] — {desc[:80] if desc else '(aciklama yok)'}")
+kscan/cli/commands/prompts.py:37:fmt.print_warning("Kullanim: prompts --list | --show <name>")
+kscan/cli/commands/prompts.py:40:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/proreport.py:23:fmt.print_success(f"✅ Rapor kaydedildi: {saved_path}")
+kscan/cli/commands/quickscan.py:11:"""Tek komutla proje dizinini index'ler, tarar, MD report uretir.
+kscan/cli/commands/quickscan.py:13:Kullanim: python cli.py quick-scan /path/to/project
+kscan/cli/commands/quickscan.py:30:fmt.console.print(f"[dim]  Hedef: {target}[/dim]\n")
+kscan/cli/commands/refactor.py:78:fmt.console.print(f"[red]❌ Hata ({target_file}): {e}[/red]")
+kscan/cli/commands/refactor.py:106:"""Run LLM-assisted or plain analysis for a specific target function/module."""
+kscan/cli/commands/repl.py:11:[cyan]search <query>[/cyan]       - Kodda arama (hibrit)
+kscan/cli/commands/repl.py:14:[cyan]review <fonksiyon>[/cyan]    - Kod incelemesi
+kscan/cli/commands/repl.py:19:[cyan]domain scan <plugin>[/cyan]  - Domain plugin ile tarama
+kscan/cli/commands/repl.py:28:fmt.print_error("Arama query required: search <query>")
+kscan/cli/commands/repl.py:37:fmt.print_error("Soru required: ask <question>")
+kscan/cli/commands/repl.py:56:t.add_column("Kural")
+kscan/cli/commands/repl.py:138:fmt.console.print(f"  Skor: [bold]{score}/100[/bold] (Not: {grade})")
+kscan/cli/commands/repl.py:143:fmt.console.print(f"\n[bold cyan]🔒 Legal Tarama ({len(findings)} bulgu)[/bold cyan]")
+kscan/cli/commands/repl.py:179:fmt.console.print(f"\n[bold cyan]🔍 {sub_arg} Tarama ({total} bulgu)[/bold cyan]")
+kscan/cli/commands/report.py:18:fmt.print_success(f"Rapor: {path}")
+kscan/cli/commands/resource.py:9:"""Bellek/CPU source kullanim profili cikarir."""
+kscan/cli/commands/resource.py:21:fmt.console.print("\n[bold]📊 Sistem Kaynak Durumu[/bold]")
+kscan/cli/commands/resource.py:29:fmt.print_info(f"Kaynak kullanimi izleniyor ({args.monitor}s)...")
+kscan/cli/commands/resource.py:33:fmt.console.print(f"\n[bold]📊 Kaynak Profili ({args.monitor}s)[/bold]")
+kscan/cli/commands/resource.py:39:fmt.print_warning("Kullanim: resource --snapshot | --monitor <seconds>")
+kscan/cli/commands/resource.py:42:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/rules.py:3:Kaynak onceligi: built-in (5) + ./data/rules/ kitapligi (YAML/JSON)
+kscan/cli/commands/rules.py:4:+ --load (file veya dizin). Tarama: file VEYA dizin.
+kscan/cli/commands/rules.py:28:raise RuntimeError(f"Kural dosyasi yuklenemedi: {args.load}")
+kscan/cli/commands/rules.py:30:raise RuntimeError(f"Kural dosyasi/dizini bulunamadi: {args.load}")
+kscan/cli/commands/rules.py:46:fmt.print_success(f"Kurallar yuklendi (toplam: {len(engine._rules)})")
+kscan/cli/commands/rules.py:50:fmt.console.print(f"\n[bold]📋 Kurallar ({len(engine._rules)}):[/bold]")
+kscan/cli/commands/rules.py:78:fmt.print_warning("Kullanim: rules --scan <file|dizin> | rules --list | rules --load <file|dizin>")
+kscan/cli/commands/rules.py:81:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/rules.py:86:"""Bulgulari goster (limit'li) + summary; --json ise JSON dumper."""
+kscan/cli/commands/rules.py:90:fmt.console.print(f"\n[bold]🔍 Tarama: {len(bulgular)} ihlal[/bold]")
+kscan/cli/commands/search.py:28:# files (E5: dogal dilde file siralamasi)
+kscan/cli/commands/search.py:70:"""Kod tabaninda hibrit arama yapar."""
+kscan/cli/commands/selfconsistency.py:16:TEST-002: test naming             TEST-004: module mapping
+kscan/cli/commands/selfconsistency.py:28:Kullanim:
+kscan/cli/commands/selfconsistency.py:508:"""Node'un parent fonksiyon/class adini bul."""
+kscan/cli/commands/selfconsistency.py:592:# Tarama: T0D0 / F1XME / H4CK / XXX seklinde placeholder yorum tespiti
+kscan/cli/commands/selfconsistency.py:664:# TEST-004: Module-Test File Mapping
+kscan/cli/commands/selfconsistency.py:891:"""Config sinifindan alan isimlerini toplayan AST visitor."""
+kscan/cli/commands/selfconsistency.py:1034:message=f"DEVIATION missing alan: {', '.join(missing)} (Kural: {rule_id})",
+kscan/cli/commands/selfconsistency.py:1291:Kullanim:
+kscan/cli/commands/selfperfect.py:24:fmt.print_error(f"self_perfect modulu yuklenemedi: {e}")
+kscan/cli/commands/special.py:135:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/special.py:140:"""Bagimlilik grafigi."""
+kscan/cli/commands/special.py:160:fmt.console.print("\n[bold]🔀 Bagimlilik Grafigi[/bold]")
+kscan/cli/commands/special.py:165:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/special.py:170:"""Lisans/uyumluluk analizi."""
+kscan/cli/commands/special.py:185:fmt.console.print("\n[bold]⚖️  Lisans Analizi[/bold]")
+kscan/cli/commands/special.py:190:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/special.py:217:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/special.py:251:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/special.py:276:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/special.py:295:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/special.py:300:"""Mimari oneriler."""
+kscan/cli/commands/special.py:321:fmt.console.print("\n[bold]🏗️ Mimari Analiz[/bold]")
+kscan/cli/commands/special.py:328:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/special.py:348:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/special.py:371:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/standards.py:17:# Kural filtresi
+kscan/cli/commands/standards.py:60:f"  Skor: [{_score_color(summary['score'])}]"
+kscan/cli/commands/tools.py:104:im.add_argument("target", help="Module or file")
+kscan/cli/commands/tools.py:113:co.add_argument("target", help="File or module")
+kscan/cli/commands/tools.py:160:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/tools.py:165:"""Veri akis analizi."""
+kscan/cli/commands/tools.py:185:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/tools.py:190:"""Akilli CFG analizi."""
+kscan/cli/commands/tools.py:211:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/tools.py:236:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/tools.py:264:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/tools.py:269:"""Kaynak analizi."""
+kscan/cli/commands/tools.py:289:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/tools.py:307:f"Hedef file metadata'da bulunamadi: {args.file} " "(once 'kscan index <proje>' calistirin)"
+kscan/cli/commands/tools.py:330:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/trend.py:11:"""Fonksiyon bazinda karmasiklik trend analizi."""
+kscan/cli/commands/trend.py:31:fmt.console.print(f"  Degisim: {result.get('change_pct', 0):+.1f}%")
+kscan/cli/commands/trend.py:36:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/validate.py:10:"""Refactoring onerisi dogrulama."""
+kscan/cli/commands/validate.py:41:fmt.print_error(f"Modul yuklenemedi: {e}")
+kscan/cli/commands/xref.py:42:return f"'{target}' benzeri bulunamadi."
+kscan/cli.py:27:OutputFormatter().print_error(f"Bilinmeyen komut: {args.command}")
+kscan/clone_detector.py:6:Type 1: Birebir same kod (whitespace farki haric)
+kscan/clone_detector.py:7:Type 2: Ayni yapi, farkli var isimleri
+kscan/clone_detector.py:10:Kullanim:
+kscan/clone_detector.py:29:"""Cok seviyeli kod klonu tespit motoru."""
+kscan/clone_detector.py:109:"""Degisken/fonksiyon isimlerini jenerik hale getir.
+kscan/clone_detector.py:125:# Korunacak isimler (builtins, key kelimeler)
+kscan/clone_detector.py:203:# Eger normalizasyonsuz hash'ler farkliysa → Type 2
+kscan/clone_detector.py:232:"""Embedding tabanli benzer fonksiyonlari bul.
+kscan/clone_detector.py:304:"""Clone analizi summary."""
+kscan/code_parser.py:2:AST-bazli kod parser — fonksiyon, cls_name, metod sinirlarini kesin olarak tespit eder.
+kscan/code_parser.py:3:Python: ast modulu (built-in)
+kscan/code_parser.py:6:Her chunk'a zengin metadata ekler:
+kscan/code_parser.py:7:- imports (kullanilan kutuphaneler)
+kscan/code_parser.py:10:- dependencies (cagrilan fonksiyonlar)
+kscan/code_parser.py:13:Kullanim:
+kscan/code_parser.py:31:Python files icin gercek AST kullanir.
+kscan/code_parser.py:46:Her top-level fonksiyon, cls_name ve metod ayri chunk olur.
+kscan/code_parser.py:72:# Eger hic fonksiyon/cls_name yoksa, sabit boyutlu chunking
+kscan/code_parser.py:85:"""Tek bir fonksiyonu chunk olarak cikar."""
+kscan/code_parser.py:89:# Cok buyuk fonksiyonu bol
+kscan/code_parser.py:167:def _extract_imports(self, tree: ast.Module) -> List[str]:
+kscan/code_parser.py:175:mod = node.module or ""
+kscan/code_parser.py:181:"""Fonksiyon icindeki tum cagrilarin isimlerini cikar."""
+kscan/code_parser.py:192:"""Fonksiyon imzasini (ilk line) cikar."""
+kscan/code_parser.py:194:# Decorator varsa sonraki line al
+kscan/code_parser.py:240:# Eger yapi baslangici ise ve min_chunk limiti asilmissa new chunk baslat
+kscan/code_parser.py:334:# Bos file
+kscan/config.py:5:Kullanim:
+kscan/config.py:26:"""Embedding model yolu: env > yerel dizin (varsa) > HF hub adi (yerel cache)."""
+kscan/config.py:38:# BGE-M3: coklu dil + kod anlama — RTX 5090'da ~3 GB VRAM
+kscan/config.py:50:Not: Proje kendi LLM sunucusu baslatmaz. Dismdan baslatilmis bir sunucu kullanir.
+kscan/config.py:132:# FAISS index tipi: "Flat" (kesin) veya "IVF" (hizli, yaklasik)
+kscan/config.py:138:# Vektor boyutu (BGE-M3 = 1024)
+kscan/config.py:172:cfg = get_config()           # Normal kullanim
+kscan/custom_rule_engine.py:6:Kural tipleri:
+kscan/custom_rule_engine.py:9:- keyword: key word taramasi
+kscan/custom_rule_engine.py:10:- composite: birden fazla alt kuralin AND/OR birlestirimi
+kscan/custom_rule_engine.py:28:Kullanim:
+kscan/custom_rule_engine.py:67:# Built-in kurallar
+kscan/custom_rule_engine.py:132:logger.warning(f"Kural dosyasi bulunamadi: {path}")
+kscan/custom_rule_engine.py:146:logger.error(f"Kural yukleme error: {e}")
+kscan/custom_rule_engine.py:152:*.yaml / *.yml / *.json; sirali (deterministik). Donus: yuklenen
+kscan/custom_rule_engine.py:158:logger.warning(f"Kural dizini bulunamadi: {path}")
+kscan/custom_rule_engine.py:167:logger.error(f"Kural dosyasi atlandi: {file}")
+kscan/dashboard.py:15:Kullanim:
+kscan/dashboard.py:30:"""Proje saglik gostergesi.
+kscan/dashboard.py:32:Tum analiz modullerini birlestirir:
+kscan/dashboard.py:149:"""0-100 arasi genel saglik score."""
+kscan/dashboard.py:157:# Reviewer score (%40 agirlik)
+kscan/dashboard.py:161:# Bug score (%30 agirlik)
+kscan/dashboard.py:165:# Complexity skew (%20 agirlik)
+kscan/dashboard.py:170:# Anti-patterns (%10 agirlik)
+kscan/dashboard.py:290:"priority": ("✅ Dusuk" if total < 8 else "🟡 Orta" if total < 24 else "🔴 Yuksek"),
+kscan/dataflow.py:3:AST tabanli veri akisi grafigi ve taint (kirlilik) analizi.
+kscan/dataflow.py:5:Regex otesine gecerek gercek statik analiz yapar:
+kscan/dataflow.py:6:- Variable tracking: tanimlandi → degisti → kullanildi
+kscan/dataflow.py:11:Kullanim:
+kscan/dataflow.py:38:"""Bir var kullanimi."""
+kscan/dataflow.py:47:"""Kaynak → Sink taint akisi."""
+kscan/dataflow.py:61:"""AST tabanli veri akisi ve taint analizi."""
+kscan/dataflow.py:79:# Taint sinks: tehlikeli kullanim noktalari
+kscan/dataflow.py:98:# Sanitizer fonksiyonlar
+kscan/dataflow.py:126:"""Kod parcacigini analiz et."""
+kscan/dataflow.py:174:"""Atama hedefini isle."""
+kscan/dataflow.py:197:"""Atama degerinden source tipini cikar."""
+kscan/dataflow.py:205:"""Fonksiyon cagrisinda taint sink var mi kontrol et."""
+kscan/dataflow.py:237:"""Kullanima dayali ek taint flow'lari bul."""
+kscan/dataflow.py:242:# Uses zaten call analizinde ele alindi — burada ek kontrol gerekmez.
+kscan/dataflow.py:338:"""Hizli guvenlik analizi — taint flow'larini dondurur."""
+kscan/depgraph.py:2:Dependency Graph Engine — Rich Tree + networkx ile bagimlilik analizi.
+kscan/depgraph.py:5:Kullanim:
+kscan/depgraph.py:9:dg.call_chain("generate", 3)    # generate → ask → main zinciri
+kscan/depgraph.py:10:dg.most_imported(10)            # En cok import edilen moduller
+kscan/depgraph.py:23:"""Bagimlilik grafi analiz motoru.
+kscan/depgraph.py:26:import agaci, call zinciri, baglanti analizi yapar.
+kscan/depgraph.py:39:# module → [chunk, ...] (kim hangi modulu import ediyor)
+kscan/depgraph.py:41:# func_name → [chunk, ...] (kim hangi fonksiyonu cagiriyor)
+kscan/depgraph.py:69:# Top-level module adi (openai, torch, numpy, ...)
+kscan/depgraph.py:89:"""Bu modulu import edenleri agac olarak goster.
+kscan/depgraph.py:92:{module, files: [{file, functions: [...]}]}
+kscan/depgraph.py:106:"module": module_name,
+kscan/depgraph.py:113:"""Bir fonksiyonu cagiranlarin zincirini cikar.
+kscan/depgraph.py:139:"""En cok import edilen moduller."""
+kscan/depgraph.py:143:"module": mod,
+kscan/depgraph.py:151:"""En cok cagrilan fonksiyonlar."""
+kscan/depgraph.py:163:"""Bir dosyanin diger dosyalarla baglanti yogunlugu.
+kscan/depgraph.py:175:# Bu dosyanin import ettigi moduller
+kscan/depgraph.py:192:# Ic cagrilar (kendi fonksiyonlari arasinda)
+kscan/depgraph.py:246:"""Siralama listesini formatla."""
+kscan/domain_plugin.py:12:Kullanim:
+kscan/domain_plugin.py:33:"""Domain adi (legal, finance, healthcare, ecommerce...)."""
+kscan/domain_plugin.py:39:"""Goruntuleme adi."""
+kscan/domain_plugin.py:45:"""Plugin aciklamasi."""
+kscan/domain_plugin.py:59:"""Metni analiz et, bulgulari dondur.
+kscan/domain_plugin.py:87:"""Plugin kaydet."""
+kscan/domain_plugin.py:127:"""Tum active plugin'lerle metni analiz et."""
+kscan/domain_plugin.py:137:"""Metadata chunk'larini toplu analiz et."""
+kscan/embedder.py:2:Embedding module — code vectorization.
+kscan/embedder.py:3:BGE-M3 (varsayilan) veya herhangi bir sentence-transformers modeli.
+kscan/embedder.py:5:RTX 5090'da BGE-M3: ~3 GB VRAM, batch=32, ~200 kod parcasi/sn.
+kscan/embedder.py:28:BGE-M3 instruction-aware embedding kullanir.
+kscan/embedder.py:31:Kullanim:
+kscan/embedder.py:100:np.ndarray: (N, 1024) float32 vektorler.
+kscan/embedder.py:139:f"({max(1, current_bs // 2)}) ve yeniden denenecek"
+kscan/embedder.py:151:"""Sorguyu vektorlestir.
+kscan/embedder.py:172:"""Vektor boyutu."""
+kscan/entry.py:17:"""Resolve and create the data directory (see module docstring)."""
+kscan/exceptions.py:2:Code-RAG Pro — Özel Hata Tipleri.
+kscan/exceptions.py:7:Kullanim:
+kscan/exceptions.py:42:"""Embedding modelinden kaynaklanan hatalar."""
+kscan/exceptions.py:100:Gecerli Path nesnesi.
+kscan/feature_analyzer.py:3:Projeyi feature'lara (auth, api, db vb) bolup her birinin saglik raporunu cikarir.
+kscan/feature_analyzer.py:6:1. Dizin yapisindan (auth/, api/, db/ gibi alt dizinler)
+kscan/feature_analyzer.py:8:3. Import iliskilerinden (hangi moduller birbiriyle baglantili)
+kscan/feature_analyzer.py:10:Kullanim:
+kscan/feature_analyzer.py:26:# Feature pattern'leri: dizin/file adindaki key kelimeler → feature adi
+kscan/feature_analyzer.py:42:"""Feature bazinda kod kalitesi analizi."""
+kscan/feature_analyzer.py:77:"""Belirli bir feature'in saglik report."""
+kscan/feature_analyzer.py:120:"""Feature'lar arasi bagimlilik analizi."""
+kscan/file_ranker.py:1:"""Dogal dilde file siralamasi — "bu soruyla ilgili files hangileri?"
+kscan/file_ranker.py:13:sonraki sorgular aninda doner. Model degisirse (daemon <--> process ici)
+kscan/file_ranker.py:14:key uzayi degisir, old vektorlar otomatik gecersiz sayilir.
+kscan/file_ranker.py:16:Skorlama: cosinus benzerlik (vektorler L2-normalize -> nokta carpim).
+kscan/file_ranker.py:36:# 4096 kesim p99'u kapsar ve GPU aktivasyon bellegini sinirli tutar.
+kscan/file_ranker.py:46:Kullanim:
+kscan/file_ranker.py:98:"""Kaynak secimi: (model_etiketi, daemon_kullaniliyor)."""
+kscan/file_ranker.py:119:"""Embedding source metni: EMBED_MAX_CHAR'da kesilir (GPU bellegi limiti)."""
+kscan/file_ranker.py:124:"""(model|metin) hash'i — model degisince cache otomatik gecersiz."""
+kscan/file_ranker.py:131:raise FileNotFoundError(f"Metadata yok: {self.meta_path} (once `kscan index <proje>` calistirin)")
+kscan/file_ranker.py:190:# Kaynak secimi + (model|metin) key uzayi
+kscan/file_ranker.py:196:# Sorgu vektoru AYNI kaynaktan (same model = same uzay)
+kscan/file_ranker.py:220:raise RuntimeError("Vektor uretilemedi (source ve orenek empty)")
+kscan/file_ranker.py:222:# Cosinus = nokta carpim (normalize vektorler)
+kscan/file_ranker.py:223:skorlar = self._cache_vecs[: len(self._chunk_keys)] @ q_vey
+kscan/file_ranker.py:229:for i, score in enumerate(skorlar):
+kscan/file_ranker.py:252:"fonksiyon": piece.get("function_name") or piece.get("class_name") or "",
+kscan/full_scan.py:11:dataflow (file), cfg_analyzer (file), impact (fonksiyon),
+kscan/full_scan.py:12:rule_chain (fonksiyon), trend (fonksiyon), smart_risk (fonksiyon)
+kscan/full_scan.py:18:- Hedef bazli analizorler: target, Faz 2'nin en riskli top-N fonksiyonundan
+kscan/full_scan.py:23:- self_perfect: file YAZAR; tarama sirasinda otomatik calistirilMAZ,
+kscan/full_scan.py:29:Kullanim:
+kscan/full_scan.py:93:"""Tarama kapsamindan bilerek disinda olanlar (nedeniyle)."""
+kscan/full_scan.py:98:"""Calisan process gorevi: suite'un tek bir analizor metodunu kosur.
+kscan/full_scan.py:101:running process icinde ilgili analizor tarafindan diskten okunur. Module
+kscan/full_scan.py:140:"""Tam taramayi calistirir, entegre report dondurur."""
+kscan/full_scan.py:160:# Cache: metadata icerik hash'i ile anahtarla (kod degisirse otomatik gecerli kisilir)
+kscan/full_scan.py:204:# 10 bagimsiz analizor: cekirdek basina 1 gorev, bosalan cekirdege dinamik atama
+kscan/full_scan.py:220:# owasp, bug_scanner ciktisini tuketir → paralel grup sonrasinda ana surecte
+kscan/full_scan.py:234:"runtime snapshot gerektirir (calisma aninda bellek/cpu); tarama modunda calistirilamaz — `resource --snapshot` komutuyla"
+kscan/full_scan.py:236:# Not: gercek rule taramasi "custom_rules" analizorunde (Faz-1 paralel, E6);
+kscan/full_scan.py:239:"motor tanimi (CustomRuleEngine); active tarama = 'custom_rules' analizoru "
+kscan/full_scan.py:240:"(built-in + ./data/rules/ kitapligi; rule ekleme = YAML dosyasi)"
+kscan/full_scan.py:243:"file YAZAR (self-healing); tarama modunda otomatik calistirilmaz — `self-perfect` komutuyla"
+kscan/full_scan.py:259:"bugs": bugs,  # pipeline: owasp ana surecte bu listeyi tuketir
+kscan/full_scan.py:347:# E6: YAML rule kitapligi — kurallar kod degil veri.
+kscan/full_scan.py:348:# Kaynaklar: built-in (5) + ./data/rules/*.yaml|json (kitaplik).
+kscan/full_scan.py:421:# Hedef bazli: en riskli top fonksiyonlarin caller haritasi (Faz 2 bitti)
+kscan/full_scan.py:431:f"{len(callers)} fonksiyonun caller haritasi",
+kscan/full_scan.py:476:yazarlar = gi.author_stats()
+kscan/full_scan.py:478:{"en_cok_degisen_dosya": churn, "yazar_istatistik": yazarlar},
+kscan/full_scan.py:482:return _fail(f"git analizi error: {e}")
+kscan/full_scan.py:485:# Faz 2 — Cross-risk (5 analizor, top-N fonksiyon)
+kscan/full_scan.py:508:self._results["cross_risk_5"] = _fail("analiz edilebilir public fonksiyon bulunamadi")
+kscan/full_scan.py:511:# Faz 3 — Hedef bazli (targets = Faz 2 top-N)
+kscan/full_scan.py:554:return _ok(sonuclar, f"{len(sonuclar)} file veri akisi analizi")
+kscan/full_scan.py:577:return _ok(sonuclar, f"{len(sonuclar)} file CFG analizi")
+kscan/full_scan.py:591:return _ok(sonuclar, f"{len(sonuclar)} fonksiyon blast-radius")
+kscan/full_scan.py:597:adaylar = [
+kscan/full_scan.py:601:kural_dosyasi = next((p for p in adaylar if p.exists()), None)
+kscan/full_scan.py:614:"fonksiyon": t["function"],
+kscan/full_scan.py:626:return _ok(sonuclar, f"{len(sonuclar)} fonksiyon rule zinciri")
+kscan/full_scan.py:640:return _ok(sonuclar, f"{len(sonuclar)} fonksiyon komplekslik trendi")
+kscan/full_scan.py:652:return _ok(sonuclar, f"{len(sonuclar)} fonksiyon agirlikli+Bayesian risk")
+kscan/full_scan.py:662:"LLM acik; self_consistency target bazli 3x oylama — `self-consistency <target>` komutuyla"
+kscan/full_scan.py:669:"LLM kapali + target bazli komut (3x LLM oylamasi) — `self-consistency <target>` ile"
+kscan/full_scan.py:697:# Sonuc on bellegi (kod degismedikce tarama aninda)
+kscan/full_scan.py:703:E6: rule degisikligi (YAML ekleme/duzenleme) de key degistirir;
+kscan/full_scan.py:747:# Eski keys at (yalniz son 4 state saklansin) — EKLENME sirasina
+kscan/full_scan.py:768:def _run_steps_parallel(self, adimlar: List[tuple]) -> None:
+kscan/full_scan.py:769:"""Analizorleri cekirdek basina 1 gorev olarak es zamanli calistirir.
+kscan/full_scan.py:771:Her (ad, metot_adi) cifti ayri running surecte kosar; bosalan cekirdege
+kscan/full_scan.py:772:siradaki gorev dinamik olarak atanir (ProcessPoolExecutor kuyrugu).
+kscan/full_scan.py:773:Skip'li analizorler ana surecte isaretlenir, havuza verilmez.
+kscan/full_scan.py:776:for ad, metot_adi in adimlar:
+kscan/git_intel.py:2:Git Intelligence Engine — Kod evrimi analizi.
+kscan/git_intel.py:5:Analizler:
+kscan/git_intel.py:6:- blame(func_name)        → Bu fonksiyonu en son kim, ne zaman degistirdi?
+kscan/git_intel.py:7:- history(func_name)      → Fonksiyonun commit gecmisi (ne zaman eklendi, degisti?)
+kscan/git_intel.py:8:- churn(top_n)            → En cok degisen files (churn rate)
+kscan/git_intel.py:16:Kullanim:
+kscan/git_intel.py:41:"""Git tabanli kod evrim analizi.
+kscan/git_intel.py:46:- Diff: iki commit arasi fark
+kscan/git_intel.py:67:"""Bir fonksiyonun blame bilgisini getir."""
+kscan/git_intel.py:106:"""Ilgili blame satirlarini filtreler."""
+kscan/git_intel.py:120:"""Fonksiyonun commit gecmisi."""
+kscan/git_intel.py:260:"""En cok degisen files (churn rate)."""
+kscan/git_intel.py:349:"""Fonksiyon adini dosyalarda ara."""
+kscan/git_intel.py:369:"""Fonksiyonun line araligini bul."""
+kscan/git_intel.py:430:"""Fonksiyon bazinda degisim istatistigi."""
+kscan/git_intel.py:475:"""Dosyanin yazar deneyim seviyesi."""
+kscan/git_intel.py:524:"""Satir bazinda blame analizi — her line kim, ne zaman degistirdi?"""
+kscan/git_intel.py:596:"""Churn × complexity hotspot siralamasi — en riskli fonksiyonlar."""
+kscan/git_intel.py:642:"""Refaktor onceliklendirme: high churn + high complexity + cok yazar."""
+kscan/git_intel.py:662:"""Bir fonksiyonla birlikte degisen diger fonksiyonlar (co-change analysis)."""
+kscan/hybrid_searcher.py:2:Hibrit Arama Motoru — BM25 + Vector + RRF Fusion.
+kscan/hybrid_searcher.py:4:BM25 keyword aramasi ile FAISS vector aramasini Reciprocal Rank
+kscan/hybrid_searcher.py:8:1. Sorgu → BM25 search → top 50 aday
+kscan/hybrid_searcher.py:9:2. Sorgu → BGE-M3 encode → FAISS cosine → top 50 aday
+kscan/hybrid_searcher.py:13:Kullanim:
+kscan/hybrid_searcher.py:35:"""BM25 + Vector hibrit arama.
+kscan/hybrid_searcher.py:37:RRF (Reciprocal Rank Fusion) ile iki siralamayi birlestirir.
+kscan/hybrid_searcher.py:40:Kullanim:
+kscan/hybrid_searcher.py:65:"""Hibrit arama.
+kscan/hybrid_searcher.py:68:query: Arama query.
+kscan/hybrid_searcher.py:86:logger.info(f"Hibrit arama: {len(results)} sonuc, {elapsed:.1f}ms [{method}]")
+kscan/hybrid_searcher.py:142:# Sonuclari olustur
+kscan/hybrid_searcher.py:171:"""Sadece vector aramasi."""
+kscan/hybrid_searcher.py:193:"""Sadece BM25 aramasi."""
+kscan/impact.py:5:Analizler:
+kscan/impact.py:6:- downstream: X'in cagirdigi tum fonksiyonlar (etkilenebilir)
+kscan/impact.py:7:- upstream:   X'i caller tum fonksiyonlar (bozulabilir)
+kscan/impact.py:8:- blast_radius: upstream genisligi (kac fonksiyon etkilenir)
+kscan/impact.py:12:Kullanim:
+kscan/impact.py:29:"""Degisiklik etki analizi motoru.
+kscan/impact.py:31:Graf tabanli analiz:
+kscan/impact.py:32:- Downstream: degisen fonksiyonun cagirdiklari
+kscan/impact.py:33:- Upstream:   degisen fonksiyonu callers (asil risk burada)
+kscan/impact.py:87:"""Bir fonksiyondaki degisikligin etkisini analiz et.
+kscan/impact.py:105:# Downstream: bu fonksiyonun dogrudan cagirdiklari
+kscan/impact.py:108:# Upstream: bu fonksiyonu dogrudan callers
+kscan/impact.py:162:"""Iki fonksiyonun etkisini karsilastir."""
+kscan/impact.py:180:"""Degistirilmesi en riskli fonksiyonlar (blast radius'a gore)."""
+kscan/impact.py:202:"""Iki fonksiyon arasindaki en short bagimlilik yolunu bul (BFS).
+kscan/indexer.py:2:Code indexing module v2.
+kscan/indexer.py:5:Kullanim:
+kscan/indexer.py:8:indexer.index("/path", incremental=True)  # Sadece degisenler
+kscan/indexer.py:31:# edilemiyorsa burada tanimla
+kscan/indexer.py:39:"""Kod tabanini tarar, chunk'lar, embed eder ve tum index'lere ekler."""
+kscan/indexer.py:84:# Tam index: bellek ici state sifirla. Ayni instance'da art arda
+kscan/indexer.py:86:# birikir -> duplicate chunk'lari diske yazar.
+kscan/indexer.py:94:# (23-10 10:20 dogrulandi: sirasiz walk'ta hash run'lara gore degisti)
+kscan/indexer.py:134:hic arama katmani kalmaz.
+kscan/indexer.py:209:"""Degisen files bul, degismeyenleri atla."""
+kscan/indexer.py:318:# BM25 vector katmanindan bagimsiz: her zaman doldurulur (LLM'siz mod da calisir).
+kscan/indexer.py:325:# vector yari kapali, BM25-only devam. Beklenen state; her batch'te
+kscan/indexer.py:327:logger.debug(f"Vektor katmani kapali (BM25-only devam): {e}")
+kscan/indexer.py:419:"""Diskten tekrar yukle ve BM25'i yeniden olustur."""
+kscan/insights.py:2:Code Insights Engine — Kod kalitesi ve hotspot analizi.
+kscan/insights.py:3:Karmasiklik, bagimlilik, ve etki analizi.
+kscan/insights.py:6:- Yuksek hotspot: cok karmasik VE cok bagimli → riskli kod
+kscan/insights.py:7:- Orta hotspot: karmasik VEYA cok bagimli → dikkat edilmeli
+kscan/insights.py:8:- Dusuk hotspot: basit ve az bagimli → guvenli
+kscan/insights.py:10:Kullanim:
+kscan/insights.py:27:"""Kod kalitesi ve risk analizi.
+kscan/insights.py:31:- Coupling: kac farkli file/modul ile etkilesim
+kscan/insights.py:32:- Churn risk: cok degisen + cok bagimli files
+kscan/insights.py:99:Yuksek complexity + cok cagrilan = en riskli.
+kscan/insights.py:191:# En cok kullanilan import'lar
+kscan/insights.py:238:# Yuksek complexity'li fonksiyonlar
+kscan/insights.py:252:# Cok fazla import eden files
+kscan/insights.py:265:# Icerik olarak buyuk files
+kscan/insights.py:339:"""Public fonksiyonlarda docstring kapsamini raporla."""
+kscan/insights.py:389:"""Complexity trend analizi — zaman icinde komplekslik artiyor mu azaliyor mu?
+kscan/insights.py:391:Kullanim:
+kscan/insights.py:413:"""Fonksiyonun son N commit'te complexity trendi.
+kscan/insights.py:428:# Trend tahmini: complexity + bagimlilik sayisi uzerinden
+kscan/insights.py:449:"""Tum fonksiyonlar icin trend summary."""
+kscan/legal_analyzer.py:3:Hukuk/mevzuat alanina ozel kod analizi.
+kscan/legal_analyzer.py:8:- Gecersiz/yururlukten kalkan mevzuat atiflari (opsiyonel DB ile)
+kscan/legal_analyzer.py:12:Kullanim:
+kscan/legal_analyzer.py:44:"Yargitay/Danistay karar referanslarini analiz eder. "
+kscan/legal_analyzer.py:45:"KVKK/GDPR uyumluluk risklerini tarar."
+kscan/legal_analyzer.py:48:# Mevzuat atif desenleri
+kscan/legal_analyzer.py:88:# Kisa referans: "Yarg. 12.HD 2024/1234-2025/567"
+kscan/legal_analyzer.py:110:"acik riza",
+kscan/legal_analyzer.py:114:"veri isleme",
+kscan/legal_analyzer.py:126:{"id": "LEGAL-001", "name": "Mevzuat Atif Kontrolu"},
+kscan/legal_analyzer.py:128:{"id": "LEGAL-003", "name": "PII/Kisisel Veri Taramasi"},
+kscan/legal_analyzer.py:153:atif = m.group(0).strip()
+kscan/legal_analyzer.py:158:"message": f"Mevzuat atfi: {atif}",
+kscan/legal_analyzer.py:185:"""Kisisel veri (PII) taramasi."""
+kscan/legal_analyzer.py:210:"""KVKK/GDPR uyumluluk key word taramasi."""
+kscan/legal_analyzer.py:222:"message": f"KVKK/GDPR ilgili terimler: {', '.join(found_keywords[:5])}",
+kscan/legal_analyzer.py:225:"Veri isleme sureclerinin KVKK/GDPR uyumlu oldugundan emin olun. "
+kscan/legal_analyzer.py:226:"Aydinlatma metni, acik riza ve VERBIS kaydi kontrol edin."
+kscan/llm_client.py:5:the vLLM server runs in a separate process; this module
+kscan/llm_client.py:12:Kullanim:
+kscan/llm_client.py:57:Kullanim:
+kscan/llm_client.py:114:f"LLM client hazir: {self._llm_config.base_url} "
+kscan/llm_client.py:122:"""HTTPX client olustur (connection pooling ile)."""
+kscan/llm_client.py:171:"""Retry + backoff ile fonksiyon cagir.
+kscan/llm_client.py:174:func: Cagirilacak fonksiyon
+kscan/llm_client.py:179:Fonksiyonun dondugu value
+kscan/llm_client.py:246:"""Kod sorusunu context ile birlikte LLM'e gonder.
+kscan/llm_client.py:250:context: CodeRetriever.search() ciktisi.
+kscan/llm_client.py:268:# Sorguyu temizle (Sanitization)
+kscan/llm_client.py:275:# Context birlestir
+kscan/llm_client.py:319:# reasoning_content'i de cevaba ekle (dusunce zinciri)
+kscan/llm_client.py:336:return f"[LLM HATASI] {type(e).__name__}: {str(e)[:200]}"
+kscan/llm_client.py:339:"""Chunk'lari LLM context window'a sigacak sekilde birlestir.
+kscan/llm_client.py:342:chunks: CodeRetriever.search() ciktisi.
+kscan/logging_config.py:4:Each module gets its own logger via `logging.getLogger(__name__)`,
+kscan/logging_config.py:5:the root logger is configured by this module.
+kscan/logging_config.py:10:# in any module:
+kscan/logging_config.py:42:"module": record.module,
+kscan/logging_config.py:148:source: Kaynak (IP adresi, endpoint, v.b.).
+kscan/metadata_schema.py:28:chunk_type: str = Field(default="function", description="chunk type: function, class, method, module")
+kscan/metrics.py:4:Basit, bagimlilik gerektirmeyen metrik toplama ve /metrics endpoint'i.
+kscan/metrics.py:8:- code_rag_errors_total         (counter) — Hata sayisi
+kscan/metrics.py:9:- code_rag_request_duration_seconds (histogram) — Yanit sureleri
+kscan/output_formatter.py:3:Pygments syntax highlighting, renkli skorlar, tablolar.
+kscan/output_formatter.py:5:Kullanim:
+kscan/output_formatter.py:32:# Dil adi -> Pygments lexer mapping
+kscan/output_formatter.py:69:"""Arama sonuclarini zengin formatta yazdir.
+kscan/output_formatter.py:75:elapsed_ms: Arama suresi (ms).
+kscan/output_formatter.py:81:title="Arama Sonucu",
+kscan/output_formatter.py:95:header.append("Sorgu: ", style="dim")
+kscan/output_formatter.py:109:"""Tek bir arama sonucunu yazdir."""
+kscan/output_formatter.py:122:# Skor rengi
+kscan/output_formatter.py:159:# Ilk line goster
+kscan/output_formatter.py:177:# Birlestir — Panel'e dogrudan Groups ver
+kscan/output_formatter.py:205:table.add_row("Hata", str(stats.get("errors", 0)))
+kscan/output_formatter.py:220:table = Table(title="Code-RAG Pro — Sistem Durumu", box=box.ROUNDED)
+kscan/output_formatter.py:222:table.add_column("Durum", style="green")
+kscan/output_formatter.py:245:f"[yellow]0 chunk[/yellow] ({cfg.index.index_type}) — vector kapali, BM25-only",
+kscan/output_formatter.py:248:table.add_row("Index", "[dim]Bos[/dim]")
+kscan/output_formatter.py:250:table.add_row("Index", "[dim]Bos[/dim]")
+kscan/output_formatter.py:252:# BM25 (LLM'siz modda ana arama katmani)
+kscan/output_formatter.py:256:table.add_row("BM25", "[dim]Bos[/dim]")
+kscan/output_formatter.py:260:table.add_row("vLLM", f"[green]Hazir[/green] ({cfg.llm.base_url})")
+kscan/output_formatter.py:262:table.add_row("vLLM", "[yellow]Bekleniyor[/yellow]")
+kscan/output_formatter.py:302:| Komut | Aciklama |
+kscan/output_formatter.py:305:| `index --incremental <path>` | Sadece degisen files indexle |
+kscan/output_formatter.py:310:| `history` | Gecmis sorgular |
+kscan/output_formatter.py:311:| `history --replay 3` | 3 numarali sorguyu tekrar run |
+kscan/owasp_scanner.py:6:Kullanim:
+kscan/owasp_scanner.py:32:"description": "Zayif/missing sifreleme, hassas veri acigi",
+kscan/owasp_scanner.py:57:"description": "Bilinen zafiyetli kutuphane/bilesen kullanimi",
+kscan/owasp_scanner.py:65:"description": "Deserialization, guvenilmeyen kaynaktan kod calistirma",
+kscan/owasp_scanner.py:166:"""Hizli CVSS score hesapla."""
+kscan/patterns.py:16:- Shotgun Surgery: bir degisiklik cok dosyayi etkiliyor
+kscan/patterns.py:18:Kullanim:
+kscan/patterns.py:40:dependencies) analiz ederek yaygin tasarim desenlerini ve
+kscan/patterns.py:90:"""Singleton: cls_name seviyesinde _instance + __new__ veya module-level instance."""
+kscan/patterns.py:152:# Ayni metodu implemente eden baska siniflar var mi?
+kscan/patterns.py:173:break  # bir metod yeterli
+kscan/patterns.py:177:"""Decorator: bir fonksiyonu saran ve davranis ekleyen."""
+kscan/patterns.py:184:# Ic ice fonksiyon (wrapper pattern)
+kscan/patterns.py:187:# Disariya inner fonksiyonu donduruyor mu?
+kscan/patterns.py:272:"""God Class: cok fazla metod/line/sorumluluk.
+kscan/patterns.py:294:"""Spaghetti Code: high CC + uzun + cok bagimli.
+kscan/patterns.py:295:Gercek esik: CC > 25 VE 300+ line VE 10+ bagimlilik."""
+kscan/patterns.py:320:"""Shotgun Surgery: bir degisikligin cok dosyayi etkilemesi."""
+kscan/perf_optimizer.py:3:Paralel isleme, sonuc cache'leme, lazy loading, profiling.
+kscan/perf_optimizer.py:6:- ResultCache: Analiz sonuclarini TTL ile cache'ler
+kscan/perf_optimizer.py:7:- ParallelRunner: Bagimsiz analizorleri paralel calistirir
+kscan/perf_optimizer.py:9:- PerfProfiler: Fonksiyon bazinda sure olcumu
+kscan/perf_optimizer.py:11:Kullanim:
+kscan/perf_optimizer.py:35:"""TTL tabanli analiz sonuc cache'i.
+kscan/perf_optimizer.py:37:Ayni fonksiyonun tekrar analizini onler.
+kscan/perf_optimizer.py:38:Bellek kullanimi: max_size ile sinirli (LRU eviction).
+kscan/perf_optimizer.py:103:"""Bagimsiz analizorleri thread pool ile paralel calistirir.
+kscan/perf_optimizer.py:105:Islem sirasi:
+kscan/perf_optimizer.py:106:1. Bagimsiz analizorler (bug scan, review, patterns) → paralel
+kscan/perf_optimizer.py:107:2. Bagimli analizorler (predict, risk) → sirali (onceki sonuclari kullanir)
+kscan/perf_optimizer.py:115:"""Tum bagimsiz analizorleri paralel run."""
+kscan/perf_optimizer.py:188:arr = np.array([1,2,3])  # numpy ilk kullanimda yuklenir
+kscan/perf_optimizer.py:218:Kullanim:
+kscan/predictor.py:9:4. Author Experience (0.10) — yazar kidemli mi?
+kscan/predictor.py:10:5. Dependencies (0.15) — kac bagimlilik var?
+kscan/predictor.py:13:Kullanim:
+kscan/predictor.py:31:"""Bir fonksiyonun risk faktorleri (0-1 arasi, 1 = high risk)."""
+kscan/predictor.py:85:"""Fonksiyon icin tum risk faktorlerini cikar (Faz 3.2: gercek git verisi)."""
+kscan/predictor.py:100:# Dependencies (0-1): 20+ bagimlilik = max risk
+kscan/predictor.py:129:# Bug history: mevcut tarama sonuclarindan
+kscan/predictor.py:176:"""Tek fonksiyon icin risk tahmini."""
+kscan/predictor.py:231:fast: True ise git analizini atla (web icin hizli mod).
+kscan/predictor.py:273:return f"Yuksek risk. Ozellikle {', '.join(factors)} faktorleri iyilestirilmeli."
+kscan/predictor.py:275:return "Orta risk. İlerleyen sprintlerde ele alinmali."
+kscan/predictor.py:276:return "Dusuk risk. Mevcut haliyle devam edilebilir."
+kscan/professional_report.py:3:Cok formatli report uretimi (HTML, Markdown, JSON),
+kscan/professional_report.py:6:Rapor tipleri:
+kscan/professional_report.py:7:- executive: Yonetici summary (tek sayfa)
+kscan/professional_report.py:8:- detailed: Tum analiz sonuclari
+kscan/professional_report.py:18:- Tum raporlar zaman damgasiyla kaydedilir
+kscan/professional_report.py:21:Kullanim:
+kscan/profiles.py:4:Projeler arasi gecis — tek komutla.
+kscan/profiles.py:14:Kullanim:
+kscan/profiles.py:34:"""Proje profili yoneticisi.
+kscan/profiles.py:42:Aktif profil: data/profiles/_current symlink'i.
+kscan/profiles.py:53:"""Yeni profil olustur.
+kscan/profiles.py:56:name: Profil adi (benzersiz).
+kscan/profiles.py:58:description: Aciklama.
+kscan/profiles.py:91:# Eger active profil buysa linki kaldir
+kscan/profiles.py:99:"""Aktif profili degistir.
+kscan/profiles.py:109:# Once mevcut active profili kaydet
+kscan/profiles.py:114:# Yeni profilin dosyalarini data/ kokune kopyala
+kscan/profiles.py:122:# Aktif linki guncelle
+kscan/profiles.py:136:"""Aktif profilin adi."""
+kscan/profiles.py:166:"""Index dosyalarini active profile kaydet."""
+kscan/profiles.py:188:"""Aktif index dosyalarini profile kaydet."""
+kscan/project_manager.py:3:Coklu proje yonetimi, projeler arasi gecis ve karsilastirma.
+kscan/project_manager.py:6:Global registry uzerinden proje ekleme, silme, gecis.
+kscan/project_manager.py:8:Kullanim:
+kscan/project_manager.py:44:"""Coklu proje yonetim sistemi."""
+kscan/project_manager.py:85:"""Yeni proje ekle."""
+kscan/project_manager.py:113:"""Aktif projeyi degistir."""
+kscan/project_manager.py:121:"""Aktif proje bilgisini dondur."""
+kscan/project_manager.py:220:"""Aktif projenin skorunu dondur."""
+kscan/prompt_engine.py:6:Her analiz turu icin optimize edilmis prompt sablonlari:
+kscan/prompt_engine.py:7:- Code review: yapisal analiz, skorlama
+kscan/prompt_engine.py:8:- Bug fix: hedefe yonelik duzeltme
+kscan/prompt_engine.py:10:- Security: taint-aware guvenlik analizi
+kscan/prompt_engine.py:13:Kullanim:
+kscan/prompt_engine.py:268:"""Template render edip LLM cagrisi icin hazirla.
+kscan/prompt_engine.py:272:sanitize: True ise kullanici girdisi prompt injection'a karsi kontrol edilir.
+kscan/prompt_engine.py:342:"""LLM yanitindan JSON cikarmaya calis (cok asamali fallback)."""
+kscan/prompt_engine.py:368:"""Yanitin halusinasyon riskini degerlendir.
+kscan/prompt_engine.py:371:- Yanit empty mu?
+kscan/prompt_engine.py:373:- Cok short mi? (< 20 karakter)
+kscan/query_history.py:2:Sorgu Gecmisi — SQLite tabanli kalici query kaydi.
+kscan/query_history.py:4:Kullanim:
+kscan/query_history.py:8:hist.replay(3)  # 3 numarali sorguyu tekrar et
+kscan/query_history.py:60:"""Sorguyu kaydet, ID dondur."""
+kscan/query_history.py:104:logger.info("Sorgu gecmisi temizlendi")
+kscan/rag_engine.py:2:RAG Motoru v2 — Hibrit arama + LLM orkestrasyonu.
+kscan/rag_engine.py:5:Kullanim:
+kscan/rag_engine.py:27:"""Code-RAG motoru v2. Hibrit arama, LLM orkestrasyonu ve query tracking sunar.
+kscan/rag_engine.py:126:query: Arama query
+kscan/rag_engine.py:216:Her fonksiyon icin:
+kscan/rag_engine.py:217:- Kod parcasi
+kscan/rag_engine.py:219:- Churn (degisim sikligi)
+kscan/rag_engine.py:224:Kullanim:
+kscan/rag_engine.py:235:"""Bir fonksiyon icin tum zengin baglami topla."""
+kscan/rag_engine.py:343:"""Birden fazla fonksiyon icin zengin baglam summary."""
+kscan/ranker.py:2:Smart Ranker — Ogrenme tabanli arama siralama.
+kscan/ranker.py:3:Kullanici geri bildirimi ile arama sonuclarini iyilestirir.
+kscan/ranker.py:6:1. Kullanici arama yapar
+kscan/ranker.py:9:4. Sonraki aramalarda benzer chunk'lar yukseltilir
+kscan/ranker.py:11:Ogrenilen ozellikler:
+kscan/ranker.py:12:- Dosya agirligi (hangi files daha cok ise yariyor)
+kscan/ranker.py:14:- Chunk tipi agirligi (function > class > module)
+kscan/ranker.py:17:Kullanim:
+kscan/ranker.py:35:"""Ogrenme tabanli arama siralayici.
+kscan/ranker.py:54:"""Onceki geri bildirimleri yukle."""
+kscan/ranker.py:71:"""Geri bildirimleri kaydet."""
+kscan/ranker.py:86:"""Bir arama sonucu hakkinda geri bildirim kaydet.
+kscan/ranker.py:89:result: Arama sonucu dict'i (file, language, chunk_type, text).
+kscan/ranker.py:127:"""Sonuclari ogrenilmis agirliklarla yeniden sirala.
+kscan/ranker.py:130:results: Ham arama sonuclari.
+kscan/ranker.py:134:Yeniden siralanmis sonuclar.
+kscan/refactor.py:7:- extract_method: Uzun/karmasik fonksiyonu bol
+kscan/refactor.py:9:- add_docstring:  Eksik docstring icin taslak
+kscan/refactor.py:14:Kullanim:
+kscan/refactor.py:20:print(s.after)    # Onerilen refactor
+kscan/refactor.py:36:"""Tek bir refactoring onerisi."""
+kscan/refactor.py:44:after: str  # Onerilen kod
+kscan/refactor.py:53:Her biri icin before/after kod ornegi ve aciklama uretir.
+kscan/refactor.py:83:"""Bir fonksiyon icin tum refactoring onerilerini uret."""
+kscan/refactor.py:102:"""Bir dosyadaki tum fonksiyonlari analiz et."""
+kscan/refactor.py:266:"""Uzun/karmasik fonksiyonlari bol."""
+kscan/refactor.py:274:# Mantiksal bloklari bul (buyuk if/for/while bloklari)
+kscan/refactor.py:281:title=f"Extract Method: '{fn}' cok karmasik (CC={cc})",
+kscan/refactor.py:287:f"# Oneri: Bu blogu ayri bir metoda cikarin\n"
+kscan/refactor.py:290:f"# Ana fonksiyonda:\n"
+kscan/refactor.py:294:f"Bu fonksiyon {lines} line ve CC={cc}. "
+kscan/refactor.py:305:"""Cok parametreli fonksiyonlari basitlestir."""
+kscan/refactor.py:329:"eklemeyi guvenli hale getirir."
+kscan/refactor.py:337:"""Eksik docstring'leri tamamla."""
+kscan/refactor.py:344:# Docstring taslagi olustur
+kscan/refactor.py:372:"""Hata yonetimi eksiklikleri."""
+kscan/refactor.py:417:# CamelCase fonksiyon → snake_case
+kscan/refactor.py:429:explanation="PEP8: fonksiyon isimleri snake_case olmalidir.",
+kscan/refactor.py:469:"""Buyuk kod bloklarini bul (if/for/while/try)."""
+kscan/refactor.py:505:"""Fonksiyon imzasindan parametre isimlerini cikar."""
+kscan/repl.py:5:Kullanici girdisi prompt injection'a karsi korunmustur.
+kscan/repl.py:13:<query>              Arama yapar (BM25 + Vector)
+kscan/repl.py:16:history              Sorgu gecmisi
+kscan/repl.py:56:"""Arama yapar."""
+kscan/repl.py:85:"""Sorgu gecmisini gosterir."""
+kscan/repl.py:87:fmt.print_info("Sorgu gecmisi empty.")
+kscan/repl.py:97:<query>            Kod arar (BM25 + Vector hibrit arama)
+kscan/repl.py:100:history            Sorgu gecmisi
+kscan/repl.py:113:fmt.print_error("Index bulunamadi! Once 'python cli.py index /path' calistirin.")
+kscan/report.py:4:Tek komutla tum analizleri birlestiren kapsamli report.
+kscan/report.py:6:Cikti formatlari:
+kscan/report.py:21:Kullanim:
+kscan/report.py:22:python report.py                     # Markdown ciktisi
+kscan/report.py:23:python report.py --format json       # JSON ciktisi
+kscan/report.py:24:python report.py --output report.md  # Dosyaya kaydet
+kscan/report.py:39:Tum analiz modullerini sirayla cagirir,
+kscan/report.py:50:meta_path: Analiz edilecek metadata dosyasinin yolu.
+kscan/report.py:61:"""Cache durumunun gecerli olup olmadigini kontrol eder."""
+kscan/report.py:66:# Yol degisti mi veya file modifikasyon zamani guncellendi mi?
+kscan/report.py:76:Tum analiz verilerini senkron olarak toplayip birlestirir.
+kscan/report.py:79:Dict[str, Any]: Rapor verilerini iceren sozluk.
+kscan/report.py:121:Tum analiz verilerini asenkron olarak toplayip birlestirir.
+kscan/report.py:124:Dict[str, Any]: Rapor verilerini iceren sozluk.
+kscan/report.py:434:"""Raporu dosyaya kaydet."""
+kscan/resource_analyzer.py:2:Runtime Resource Behavior Analyzer — Yeni Modul.
+kscan/resource_analyzer.py:3:Buyuk veri operasyonlarinda bellek sicramalari ve akumulatif sizintilari
+kscan/resource_analyzer.py:9:3. Cikti: BugScanner uyumlu finding formati + JSON report + dashboard
+kscan/resource_analyzer.py:12:1. Linear Accumulation Detector — her adimda RSS surekli artiyorsa leak var
+kscan/resource_analyzer.py:16:Kullanim (Context Manager — onerilen):
+kscan/resource_analyzer.py:21:Kullanim (Decorator):
+kscan/resource_analyzer.py:25:Kullanim (Feature Toggle — production'da sifir overhead):
+kscan/resource_analyzer.py:71:cpu_percent: float  # Surec CPU %
+kscan/resource_analyzer.py:117:logger.debug("ResourceAnalyzer devre disi. " "Aktif etmek icin: export RESOURCE_ANALYZER_ENABLED=true")
+kscan/resource_analyzer.py:157:"""Dekorator: fonksiyonu ResourceAnalyzer ile sarar.
+kscan/resource_analyzer.py:159:Finding'leri func._resource_findings alanina yazar.
+kscan/resource_analyzer.py:200:"""Manuel ornekleme adimi (batch donguleri icin)."""
+kscan/resource_analyzer.py:214:"""Anlik sistem durumunu kaydet."""
+kscan/resource_analyzer.py:263:Ilk ve son RSS arasindaki fark > esik → akumulatif leak.
+kscan/resource_analyzer.py:279:if consistency > 0.7:  # %70'ten fazla adimda artis
+kscan/resource_analyzer.py:287:f"(+{delta:.0f} MB, %{consistency*100:.0f} adimda artis)"
+kscan/resource_analyzer.py:292:"her batch sonunda subprocess ile temiz bellek alani"
+kscan/resource_analyzer.py:346:Islem sirasinda page cache'teki artis > esik → OOM riski.
+kscan/resource_analyzer.py:473:"""JSON report diske kaydet (Grafana/dashboard entegrasyonu)."""
+kscan/retriever.py:2:Kod Retrieval v2 — Hibrit (BM25 + Vector) arama.
+kscan/retriever.py:4:Kullanim:
+kscan/retriever.py:63:"""Cache'i tamamen temizle."""
+kscan/retriever.py:81:"""Hibrit kod arama motoru."""
+kscan/retriever.py:144:LLM'siz mod: BM25 vector sayisindan bagimsiz yuklenir (0 vector + N dokuman
+kscan/retriever.py:145:gecerli bir state; arama BM25-only devam eder).
+kscan/retriever.py:147:_ = self.store.load()  # vector katmani (BM25'den bagimsiz)
+kscan/retriever.py:148:# BM25 vector sayisindan bagimsiz yuklenir (LLM'siz mod: 0 vector + N dokuman gecerli)
+kscan/retriever.py:168:logger.warning(f"BM25 yuklenemedi, yeniden olusturuluyor: {e}")
+kscan/retriever.py:172:"""BM25 index'i diska kaydet."""
+kscan/retriever.py:183:"""BM25 index'ini metadata JSON'dan yeniden olustur."""
+kscan/retriever.py:189:logger.debug(f"BM25 yeniden olusturulmedi: metadata dosyasi yok ({meta_path})")
+kscan/retriever.py:197:logger.info(f"BM25 yeniden olusturuldu: {len(metadata)} dokuman")
+kscan/retriever.py:199:logger.warning(f"BM25 yeniden olusturulamadi: {e}")
+kscan/retriever.py:211:# LLM'siz mod: vector store empty olsa da BM25 dokumani varsa arama devam eder
+kscan/retriever.py:239:# Cache'e kaydet (L1 + L2)
+kscan/retriever.py:256:"""Sorgu cache key olustur."""
+kscan/retriever.py:261:"""Sorgu onbellegini temizle."""
+kscan/retriever.py:270:"""Arama sonuclarina bagimlilik bilgisi ekle (Faz 1.2 RAG enrichment)."""
+kscan/reviewer.py:3:Fonksiyon ve file bazinda derinlemesine analiz yapar.
+kscan/reviewer.py:27:Kullanim:
+kscan/reviewer.py:56:Her fonksiyon ve file icin:
+kscan/reviewer.py:59:- Aksiyon alinabilir oneriler
+kscan/reviewer.py:130:"""Tek bir fonksiyonu detayli incele."""
+kscan/reviewer.py:196:# Her fonksiyonu review et
+kscan/reviewer.py:224:f"{unique_imports} farkli import — high bagimlilik",
+kscan/reviewer.py:279:# Ozet
+kscan/reviewer.py:315:"""Issue'lardan aksiyon alinabilir oneriler uret."""
+kscan/reviewer.py:397:# Sadece gercek boolean operatorlerini say (string/comment icindekileri atla)
+kscan/reviewer.py:425:issues.append(_issue("warning", "missing_docstring", "Public fonksiyonda docstring yok"))
+kscan/reviewer.py:427:issues.append(_issue("info", "short_docstring", "Docstring cok short"))
+kscan/reviewer.py:442:issues.append(_issue("warning", "long_function", f"{lines} line >= {t['warning']} — uzun"))
+kscan/reviewer.py:472:issues.append(_issue("warning", "too_many_imports", f"{ic} import — high bagimlilik"))
+kscan/rule_chain.py:3:YAML/JSON tabanli zincir kurallar ile cross-analyzer tespit.
+kscan/rule_chain.py:5:Birden fazla analizor sonucunu birlestiren rule zincirleri:
+kscan/rule_chain.py:10:Kullanim:
+kscan/rule_chain.py:27:"""Tek bir rule zinciri kosulu."""
+kscan/rule_chain.py:29:analyzer: str  # analyzer adi (bug_scanner, reviewer, etc.)
+kscan/rule_chain.py:30:field: str  # dot.notasyon ile alan (details.total_bugs)
+kscan/rule_chain.py:37:"""Birden fazla kosulun birlestigi rule."""
+kscan/rule_chain.py:42:logic: str = "AND"  # AND (tum kosullar) veya OR (herhangi biri)
+kscan/rule_chain.py:48:"""Kural zinciri motoru. Analizor sonuclarini birlestirir."""
+kscan/rule_chain.py:118:logger.warning(f"Kural dosyasi bulunamadi: {path}")
+kscan/rule_chain.py:144:logger.error(f"Kural yukleme error: {e}")
+kscan/rule_chain.py:159:"""Tek bir kosulu kontrol et."""
+kscan/rule_chain.py:224:"""Mevcut rules JSON dosyasina kaydet."""
+kscan/sarif_export.py:4:Kaynak deseni: loomscan --sarif (23-10-2026 karsilastirma).
+kscan/sarif_export.py:14:Baska sekiller sessizce atlanir (error degil — bilinen cekirdek korunur).
+kscan/sarif_export.py:66:# Proje kokundeki (file seviyesi olmayan) bulgularda goreli URI empty kalir;
+kscan/sarif_export.py:67:# o zaman mutlak URI kullanilir ve uriBaseId verilmez (SARIF: uri empty olamaz).
+kscan/sarif_export.py:70:goreli = file[len(base_uri) :].lstrip("/")
+kscan/sarif_export.py:71:if goreli:
+kscan/sarif_export.py:72:artifact = {"uri": goreli, "uriBaseId": "ROOT"}
+kscan/sarif_export.py:98:"""Raporun analizorlerinden bulgu listesi cikar."""
+kscan/sarif_export.py:149:# Goreli URI kullanan bulgular uriBaseId=ROOT ile cozulur;
+kscan/sarif_export.py:150:# proje kokundeki bulgular zaten mutlak URI tasiyormus (loop gerekmez).
+kscan/sarif_export.py:154:"description": "Tarama target proje kok dizini",
+kscan/scripts/scan_target.py:4:Kullanim:
+kscan/scripts/scan_target.py:14:Cikti: analizor bazinda bulgu + toplam (CWE bug vs kod-stili ayrimi).
+kscan/scripts/scan_target.py:15:Calisan analizorun import error digerlerini etkilemez (her biri try/except).
+kscan/scripts/scan_target.py:33:"""Hedef dosyadan AST ile fonksiyon/cls_name chunk'lari cikar (BugScanner icin)."""
+kscan/scripts/scan_target.py:132:print("Kullanim: python3 scan_target.py <hedef_dosya.py> [--json]")
+kscan/scripts/scan_target.py:136:print(f"HATA: target file bulunamadi: {target}")
+kscan/self_consistency.py:3:Ayni koda birden fazla LLM onerisi alip konsensus bulur.
+kscan/self_consistency.py:6:1. Ayni kodu n=3 kez LLM'e gonder (farkli temperature ile)
+kscan/self_consistency.py:8:3. En cok one cikan degisikligi bul
+kscan/self_consistency.py:11:Kullanim:
+kscan/self_consistency.py:32:"""Self-consistency ile refaktoring onerisi uret.
+kscan/self_consistency.py:36:target_name: Fonksiyon adi.
+kscan/self_consistency.py:41:consensus: str (en cok one cikan kod),
+kscan/self_perfect.py:354:print(f"📊 Baslangic Proje Saglik Skoru: {initial_score:.1f}/100")
+kscan/self_perfect.py:433:f"\n\n[KRITIK HATA GERI BILDIRIM]\n"
+kscan/self_perfect.py:510:print(f"🟢 Basarili! Testler gecti. Yeni Proje Skoru: {new_score:.1f}/100")
+kscan/self_perfect.py:541:print(f"  ⚡ Validator uyari ({validation['pass_rate']:.0f}%): {', '.join(validation['issues'][:2])}")
+kscan/self_perfect.py:544:print("⚠️ AST parser fonksiyonu yerlestiremedi.")
+kscan/self_perfect.py:565:print(f"\n🛠️  Fonksiyon Ele Aliniyor: {fn_name}() in {rel_path} (Skor: {score}/100)")
+kscan/self_perfect.py:579:print(f"🧠 Modelden refaktor onerisi isteniyor (Deneme {current_attempt}/{max_attempts})...")
+kscan/self_perfect.py:584:print("⚠️ Modelden gecersiz veya degismeyen kod dondu.")
+kscan/self_perfect.py:600:print(f"❌ {fn_name}() optimize edilemedi. Orijinal state geri yuklendi.")
+kscan/self_perfect.py:613:print("✨ Mukemmel! Iyilestirilmesi gereken fonksiyon bulunamadi.")
+kscan/self_perfect.py:622:print(f"📈 Nihai Proje Saglik Skoru: {final_score:.1f}/100 (Onceki: {initial_score:.1f})")
+kscan/server.py:4:IDE/CI entegrasyonu icin tum analiz endpoint'leri.
+kscan/server.py:7:GET  /api/v1/health            Saglik kontrolu
+kscan/server.py:16:GET  /api/v1/bugs               Bug taramasi
+kscan/server.py:17:GET  /api/v1/dashboard          Saglik dashboard'u (JSON)
+kscan/server.py:18:POST /api/v1/feedback           Geri bildirim (ogrenme)
+kscan/server.py:127:{"name": "Health", "description": "Saglik kontrolu"},
+kscan/server.py:128:{"name": "Search", "description": "Kod arama ve RAG sorgulari"},
+kscan/server.py:129:{"name": "Analysis", "description": "Kod analizi, bug taramasi, review"},
+kscan/server.py:131:{"name": "WebSocket", "description": "Real-time analiz"},
+kscan/server.py:185:"message": "Istek gecersiz",
+kscan/server.py:456:summary="Saglik kontrolu",
+kscan/server.py:457:description="Uygulama saglik durumunu, LLM, Redis ve Tracing durumunu dondurur.",
+kscan/server.py:549:summary="Hybrid kod arama",
+kscan/server.py:550:description="BM25 + FAISS hibrit arama. method: hybrid, vector veya bm25.",
+kscan/server.py:598:description="Bir fonksiyonu caller tum yerleri bulur. Query: func.",
+kscan/server.py:610:description="Bir modulu import eden tum yerleri bulur. Query: module.",
+kscan/server.py:612:async def xref_imports(module: str = Query(...), svcs: ServiceRegistry = Depends(get_svs)) -> XRefResponse:
+kscan/server.py:613:importers = svcs.xref.who_imports(module)
+kscan/server.py:614:return XRefResponse(success=True, function=module, results=importers, count=len(importers))
+kscan/server.py:622:description="Kod tabani saglik summary: ortalama complexity, bug sayisi, kod kokusu.",
+kscan/server.py:648:summary="Kod review (fonksiyon)",
+kscan/server.py:649:description="Belirli bir fonksiyonun kod incelemesi. Query: func.",
+kscan/server.py:670:summary="Bug taramasi",
+kscan/server.py:671:description="Statik bug taramasi summary: mutable default, eval, hardcoded secret.",
+kscan/server.py:681:summary="Saglik dashboard",
+kscan/server.py:682:description="Kod tabani saglik dashboard: puan, bug, complexity, kokusu.",
+kscan/server.py:692:summary="Geri bildirim",
+kscan/server.py:693:description="Arama sonucu icin geri bildirim (useful/not-useful). Ranker ogrenir.",
+kscan/server.py:757:summary="Risk tahmini (fonksiyon)",
+kscan/server.py:758:description="Belirli bir fonksiyonun risk tahmini. Path: func_name.",
+kscan/server.py:769:description="Belirli bir dosyanin risk tahmini. Query: file_path.",
+kscan/server.py:780:description="En high riskli fonksiyonlar. Query: top_n (varsayilan 10).",
+kscan/server.py:804:description="Orjinal kod ile onerilen kod arasinda validasyon.",
+kscan/server.py:819:description="Fonksiyonun complexity trendi. Path: func_name.",
+kscan/server.py:830:summary="Gozdelendirilmis analiz",
+kscan/server.py:831:description="Fonksiyon icin tam gozdelendirilmis analiz konteksti. Path: func_name.",
+kscan/server.py:842:summary="Cross-analyze (fonksiyon)",
+kscan/server.py:843:description="Cross-analyzer ile fonksiyon analizi. Path: func_name.",
+kscan/server.py:854:description="En problemli fonksiyonlar cross-analyze ile. Query: top_n.",
+kscan/server.py:873:description="Custom rule chain ile fonksiyon degerlendirme. Path: func_name.",
+kscan/server.py:972:description="Git history'ye gore en cok degisen bolgeler. Query: top_n.",
+kscan/server.py:983:summary="OWASP taramasi",
+kscan/server.py:1012:summary="Dataflow analizi",
+kscan/server.py:1013:description="Guvensiz dataflow analizi: source → sink taint tracking.",
+kscan/server.py:1037:description="Yeni proje ekle. Body: name, path, description.",
+kscan/server.py:1079:description="Aktif projeyi degistirir. Path: name.",
+kscan/server.py:1091:summary="Aktif proje",
+kscan/server.py:1092:description="Aktif projenin puanini ve bilgilerini dondurur.",
+kscan/server.py:1134:"""WebSocket uzerinden adim adim analiz.
+kscan/server.py:1136:Adimlar: bug_scan, code_review, pattern_detect, complexity,
+kscan/server.py:1255:"""Adim adim analiz yapip ilerlemeyi WebSocket uzerinden gonder."""
+kscan/server.py:1258:("bug_scan", "Bug taramasi yapiliyor..."),
+kscan/server.py:1261:("complexity", "Complexity analizi..."),
+kscan/server.py:1263:("git_intel", "Git analizi..."),
+kscan/server.py:1277:await asyncio.sleep(0.05)  # Gercek analizde burada modul cagrilir
+kscan/server.py:1279:# Her adimda kismi sonuc gonder
+kscan/server.py:1298:"message": "Analiz adimi basarisiz oldu",
+kscan/server.py:1305:"message": "Analiz tamamlandi",
+kscan/server.py:1359:description="Chunk, BM25, vector sayisi gibi index metriklerini dondurur.",
+kscan/server.py:1379:description="LLM baglanti state, index yuklu mu, yapilandirma bilgisi.",
+kscan/server.py:1429:description="Bir fonksiyon veya 'all' icin refactoring suggestions. target=all tum projeyi tarar.",
+kscan/server.py:1462:description="Bir fonksiyon veya 'all' icin test sablonu uretir.",
+kscan/server.py:1488:return GenericResponse(success=False, message=f"Fonksiyon bulunamadi: {target}")
+kscan/server.py:1497:summary="Mimari analizi",
+kscan/server.py:1498:description="Katman yapisi, bagimliliklar ve mimari diagram verisi.",
+kscan/server.py:1559:summary="Kaynak profili",
+kscan/server.py:1560:description="Sistem source kullanimi (RAM, CPU, thread).",
+kscan/server.py:1634:message="Gecersiz action. Kullanim: ?action=list|enable|disable&plugin=name",
+kscan/server.py:1665:summary="Sorgu gecmisi",
+kscan/server.py:1698:return GenericResponse(success=False, message="Gecersiz action. Kullanim: ?action=list|current")
+kscan/server.py:1706:summary="Bagimlilik grafigi",
+kscan/server.py:1707:description="Proje modulleri arasi bagimlilik grafigi.",
+kscan/server.py:1792:summary="Kural zinciri",
+kscan/server.py:1793:description="Aktif rule zincirini ve rule listesini dondurur.",
+kscan/server.py:1812:summary="CFG analizi",
+kscan/server.py:1813:description="Bir fonksiyonun kontrol akis grafigini (CFG) dondurur.",
+kscan/server.py:1831:summary="Hizli tarama",
+kscan/server.py:1832:description="Indexleme + analiz + report — hepsi bir arada.",
+kscan/server.py:1861:return GenericResponse(success=True, data={"message": "Tarama tamamlandi"})
+kscan/services.py:5:olusturulup load edilir; sonraki isteklerde same instance kullanilir.
+kscan/services.py:7:Kullanim:
+kscan/smart_risk.py:5:AnalyzerContext + RuleChainEngine sonuclarini tek bir skorda birlestirir.
+kscan/smart_risk.py:8:Kullanim:
+kscan/smart_risk.py:30:2. Rule penalty = RuleChain findings (her triggered rule score ekler)
+kscan/smart_risk.py:31:3. Bayesian adjustment = gecmis veri varsa onceki skorla birlestir
+kscan/smart_risk.py:90:# Ayni severity'de coklu rule: diminishing returns
+kscan/standards_checker.py:16:TEST-002: test naming             TEST-004: module mapping
+kscan/standards_checker.py:182:# Module Level Visitors
+kscan/standards_checker.py:835:"split the module into smaller submodules.",
+kscan/standards_checker.py:896:"""Module mapping check (TEST-004)."""
+kscan/standards_checker.py:1173:"""Config sinifindan alan isimlerini toplayan AST visitor."""
+kscan/standards_checker.py:1329:message=f"DEVIATION missing alan: {', '.join(missing)} (Kural: {rule_id})",
+kscan/standards_checker.py:1569:Kullanim:
+kscan/strictness.py:1:"""Strictness kademeleri (1-9) — bulgu gvenirligi/onerisi esig.
+kscan/strictness.py:11:8  error (diger)
+kscan/strictness.py:12:7  warning + high risk rule (injection/leak ailesi)
+kscan/strictness.py:13:5  warning (diger)
+kscan/strictness.py:22:# Injection/leak ailesi: warning olsa bile guven seviyesi 7
+kscan/testgen.py:2:Test Skeleton Generator — Fonksiyon imzalarindan pytest test taslagi.
+kscan/testgen.py:4:Her fonksiyon icin:
+kscan/testgen.py:10:Kullanim:
+kscan/testgen.py:30:Fonksiyon metadata'sini kullanarak:
+kscan/testgen.py:31:- Dosya bazli test modulu
+kscan/testgen.py:32:- Her public fonksiyon icin en az 2 test
+kscan/testgen.py:64:"""Tek fonksiyon icin test taslagi uret."""
+kscan/testgen.py:76:"""Bir dosyadaki tum fonksiyonlar icin test dosyasi."""
+kscan/testgen.py:95:# Module import
+kscan/testgen.py:108:"""Tum proje icin test files olustur."""
+kscan/testgen.py:145:"""Tek fonksiyon icin test kodu uret."""
+kscan/testgen.py:153:# Test cls_name ve fonksiyon adi
+kscan/testgen.py:179:# /, * veya empty degerleri atla (Python 3 positional-only / keyword-only isaretleri)
+kscan/testgen.py:209:# Test 3: Docstring varsa onerilen test
+kscan/testgen.py:310:"""Hangi test hangi fonksiyonu kapsiyor? Coverage analizi."""
+kscan/testgen.py:332:# Test icinde cagrilan fonksiyon adlarini bul
+kscan/testgen.py:346:"""Fonksiyonun test kapsamini dondur."""
+kscan/tracing.py:133:"""Aktif span'a attribute ekler."""
+kscan/validator.py:11:Kullanim:
+kscan/validator.py:47:original_code: Orijinal fonksiyon kodu.
+kscan/validator.py:48:suggested_code: LLM tarafindan onerilen new kod.
+kscan/validator.py:87:"""Birden fazla oneriyi toplu dogrula."""
+kscan/validator.py:108:"""Onerilen kodda orijinalden DAHA FAZLA bug var mi?"""
+kscan/validator.py:121:# Onerilen kodu tara
+kscan/validator.py:131:# Yeni bug sayisi orijinalden fazla olmamali
+kscan/validator.py:135:return True  # Hata durumunda false positive verme
+kscan/validator.py:143:"""AST karsilastirmasi — davranis degisti mi?"""
+kscan/validator.py:156:# En az bir fonksiyonun imzasi korunmus mu?
+kscan/validator.py:166:def _extract_function_signatures(tree: ast.Module) -> List[Dict[str, Any]]:
+kscan/validator.py:167:"""AST'ten fonksiyon imzalarini cikar."""
+kscan/validator.py:187:"""Onerilen kodda missing import var mi? Orijinal kodda kullanilan isimleri referans al."""
+kscan/validator.py:194:# Orijinal kodda kullanilan tum isimleri topla (bunlar zaten import edilmis)
+kscan/validator.py:200:# Onerilen kodda kullanilan new isimleri bul
+kscan/validator.py:203:# Sadece buyuk harfle baslayan new isimler potansiyel missing import
+kscan/vector_store.py:5:Kullanim:
+kscan/vector_store.py:33:RTX 5090'da: GPU FAISS ~10x daha hizli arama.
+kscan/vector_store.py:55:"""FAISS index olustur (Flat veya IVF).
+kscan/vector_store.py:58:dim: Vektor boyutu.
+kscan/vector_store.py:106:dim: Vektor boyutu.
+kscan/vector_store.py:146:query_vector: (D,) float32 query vektoru.
+kscan/vector_store.py:170:logger.debug(f"Arama: {len(results)} sonuc, {elapsed:.1f}ms")
+kscan/vector_store.py:178:"""Index ve metadata'yi diske kaydet."""
+kscan/vector_store.py:191:"""FAISS index'i diska yazar (filelock ile)."""
+kscan/vector_store.py:213:"""Metadata JSON'u diska yazar (filelock ile)."""
+kscan/vector_store.py:248:logger.warning(f"FAISS dosyasi gecersiz veya empty: {ip} (vector katmani kapali)")
+kscan/watch.py:6:Kullanim:
+kscan/watch.py:31:onceki durumla karsilastirir. Sadece gercekten degisen files
+kscan/watch.py:32:yeniden indexlenir.
+kscan/watch.py:141:logger.info(f"Reindex tamam: {chunks_total} chunk, {self.store.count} toplam")
+kscan/web_routes.py:2:Web Routes — Tum kod analiz fonksiyonlari icin web arayuzu.
+kscan/web_routes.py:484:error = f"Fonksiyon bulunamadi: {target}"
+kscan/xref.py:2:Cross-Reference Engine — "Bu fonksiyonu kim cagiriyor?"
+kscan/xref.py:3:AST metadata'sini kullanarak kod iliskilerini analiz eder.
+kscan/xref.py:5:Sorgular:
+kscan/xref.py:6:- who_calls(func_name)    → Bu fonksiyonu caller tum fonksiyonlar
+kscan/xref.py:7:- who_imports(module)     → Bu modulu import eden files
+kscan/xref.py:10:- call_graph(func_name)   → Bu fonksiyonun call grafi
+kscan/xref.py:11:- find_similar(func_name) → Benzer fonksiyonlar (semantic)
+kscan/xref.py:13:Kullanim:
+kscan/xref.py:29:"""Kod capraz-referans analiz motoru.
+kscan/xref.py:33:cozumler.
+kscan/xref.py:35:Kullanim:
+kscan/xref.py:85:f"{len(self._by_function)} fonksiyon, "
+kscan/xref.py:96:"""Bu fonksiyonu dogrudan caller tum fonksiyonlari bul.
+kscan/xref.py:101:func_name: Aranan fonksiyon adi.
+kscan/xref.py:116:"""Bu modulu import eden tum files/fonksiyonlari bul.
+kscan/xref.py:119:module_name: Modul adi ("openai", "numpy", "torch").
+kscan/xref.py:134:"""Bu fonksiyon veya cls_name nerede tanimlanmis?
+kscan/xref.py:137:name: Fonksiyon veya cls_name adi.
+kscan/xref.py:145:# Fonksiyon olarak ara
+kscan/xref.py:155:"""Sinifin metodlarini ve hiyerarsisini goster.
+kscan/xref.py:158:class_name: Sinif adi.
+kscan/xref.py:202:"""Bir fonksiyonun call grafini cikar (recursive, sinirli derinlik).
+kscan/xref.py:205:func_name: Baslangic fonksiyonu.
+kscan/xref.py:239:"""Ayni bagimliliklari paylasan benzer fonksiyonlari bul.
+kscan/xref.py:244:func_name: Referans fonksiyon.
+kscan/xref.py:248:Benzer fonksiyon listesi (Jaccard skoruyla).
+kscan/xref.py:335:"""Ayni fonksiyon + file'ya gore tekrarlari temizle."""

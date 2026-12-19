@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
 Comprehensive Project Report Generator.
-Tek komutla tum analizleri birlestiren kapsamli rapor.
+Tek komutla tum analizleri combining kapsamli report.
 
-Cikti formatlari:
+Output formatlari:
   - Markdown (varsayilan)
-  - JSON (CI/API icin)
-  - HTML (goruntuleme icin)
+  - JSON (for CI/API)
+  - HTML (for viewing)
 
 Bilesenler:
   1. Executive Summary
@@ -18,10 +18,10 @@ Bilesenler:
   7. Git Activity
   8. Top Risks & Recommendations
 
-Kullanim:
-  python report.py                     # Markdown ciktisi
-  python report.py --format json       # JSON ciktisi
-  python report.py --output report.md  # Dosyaya kaydet
+Usage:
+  python report.py                     # Markdown output
+  python report.py --format json       # JSON output
+  python report.py --output report.md  # Dosyaya save
 """
 
 import json
@@ -34,10 +34,10 @@ logger = logging.getLogger(__name__)
 
 
 class ReportGenerator:
-    """Kapsamli proje raporu olusturucu.
+    """Kapsamli proje report olusturucu.
 
-    Tum analiz modullerini sirayla cagirir,
-    sonuclari birlestirir, formatlanmis rapor uretir.
+    Tum analysis modullerini sirayla cagirir,
+    sonuclari combines, formatlanmis report uretir.
     """
 
     META_PATH = "./data/code_metadata.json"
@@ -47,7 +47,7 @@ class ReportGenerator:
         ReportGenerator nesnesini baslatir.
 
         Args:
-            meta_path: Analiz edilecek metadata dosyasinin yolu.
+            meta_path: Analysis edilecek metadata dosyasinin yolu.
         """
         self.meta_path: str = meta_path or self.META_PATH
         self._cache: Dict[str, Any] = {}
@@ -58,12 +58,12 @@ class ReportGenerator:
     # ------------------------------------------------------------------
 
     def _is_cache_valid(self) -> bool:
-        """Cache durumunun gecerli olup olmadigini kontrol eder."""
+        """Cache durumunun valid olup olmadigini kontrol eder."""
         if not self._cache:
             return False
         try:
             current_mtime = Path(self.meta_path).stat().st_mtime
-            # Yol degisti mi veya dosya modifikasyon zamani guncellendi mi?
+            # Has the path changed or the file's modification time been updated?
             if self._cache.get("meta_path") != self.meta_path or self._last_mtime != current_mtime:
                 return False
             return True
@@ -73,10 +73,10 @@ class ReportGenerator:
 
     def collect(self) -> Dict[str, Any]:
         """
-        Tum analiz verilerini senkron olarak toplayip birlestirir.
+        Tum analysis verilerini senkron olarak toplayip combines.
 
         Returns:
-            Dict[str, Any]: Rapor verilerini iceren sozluk.
+            Dict[str, Any]: Report verilerini iceren sozluk.
         """
         if self._is_cache_valid():
             return self._cache
@@ -118,10 +118,10 @@ class ReportGenerator:
 
     async def collect_async(self) -> Dict[str, Any]:
         """
-        Tum analiz verilerini asenkron olarak toplayip birlestirir.
+        Tum analysis verilerini asenkron olarak toplayip combines.
 
         Returns:
-            Dict[str, Any]: Rapor verilerini iceren sozluk.
+            Dict[str, Any]: Report verilerini iceren sozluk.
         """
         if self._is_cache_valid():
             return self._cache
@@ -174,7 +174,7 @@ class ReportGenerator:
         return self._process_chunks(chunks)
 
     async def _collect_stats_async(self) -> Dict[str, Any]:
-        """Asenkron olarak metadata istatistiklerini aiofiles ile okuyup hesaplar."""
+        """Reads and computes metadata statistics asynchronously with aiofiles."""
         import aiofiles
 
         try:
@@ -379,7 +379,7 @@ class ReportGenerator:
 
     def render_html(self) -> str:
         """Render report as HTML."""
-        """Basit HTML rapor."""
+        """Basit HTML report."""
         md = self.render_markdown()
         return f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8">
@@ -431,7 +431,7 @@ class ReportGenerator:
         return "\n".join(result)
 
     def save(self, path: str, fmt: str = "md") -> str:
-        """Raporu dosyaya kaydet."""
+        """Report dosyaya save."""
         if fmt == "json":
             content = json.dumps(self.collect(), indent=2, ensure_ascii=False, default=str)
         elif fmt == "html":

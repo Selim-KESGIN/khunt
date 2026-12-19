@@ -6,7 +6,7 @@ from rag_engine import RAGEngine
 
 
 def cmd_index(args: argparse.Namespace) -> int:
-    """Kod dizinini olusturur veya gunceller."""
+    """Create or update the code index."""
     fmt = OutputFormatter()
 
     target_path = Path(args.path).resolve()
@@ -14,7 +14,7 @@ def cmd_index(args: argparse.Namespace) -> int:
         fmt.print_error(f"Dizin bulunamadi: {args.path}")
         return 1
     if not target_path.is_dir():
-        fmt.print_error(f"Hedef bir dizin olmalidir: {args.path}")
+        fmt.print_error(f"Target a dizin olmalidir: {args.path}")
         return 1
     try:
         home = Path.home().resolve()
@@ -36,7 +36,7 @@ def cmd_index(args: argparse.Namespace) -> int:
             return 1
         fmt.print_index_stats(result)
         if args.incremental and result.get("skipped", 0) > 0:
-            fmt.print_info(f"{result['skipped']} degismeyen dosya atlandi")
+            fmt.print_info(f"{result['skipped']} degismeyen file skipped")
         return 0
     finally:
         engine.close()

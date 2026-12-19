@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+"""i18n faz 3: kalan Turkce token'lari Ingilizceye cevirir (214 token sozlugu).
+
+Uygulama sirasi: once deyimler (phrase), sonra token'lar (word-boundary,
+case-insensitive, bas harf korunur).  r"..."/r'...' satirlari (hukuk iktibas
+regex'leri) islevsel veridir — atlanir.
+
+Kullanim: /home/gm/_python_venv/bin/python tmp/i18n_tokens.py
+"""
+
+import re
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parent.parent
+KAYNAK = KOK / "kscan"
+
+# Once deyimler (case-insensitive; bas harf korunur)
+DEYMLER = [
+    ("geri bildirim", "feedback"),
+    ("aydinlatma metni", "disclosure text"),
+    ("acik riza", "explicit consent"),
+    ("ele alinabilir", "can be handled"),
+    ("ele alinir", "is handled"),
+    ("bir seyler", "things"),
+    ("bir sey", "something"),
+    ("bir sonraki", "next"),
+    ("saglik paneli", "health dashboard"),
+    ("saglik durumu", "health status"),
+    ("saglik notu", "health note"),
+    ("cok formatli", "multi-format"),
+    ("cok sayida", "many"),
+    ("veri yok", "no data"),
+    ("kural zinciri", "rule chain"),
+    ("kural zincirleri", "rule chains"),
+    ("bagimlilik grafigi", "dependency graph"),
+    ("etki analizi", "impact analysis"),
+    ("kod analizi", "code analysis"),
+    ("mimari analizi", "architecture analysis"),
+    ("sorgu gecmisi", "query history"),
+    ("bug taramasi", "bug scan"),
+    ("kod incelemesi", "code review"),
+    ("koda arama", "code search"),
+    ("cagiran haritasi", "caller map"),
+    ("veri akisi", "data flow"),
+    ("kaynak kodu", "source code"),
+    ("kaynak metin", "source text"),
+    ("kaynak onceligi", "source priority"),
+    ("modul cagrilir", "module is called"),
+    ("modul bulunamadi", "module not found"),
+    ("modul yuklenemedi", "module could not be loaded"),
+    ("modul yuklenemedi", "module could not be loaded"),
+    ("hizli JSON summary", "fast JSON summary"),
+    ("hizli tarama", "quick scan"),
+    ("hizli mod", "fast mode"),
+    ("tam tarama", "full scan"),
+    ("tam tarama", "full scan"),
+    ("ozet kod aciklamasi", "brief code explanation"),
+    ("dogal dilde", "in natural language"),
+    ("dogal dil", "natural language"),
+    ("ilgili dosyalar", "related files"),
+    ("ilgili chunk", "related chunk"),
+    ("ilgili analizor", "related analyzer"),
+    ("ilgili moduller", "related modules"),
+    ("ilgili fonksiyonlar", "related functions"),
+    ("ilgili dosya", "related file"),
+    ("ilgili kural", "related rule"),
+    ("ilgili kod", "related code"),
+    ("ilgili veri", "related data"),
+    ("ilgili alan", "related field"),
+    ("ilgili dosya", "related file"),
+    ("ilgili alan", "related field"),
+    ("ilgili dosya", "related file"),
+]
+
+# Token sozlugu (kelime siniri, case-insensitive)
+TOKEN = {
+    "fonksiyon": "function", "fonksiyonu": "function", "fonksiyonlar": "functions",
+    "fonksiyonun": "function", "fonksiyonlara": "functions",
+    "fonksiyonlarin": "functions", "fonksiyonlari": "functions",
+    "fonksiyonla": "function", "fonksiyonda": "in function",
+    "kullanim": "usage", "kullanimi": "usage", "kullaniminda": "in use",
+    "kullanimini": "usage", "kullanimda": "in use", "kullanimi": "usage",
+    "kullanima": "usage",
+    "analizi": "analysis", "analiz": "analysis", "analizler": "analyses",
+    "analizde": "in analysis",
+    "modul": "module", "modulu": "module", "moduller": "modules",
+    "modulleri": "modules", "modullerin": "modules", "modulden": "module",
+    "arama": "search", "aramasi": "search", "aramalarda": "searches",
+    "aranan": "searched", "aranir": "searched", "arar": "searches",
+    "arasi": "between", "arasinda": "between", "arasindaki": "between",
+    "cok": "many", "coklu": "multiple", "cogu": "most",
+    "tarama": "scan", "taramasi": "scan", "taramayi": "scan", "tarar": "scans",
+    "bagimlilik": "dependency", "bagimliliklar": "dependencies",
+    "bagimsiz": "independent",
+    "aktif": "active", "aktifken": "while active",
+    "kaydet": "save", "kaydetmek": "save", "kaydeden": "saving",
+    "sorgu": "query", "sorguyu": "query", "sorgular": "queries",
+    "sorgulari": "queries",
+    "kural": "rule", "kurali": "rule", "kurallari": "rules",
+    "kurallar": "rules", "kuralin": "rule", "kurala": "rule",
+    "kuraldan": "rule",
+    "saglik": "health",
+    "geri": "back",
+    "adi": "name", "adi": "name", "ismi": "name", "isim": "name",
+    "isimler": "names", "isminden": "from name",
+    "olustur": "create", "olusturur": "creates", "olusturulan": "created",
+    "olusturmak": "create", "olusturacak": "will create",
+    "olusturuyor": "creates", "olusturdu": "created",
+    "olusturulur": "is created", "olusturulmasini": "creating",
+    "hedef": "target", "hedefi": "target", "hedefler": "targets",
+    "hedeflere": "targets", "hedefe": "target", "hedefsiz": "without target",
+    "kaynak": "source", "kaynagi": "source", "kaynaklari": "sources",
+    "kaynaklardan": "sources", "kaynaktan": "from source",
+    "rapor": "report", "raporu": "report", "raporlari": "reports",
+    "raporlar": "reports", "raporlara": "reports", "raporundan": "report",
+    "rapordan": "report", "rapora": "report", "raporlama": "reporting",
+    "raporlamasi": "reporting", "raporla": "report", "raporun": "report",
+    "yeni": "new", "yenileri": "new ones", "yenilerin": "new ones",
+    "yeniden": "again", "kosullar": "conditions", "dusunce": "thought",
+    "eski": "old", "kisa": "short", "gerekli": "required", "kaynaklar": "sources",
+    "eklenme": "insertion", "sirasina": "order", "sira": "order", "sirasi": "order",
+    "siradaki": "in order", "ekle": "add", "siralari": "orders", "siralama": "ranking",
+    "onerilen": "suggested", "onerisi": "suggestion", "oneriler": "suggestions",
+    "onerileri": "suggestions", "oneriyi": "suggestion", "oneri": "suggestion",
+    "bagimsiz": "independent",
+    "yazar": "author", "yazarlar": "authors",
+    "ayni": "same",
+    "bilinmeyen": "unknown", "bilinen": "known", "bilincli": "deliberate",
+    "zinciri": "chain", "zincir": "chain",
+    "hizli": "fast",
+    "sadece": "only",
+    "uzun": "long",
+    "hata": "error", "hatasi": "error", "hatalar": "errors",
+    "hataya": "error", "hatalarin": "errors",
+    "gecersiz": "invalid", "gecerli": "valid",
+    "vektor": "vector", "vektoru": "vector", "vektorler": "vectors",
+    "vektorlar": "vectors", "vektorlerin": "vectors",
+    "alan": "field", "alani": "field", "alanina": "field", "alaninda": "field",
+    "atla": "skip", "atlandi": "skipped", "atlanir": "skipped",
+    "atlar": "skips",
+    "sonraki": "next",
+    "ilgili": "related",
+    "surec": "process", "surecte": "in process", "sureci": "process",
+    "akisi": "flow", "akis": "flow",
+    "kapali": "closed",
+    "goreli": "relative",
+    "buyuk": "large", "buyuklugu": "size",
+    "degisim": "change", "degisti": "changed", "degistirdi": "changed",
+    "degistirmeyi": "changing", "degistirme": "change",
+    "baglanti": "connection", "baglantilarini": "connections",
+    "baglantisi": "connection",
+    "eger": "if",
+    "cikti": "output", "ciktisi": "output", "ciktilar": "outputs",
+    "burada": "here", "buradan": "from here",
+    "calistir": "run", "calistirma": "run", "calistirmayi": "running",
+    "calistirmadan": "without running", "calistirir": "runs",
+    "calistirmaz": "does not run", "calistirilamadi": "could not run",
+    "calistirilamaz": "cannot run", "calistirilmaz": "is not run",
+    "calistirin": "run",
+    "mutlak": "absolute",
+    "benzer": "similar", "benzeri": "similar",
+    "kullanilan": "used", "kullanan": "using",
+    "kullanilmaz": "unused", "kullanilmadi": "was not used",
+    "kullanilmiyor": "is not used", "kullanilacak": "will be used",
+    "kullanilmali": "should be used", "kullanilmis": "used",
+    "kullanilmasini": "using", "kullanilmasina": "using",
+    "kullanmasini": "using", "kullanmasina": "using", "kullanmasi": "using",
+    "kullanir": "uses", "kullanirdi": "would use", "kullanmak": "to use",
+    "kullanilabilir": "can be used",
+    "yuksek": "high",
+    "gibi": "like",
+    "yonetici": "manager", "yoneticisi": "manager",
+    "gorev": "task", "gorevi": "task", "gorevleri": "tasks",
+    "siralamasi": "ranking", "siralama": "ranking", "siralamayi": "ranking",
+    "acik": "open",
+    "aciklama": "description", "aciklamasi": "description",
+    "skor": "score", "skorlar": "scores", "skorlari": "scores",
+    "skoru": "score", "skorla": "with score", "skorda": "in score",
+    "goster": "show", "gosteren": "showing", "gosterir": "shows",
+    "gostermez": "does not show", "gosterildi": "shown",
+    "gosterilen": "shown", "gosterilmesi": "showing",
+    "ekler": "adds", "ekleme": "adding", "eklemeyi": "adding",
+    "eklemesi": "adding",
+    "bos": "empty", "bosluk": "space", "bosluklari": "spaces",
+    "agirlik": "weight", "agirliklar": "weights", "agirlikli": "weighted",
+    "agirligi": "weight",
+    "diger": "other", "digeri": "other", "digerlerini": "others",
+    "belirli": "specific",
+    "atif": "citation", "atiflari": "citations",
+    "adim": "step", "adimda": "in step", "adimlar": "steps", "adimi": "step",
+    "calisan": "running",
+    "girdi": "input", "girdisi": "input", "girdileri": "inputs",
+    "girisi": "entry", "girisinde": "in input", "giris": "input",
+    "hazir": "ready", "hazirla": "prepare",
+    "dusuk": "low",
+    "orta": "medium",
+    "atama": "assignment", "atanir": "assigned",
+    "sorgular": "queries",
+    "isleme": "processing",
+    "bulur": "finds",
+    "sorun": "problem", "sorunlar": "problems",
+    "ozetle": "summarize", "ozet": "summary", "ozeti": "summary",
+    "ozetler": "summaries", "ozetleyici": "summarizer",
+    "asla": "never",
+    "agaci": "tree", "agac": "tree",
+    "soru": "question", "sorusu": "question",
+    "kelime": "word", "kelimeyi": "word", "kelimeler": "words",
+    "herhangi": "any",
+    "parcasi": "piece", "parca": "piece", "parcalari": "pieces",
+    "parcalar": "pieces",
+    "bellegi": "cache",
+    "aday": "candidate", "adaylar": "candidates",
+    "fark": "difference", "farki": "difference", "farkli": "different",
+    "farklari": "differences",
+    "birlikte": "together",
+    "yanit": "answer", "yanitin": "answer", "yaniti": "answer",
+    "yanitlar": "answers",
+    "baska": "other",
+    "islem": "operation", "islemi": "operation", "islemde": "in operation",
+    "islemine": "operation", "islemci": "processor",
+    "eksik": "missing", "eksiklik": "missing", "eksiklikleri": "missing items",
+    "birlestiren": "combining", "birlestir": "combine",
+    "birlestirir": "combines",
+    "akumulatif": "cumulative",
+    "kosul": "condition", "kosulu": "condition", "kosullari": "conditions",
+    "kosullarin": "conditions", "kosulun": "condition",
+    "kosullardan": "from conditions",
+    "cikan": "emerging",
+    "ailesi": "family",
+    "cozum": "solution", "cozumler": "solutions",
+    "asistani": "assistant",
+    "kotu": "bad",
+    "acisindan": "in terms of",
+    "degisken": "variable", "degiskeni": "variable",
+    "degiskenler": "variables", "degiskenleri": "variables",
+    "degiskenlerin": "variables", "degiskenin": "variable",
+    "ortak": "shared",
+    "yuklenen": "loaded", "yuklenemedi": "could not be loaded",
+    "yuklenir": "loads",
+    "aktivasyon": "activation",
+    "tutar": "holds",
+    "anahtar": "key", "anahtari": "key", "anahtarlari": "keys",
+    "anahtarla": "with key",
+    "durum": "state", "durumu": "state", "durumla": "with state",
+    "bekleniyor": "pending",
+    "zayif": "weak",
+    "yeterli": "enough",
+    "kidemli": "senior",
+    "ozellikle": "especially",
+    "tamamen": "completely",
+    "tamam": "complete", "tamamla": "complete", "tamamlar": "completes",
+    "tamamlanir": "is completed", "tamamlanmadi": "was not completed",
+    "uyari": "warning",
+    "kismi": "partial",
+    "alip": "taking",
+    "etkilemez": "does not affect",
+    "bir": "a",
+    "yok": "none",
+    "az": "little",
+    "ana": "main",
+    "ele": "it",
+    "saglik": "health",
+    "ozellik": "feature", "ozellikleri": "features", "ozellikler": "features",
+    "ozet": "summary",
+}
+
+
+def _raw_regex_satiri(satir: str) -> bool:
+    return 'r"' in satir or "r'" in satir
+
+
+def _buyuk_harf_korur(eski: str, yeni: str) -> str:
+    if eski[:1].isupper():
+        return yeni[:1].upper() + yeni[1:]
+    return yeni
+
+
+def main() -> int:
+    degisen = 0
+    for dosya in sorted(KAYNAK.rglob("*.py")):
+        if "__pycache__" in str(dosya):
+            continue
+        satirlar = dosya.read_text(encoding="utf-8").splitlines(keepends=True)
+        eski_hali = list(satirlar)
+        for i, satir in enumerate(satirlar):
+            if _raw_regex_satiri(satir):
+                continue
+            govde = satir
+            for tr, en in DEYMLER:
+                govde = re.sub(
+                    re.escape(tr),
+                    lambda m: _buyuk_harf_korur(m.group(0), en),
+                    govde,
+                    flags=re.IGNORECASE,
+                )
+            for tr, en in TOKEN.items():
+                govde = re.sub(
+                    r"\b" + re.escape(tr) + r"\b",
+                    lambda m, e=en: _buyuk_harf_korur(m.group(0), e),
+                    govde,
+                    flags=re.IGNORECASE,
+                )
+            satirlar[i] = govde
+        if satirlar != eski_hali:
+            dosya.write_text("".join(satirlar), encoding="utf-8")
+            degisen += 1
+    print(f"dosya degisti: {degisen}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

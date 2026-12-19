@@ -2,14 +2,14 @@
 Change Impact Analyzer — "X'i degistirirsem ne kirilir?"
 Cagri grafi kullanarak degisikligin etki alanini (blast radius) hesaplar.
 
-Analizler:
-  - downstream: X'in cagirdigi tum fonksiyonlar (etkilenebilir)
-  - upstream:   X'i cagiran tum fonksiyonlar (bozulabilir)
-  - blast_radius: upstream genisligi (kac fonksiyon etkilenir)
-  - risk_score:   complexity × blast_radius (ne kadar riskli bir degisiklik)
-  - affected_tests: etkilenebilecek test dosyalari (test_*.py pattern)
+Analyses:
+  - downstream: X'in cagirdigi tum functions (etkilenebilir)
+  - upstream:   X'i caller tum functions (bozulabilir)
+  - blast_radius: upstream genisligi (kac function etkilenir)
+  - risk_score:   complexity × blast_radius (ne kadar riskli a degisiklik)
+  - affected_tests: etkilenebilecek test files (test_*.py pattern)
 
-Kullanim:
+Usage:
     ia = ImpactAnalyzer()
     ia.load("./data/code_metadata.json")
     report = ia.analyze("generate")
@@ -26,13 +26,13 @@ logger = logging.getLogger(__name__)
 
 
 class ImpactAnalyzer:
-    """Degisiklik etki analizi motoru.
+    """Degisiklik impact analysis motoru.
 
-    Graf tabanli analiz:
-      - Downstream: degisen fonksiyonun cagirdiklari
-      - Upstream:   degisen fonksiyonu cagiranlar (asil risk burada)
+    Graf tabanli analysis:
+      - Downstream: degisen function cagirdiklari
+      - Upstream:   degisen function callers (asil risk here)
       - Blast radius: tum upstream + onlarin upstream'i (recursive)
-      - Risk skoru: complexity × blast_radius
+      - Risk score: complexity × blast_radius
     """
 
     def __init__(self) -> None:
@@ -54,7 +54,7 @@ class ImpactAnalyzer:
             with open(meta_path, "r", encoding="utf-8") as f:
                 self._chunks = json.load(f)
         except Exception as e:
-            logger.error(f"Metadata yuklenemedi: {e}")
+            logger.error(f"Metadata could not be loaded: {e}")
             return False
 
         self._calls.clear()
@@ -84,7 +84,7 @@ class ImpactAnalyzer:
     # ------------------------------------------------------------------
 
     def analyze(self, func_name: str) -> Dict[str, Any]:
-        """Bir fonksiyondaki degisikligin etkisini analiz et.
+        """A fonksiyondaki degisikligin etkisini analysis et.
 
         Returns:
             {function, file, downstream, upstream, blast_radius,
@@ -102,10 +102,10 @@ class ImpactAnalyzer:
 
         info = self._func_info[func_name]
 
-        # Downstream: bu fonksiyonun dogrudan cagirdiklari
+        # Downstream: bu function dogrudan cagirdiklari
         downstream = sorted(self._calls.get(func_name, set()))
 
-        # Upstream: bu fonksiyonu dogrudan cagiranlar
+        # Upstream: bu function dogrudan callers
         upstream = sorted(self._called_by.get(func_name, set()))
 
         # Blast radius: recursive upstream (BFS)
@@ -113,7 +113,7 @@ class ImpactAnalyzer:
         blast.remove(func_name)
         blast_list = sorted(blast)
 
-        # Risk skoru
+        # Risk score
         cc = info["complexity"]
         risk = cc * len(blast_list)
 
@@ -125,14 +125,14 @@ class ImpactAnalyzer:
         else:
             level = "🟢 LOW"
 
-        # Etkilenecek dosyalar
+        # Etkilenecek files
         affected_files: Dict[str, List[str]] = defaultdict(list)
         for fn in blast_list:
             fi = self._func_info.get(fn, {})
             fpath = fi.get("file", "?")
             affected_files[fpath].append(fn)
 
-        # Test dosyalari
+        # Test files
         test_files = [f for f in affected_files if "test_" in Path(f).name or "/test" in f]
 
         return {
@@ -159,7 +159,7 @@ class ImpactAnalyzer:
         }
 
     def compare(self, func_a: str, func_b: str) -> Dict[str, Any]:
-        """Iki fonksiyonun etkisini karsilastir."""
+        """Iki function etkisini karsilastir."""
         ra = self.analyze(func_a)
         rb = self.analyze(func_b)
         return {
@@ -177,7 +177,7 @@ class ImpactAnalyzer:
         }
 
     def most_impactful(self, top_n: int = 10) -> List[Dict[str, Any]]:
-        """Degistirilmesi en riskli fonksiyonlar (blast radius'a gore)."""
+        """Degistirilmesi en riskli functions (blast radius'a gore)."""
         if not self._loaded:
             return []
 
@@ -199,10 +199,10 @@ class ImpactAnalyzer:
         return ranked[:top_n]
 
     def dependency_path(self, from_func: str, to_func: str, max_depth: int = 5) -> Optional[List[str]]:
-        """Iki fonksiyon arasindaki en kisa bagimlilik yolunu bul (BFS).
+        """Iki function between en short dependency yolunu bul (BFS).
 
         Returns:
-            [from_func, intermediate, ..., to_func] veya None.
+            [from_func, intermediate, ..., to_func], or None.
         """
         if from_func not in self._func_info or to_func not in self._func_info:
             return None
@@ -235,7 +235,7 @@ class ImpactAnalyzer:
     # ------------------------------------------------------------------
 
     def _bfs_upstream(self, start: str) -> Set[str]:
-        """BFS ile tum upstream fonksiyonlari bul."""
+        """Find all upstream functions via BFS."""
         visited = {start}
         queue = deque([start])
         while queue:

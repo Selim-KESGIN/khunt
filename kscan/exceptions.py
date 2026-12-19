@@ -1,15 +1,15 @@
 """
-Code-RAG Pro — Özel Hata Tipleri.
+Code-RAG Pro — Özel Error Tipleri.
 
 Each error type represents a specific problem. Instead of broad except blocks
 should be used instead.
 
-Kullanim:
+Usage:
     from exceptions import RAGIndexError, RAGSearchError
     try:
         engine.index("/path")
     except RAGIndexError as e:
-        logger.error(f"Indexleme hatasi: {e}")
+        logger.error(f"Indexleme error: {e}")
 """
 
 import os
@@ -39,7 +39,7 @@ class RAGChunkError(RAGIndexError):
 
 
 class RAGEmbeddingError(RAGIndexError):
-    """Embedding modelinden kaynaklanan hatalar."""
+    """Embedding modelinden kaynaklanan errors."""
 
 
 # ============================================================
@@ -90,14 +90,14 @@ class PathTraversalError(RAGError):
 
 
 def validate_path(user_path: str, base_dir: Optional[str] = None) -> Path:
-    """Kullanici girdisinden gelen dosya yolunu path traversal'a karsi kontrol et.
+    """Kullanici girdisinden gelen file yolunu path traversal'a karsi kontrol et.
 
     Args:
-        user_path: Kullanici tarafindan gelen dosya yolu.
+        user_path: Kullanici tarafindan gelen file yolu.
         base_dir: Izin verilen temel dizin (None ise kontrol yapilmiyor).
 
     Returns:
-        Gecerli Path nesnesi.
+        Valid Path nesnesi.
 
     Raises:
         PathTraversalError: Yolu base_dir disina cikmaya calisiyorsa.
@@ -109,7 +109,7 @@ def validate_path(user_path: str, base_dir: Optional[str] = None) -> Path:
             resolved.relative_to(base)
         except ValueError:
             raise PathTraversalError(user_path, f"Path traversal: {user_path} is outside {base}")
-    # Symlink kontrolu: resolved yolu ile orijinal yolu karsilastir
+    # Symlink check: compare the resolved path with the original path
     real_path = os.path.realpath(user_path)
     if resolved != Path(real_path).resolve():
         raise PathTraversalError(user_path, f"Symlink path traversal: {user_path} -> {real_path}")

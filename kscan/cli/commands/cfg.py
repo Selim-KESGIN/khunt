@@ -7,7 +7,7 @@ from output_formatter import OutputFormatter
 
 
 def cmd_cfg(args: "argparse.Namespace") -> int:
-    """Control Flow Graph analizi yapar."""
+    """Control Flow Graph analysis yapar."""
     fmt = OutputFormatter()
     try:
         from cfg_analyzer import CFGAnalyzer
@@ -15,7 +15,7 @@ def cmd_cfg(args: "argparse.Namespace") -> int:
         analyzer = CFGAnalyzer()
         source = validate_path(args.file).read_text(encoding="utf-8") if args.file else args.code
         if not source:
-            fmt.print_error("Kod belirtilmedi (--file veya --code).")
+            fmt.print_error("no code given (--file or --code).")
             return 1
 
         cfg = analyzer.build(source)
@@ -38,12 +38,12 @@ def cmd_cfg(args: "argparse.Namespace") -> int:
                 )
             )
         else:
-            fmt.console.print("\n[bold]🔀 CFG Analizi[/bold]")
+            fmt.console.print("\n[bold]🔀 CFG Analysis[/bold]")
             fmt.console.print(f"  Basic blocks: {len(cfg.blocks)}")
             fmt.console.print(f"  Edges: {len(cfg.edges)}")
             fmt.console.print(f"  Cyclomatic complexity (McCabe): {cc}")
             fmt.console.print(f"  Entry: B{cfg.entry_id} | Exit: B{cfg.exit_id}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1

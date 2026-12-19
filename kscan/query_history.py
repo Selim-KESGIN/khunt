@@ -1,11 +1,11 @@
 """
-Sorgu Gecmisi — SQLite tabanli kalici sorgu kaydi.
+Query history — SQLite tabanli kalici query kaydi.
 
-Kullanim:
+Usage:
     hist = QueryHistory()
     hist.save(query="auth middleware", results_count=5, method="hybrid", elapsed_ms=230)
     recent = hist.recent(limit=10)
-    hist.replay(3)  # 3 numarali sorguyu tekrar et
+    hist.replay(3)  # 3 numarali query tekrar et
 """
 
 import logging
@@ -20,7 +20,7 @@ DB_PATH = "./data/query_history.db"
 
 
 class QueryHistory:
-    """SQLite tabanli sorgu gecmisi.
+    """SQLite tabanli query gecmisi.
 
     Schema:
         id, query, results_count, method, language, elapsed_ms, timestamp
@@ -57,7 +57,7 @@ class QueryHistory:
         language: Optional[str] = None,
         elapsed_ms: float = 0,
     ) -> int:
-        """Sorguyu kaydet, ID dondur."""
+        """Query save, ID dondur."""
         with sqlite3.connect(self.db_path) as conn:
             cur = conn.execute(
                 """INSERT INTO query_history (query, results_count, method, language, elapsed_ms, timestamp)
@@ -67,7 +67,7 @@ class QueryHistory:
             return cur.lastrowid or 0
 
     def recent(self, limit: int = 10) -> List[Dict[str, Any]]:
-        """En son sorgulari getir."""
+        """En son queries getir."""
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
@@ -77,7 +77,7 @@ class QueryHistory:
         return [dict(r) for r in rows]
 
     def get(self, query_id: int) -> Optional[Dict[str, Any]]:
-        """ID'ye gore sorgu getir."""
+        """ID'ye gore query getir."""
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             row = conn.execute("SELECT * FROM query_history WHERE id = ?", (query_id,)).fetchone()
@@ -101,4 +101,4 @@ class QueryHistory:
         """Tum gecmisi sil."""
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("DELETE FROM query_history")
-            logger.info("Sorgu gecmisi temizlendi")
+            logger.info("Query history temizlendi")

@@ -1,23 +1,23 @@
 """
-Smart Refactoring Engine — Somut iyilestirme onerileri.
+Smart Refactoring Engine — Somut iyilestirme suggestions.
 Reviewer tarafindan tespit edilen sorunlara karsi aksiyon alinabilir
-refactoring onerileri uretir.
+refactoring suggestions uretir.
 
 Refactoring tipleri:
-  - extract_method: Uzun/karmasik fonksiyonu bol
-  - reduce_params:  Parametre sayisini azalt (dataclass ile)
-  - add_docstring:  Eksik docstring icin taslak
-  - add_error_handling: try/except blogu ekle
-  - rename_function: PEP8 uyumlu isim oner
+  - extract_method: Long/karmasik function bol
+  - reduce_params:  reduce the parameter count (with a dataclass)
+  - add_docstring:  draft for a missing docstring
+  - add_error_handling: try/except blogu add
+  - rename_function: PEP8 uyumlu name oner
   - split_class:     God class'i bol
 
-Kullanim:
+Usage:
     engine = RefactorEngine()
     engine.load("./data/code_metadata.json")
     suggestions = engine.analyze("long_function_name")
     for s in suggestions:
-        print(s.before)   # Mevcut kod (ilk 20 satir)
-        print(s.after)    # Onerilen refactor
+        print(s.before)   # Mevcut kod (ilk 20 line)
+        print(s.after)    # Suggested refactor
         print(s.explanation)
 """
 
@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class RefactorSuggestion:
-    """Tek bir refactoring onerisi."""
+    """Tek a refactoring suggestion."""
 
     type: str  # extract_method, reduce_params, ...
     title: str  # Baslik
@@ -41,7 +41,7 @@ class RefactorSuggestion:
     location: str  # file:line
     function_name: str
     before: str  # Mevcut kod snippet'i
-    after: str  # Onerilen kod
+    after: str  # Suggested kod
     explanation: str  # Neden?
     effort: str  # "low" / "medium" / "high"
 
@@ -49,8 +49,8 @@ class RefactorSuggestion:
 class RefactorEngine:
     """Akilli refactoring motoru.
 
-    10 kural tabanli refactoring stratejisi:
-    Her biri icin before/after kod ornegi ve aciklama uretir.
+    10 rule tabanli refactoring stratejisi:
+    Produces before/after code examples and a description for each.
     """
 
     def __init__(self) -> None:
@@ -67,7 +67,7 @@ class RefactorEngine:
             with open(meta_path, "r", encoding="utf-8") as f:
                 self._chunks = json.load(f)
         except Exception as e:
-            logger.error(f"Metadata yuklenemedi: {e}")
+            logger.error(f"Metadata could not be loaded: {e}")
             return False
         self._by_file.clear()
         for ch in self._chunks:
@@ -80,7 +80,7 @@ class RefactorEngine:
     # ------------------------------------------------------------------
 
     def analyze(self, func_name: str) -> List[RefactorSuggestion]:
-        """Bir fonksiyon icin tum refactoring onerilerini uret."""
+        """Produce all refactoring suggestions for a function."""
         chunk = None
         for ch in self._chunks:
             if ch.get("function_name") == func_name:
@@ -99,7 +99,7 @@ class RefactorEngine:
         return suggestions
 
     def analyze_file(self, file_path: str) -> List[RefactorSuggestion]:
-        """Bir dosyadaki tum fonksiyonlari analiz et."""
+        """A dosyadaki tum functions analysis et."""
         chunks = self._by_file.get(file_path, [])
         if not chunks:
             for fp in self._by_file:
@@ -128,7 +128,7 @@ class RefactorEngine:
     # ------------------------------------------------------------------
 
     def analyze_with_llm(self, func_name: str) -> List[RefactorSuggestion]:
-        """LLM destekli refactoring onerileri uret."""
+        """LLM destekli refactoring suggestions uret."""
         chunk = None
         for ch in self._chunks:
             if ch.get("function_name") == func_name:
@@ -263,7 +263,7 @@ class RefactorEngine:
         return suggestions
 
     def _check_extract_method(self, ch: Dict[str, Any]) -> List[RefactorSuggestion]:
-        """Uzun/karmasik fonksiyonlari bol."""
+        """Long/karmasik functions bol."""
         results = []
         cc = ch.get("complexity", 0)
         lines = ch.get("end_line", 0) - ch.get("start_line", 0)
@@ -271,29 +271,29 @@ class RefactorEngine:
         text = ch.get("text", "")
 
         if cc >= 15 or lines >= 200:
-            # Mantiksal bloklari bul (buyuk if/for/while bloklari)
+            # Mantiksal bloklari bul (large if/for/while bloklari)
             blocks = self._find_large_blocks(text)
             if blocks:
                 block = blocks[0]
                 results.append(
                     RefactorSuggestion(
                         type="extract_method",
-                        title=f"Extract Method: '{fn}' cok karmasik (CC={cc})",
+                        title=f"Extract Method: '{fn}' many karmasik (CC={cc})",
                         severity="warning" if cc >= 15 else "info",
                         location=f"{ch.get('file', '?')}:{ch.get('start_line', 0)}",
                         function_name=fn,
                         before=text[:300] + ("..." if len(text) > 300 else ""),
                         after=(
-                            f"# Oneri: Bu blogu ayri bir metoda cikarin\n"
+                            f"# Suggestion: Bu blogu ayri a metoda cikarin\n"
                             f"def _handle_{block['label']}(self, ...):\n"
                             f"    {block['preview'][:200]}\n\n"
-                            f"# Ana fonksiyonda:\n"
+                            f"# Main in function:\n"
                             f"result = self._handle_{block['label']}(...)"
                         ),
                         explanation=(
-                            f"Bu fonksiyon {lines} satir ve CC={cc}. "
-                            f"'{block['label']}' blogunu (~{block['lines']} satir) "
-                            f"ayri bir private metoda cikarmak okunabilirligi artirir "
+                            f"Bu function {lines} line ve CC={cc}. "
+                            f"'{block['label']}' blogunu (~{block['lines']} line) "
+                            f"ayri a private metoda cikarmak okunabilirligi artirir "
                             f"ve test edilebilirligi iyilestirir."
                         ),
                         effort="medium",
@@ -302,7 +302,7 @@ class RefactorEngine:
         return results
 
     def _check_reduce_params(self, ch: Dict[str, Any]) -> List[RefactorSuggestion]:
-        """Cok parametreli fonksiyonlari basitlestir."""
+        """Many parametreli functions basitlestir."""
         sig = ch.get("signature", "")
         params = self._extract_params(sig)
         fn = ch.get("function_name", "")
@@ -324,9 +324,9 @@ class RefactorEngine:
                         f"def {fn}(config: {fn.title().replace('_', '')}Config):"
                     ),
                     explanation=(
-                        "Parametreleri bir dataclass'ta gruplamak, "  # noqa: F541
-                        "cagri yapmayi kolaylastirir ve yeni parametre "
-                        "eklemeyi guvenli hale getirir."
+                        "Parametreleri a dataclass'ta gruplamak, "  # noqa: F541
+                        "call yapmayi kolaylastirir ve new parametre "
+                        "adding guvenli hale getirir."
                     ),
                     effort="low",
                 )
@@ -334,14 +334,14 @@ class RefactorEngine:
         return []
 
     def _check_add_docstring(self, ch: Dict[str, Any]) -> List[RefactorSuggestion]:
-        """Eksik docstring'leri tamamla."""
+        """Missing docstring'leri complete."""
         doc = (ch.get("docstring") or "").strip()
         fn = ch.get("function_name", "")
         sig = ch.get("signature", "")
         _deps = ch.get("dependencies", [])[:3]  # noqa: F841
 
         if not doc and fn and not fn.startswith("_"):
-            # Docstring taslagi olustur
+            # Docstring taslagi create
             params = self._extract_params(sig)
             param_docs = "\n".join(f"        {p}: Description" for p in params[:5])
             return [
@@ -369,7 +369,7 @@ class RefactorEngine:
         return []
 
     def _check_error_handling(self, ch: Dict[str, Any]) -> List[RefactorSuggestion]:
-        """Hata yonetimi eksiklikleri."""
+        """Error yonetimi missing items."""
         text = ch.get("text", "")
         fn = ch.get("function_name", "")
         results = []
@@ -409,12 +409,12 @@ class RefactorEngine:
         return results
 
     def _check_naming(self, ch: Dict[str, Any]) -> List[RefactorSuggestion]:
-        """Isimlendirme onerileri."""
+        """Isimlendirme suggestions."""
         fn = ch.get("function_name", "")
         if not fn:
             return []
 
-        # CamelCase fonksiyon → snake_case
+        # CamelCase function → snake_case
         if re.match(r"^[a-z]+[A-Z]", fn):
             snake = re.sub(r"([A-Z])", r"_\1", fn).lower().strip("_")
             return [
@@ -426,7 +426,7 @@ class RefactorEngine:
                     function_name=fn,
                     before=f"def {fn}(",
                     after=f"def {snake}(",
-                    explanation="PEP8: fonksiyon isimleri snake_case olmalidir.",
+                    explanation="PEP8: function isimleri snake_case olmalidir.",
                     effort="low",
                 )
             ]
@@ -466,7 +466,7 @@ class RefactorEngine:
     # ------------------------------------------------------------------
 
     def _find_large_blocks(self, text: str) -> List[Dict[str, Any]]:
-        """Buyuk kod bloklarini bul (if/for/while/try)."""
+        """Large kod bloklarini bul (if/for/while/try)."""
         blocks = []
         lines = text.split("\n")
         current_start = 0
@@ -502,7 +502,7 @@ class RefactorEngine:
         return sorted(blocks, key=lambda b: b["lines"], reverse=True)
 
     def _extract_params(self, sig: str) -> List[str]:
-        """Fonksiyon imzasindan parametre isimlerini cikar."""
+        """Function imzasindan parametre isimlerini cikar."""
         if "(" not in sig:
             return []
         inner = sig.split("(", 1)[1].rsplit(")", 1)[0]

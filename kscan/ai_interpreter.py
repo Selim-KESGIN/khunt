@@ -1,17 +1,17 @@
 """
 AI Executive Risk Interpreter — 17. Analizor.
-Ham JSON raporlarini LLM ile yorumlayarak yonetici ozeti,
-gizli katiller ve aksiyon plani uretir.
+Interprets raw JSON reports with an LLM to produce a manager summary,
+hidden katiller ve aksiyon plani uretir.
 
-Sorun: 16 analizorun urettigi ham JSON'lari kimse okumuyor.
-Cozum: Local LLM, tum raporlari birlestirip "CTO Asistani" gibi yorumlar.
+Problem: 16 analizorun urettigi ham JSON'lari kimse okumuyor.
+Solution: Local LLM, tum reports birlestirip "CTO Assistant" like yorumlar.
 
-Uc cikti:
-  1. Executive Summary — yonetici icin tek sayfa ozet + saglik notu
-  2. Hidden Killers — dusuk severity'li ama production'da sistemi cokertecek riskler
+Uc output:
+  1. Executive Summary — a one-page summary + health note for managers
+  2. Hidden Killers — low-severity risks that would crash the system in production
   3. Action Plan — onceliklendirilmis, somut duzeltme adimlari
 
-Kullanim:
+Usage:
     interpreter = AIRiskInterpreter()
     report = interpreter.analyze(raw_reports)
     print(report.markdown)
@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class RiskReport:
-    """AI tarafindan uretilen yorumlanmis risk raporu."""
+    """AI tarafindan uretilen yorumlanmis risk report."""
 
     health_grade: str = "?"
     health_score: float = 0.0
@@ -97,7 +97,7 @@ class RiskReport:
 
 
 class AIRiskInterpreter:
-    """Ham analizor raporlarini LLM ile yorumlayan akilli katman.
+    """Smart layer that interprets raw analyzer reports with an LLM.
 
     Pipeline'in sonunda Gatekeeper olarak calisir.
     16 analizorun JSON ciktisini alir, LLM'e yorumlatir.
@@ -169,25 +169,25 @@ class AIRiskInterpreter:
         """AI Risk Interpreter baslatilir. LLM konfigurasyonu run-time yapilir."""
 
     def analyze(self, raw_reports: Dict[str, Any]) -> RiskReport:
-        """Tum ham raporlari LLM'e gonder, yorumlanmis raporu dondur.
+        """Tum ham reports LLM'e gonder, yorumlanmis report dondur.
 
         Args:
             raw_reports: Tum analizorlerden gelen dict.
                 Ornek: {'bugs': {...}, 'health': {...}, 'owasp': {...}, ...}
 
         Returns:
-            RiskReport: Yorumlanmis, insan-okunabilir rapor.
+            RiskReport: Yorumlanmis, insan-okunabilir report.
         """
         from datetime import datetime
 
-        # Ham raporu LLM'e uygun boyuta indirge (ozetle)
+        # Ham report LLM'e uygun boyuta indirge (summarize)
         compact = self._compact(raw_reports)
         raw_json = json.dumps(compact, indent=2, ensure_ascii=False, default=str)
 
         # LLM'e gonder
         try:
             response = self._call_llm(raw_json)
-            if response.startswith("[LLM HATASI]") or not response:
+            if response.startswith("[LLM Error]") or not response:
                 raise ValueError(f"LLM returned error: {response}")
             parsed = self._parse_response(response)
         except Exception as e:
@@ -206,10 +206,10 @@ class AIRiskInterpreter:
         return report
 
     def _compact(self, reports: Dict[str, Any]) -> Dict[str, Any]:
-        """LLM context window'a sigmasi icin raporu ozetle."""
+        """Summarize a report so it fits the LLM context window."""
         compact = {}
 
-        # Farkli rapor yapilarini destekle
+        # Different report yapilarini destekle
         summary = reports.get("summary", reports)
 
         # Health score
@@ -280,14 +280,14 @@ class AIRiskInterpreter:
         return compact
 
     def _call_llm(self, raw_json: str) -> str:
-        """Local LLM'e raporu gonder, yorum al."""
+        """Local LLM'e report gonder, yorum al."""
         from llm_client import LLMClient
 
         client = LLMClient()
         if not client.is_available:
             return ""
 
-        # Prompt olustur
+        # Prompt create
         user_prompt = self.USER_PROMPT.replace("{raw_report}", raw_json)
 
         return client.generate(
@@ -298,7 +298,7 @@ class AIRiskInterpreter:
         )
 
     def _parse_response(self, response: str) -> Dict[str, Any]:
-        """LLM yanitindan JSON cikar (cok asamali fallback)."""
+        """LLM yanitindan JSON cikar (many asamali fallback)."""
         import re
 
         if not response:
@@ -330,7 +330,7 @@ class AIRiskInterpreter:
         }
 
     def _fallback_interpretation(self, reports: Dict[str, Any]) -> Dict[str, Any]:
-        """LLM yoksa veya hata verirse kural-tabanli yorum."""
+        """Rule-based interpretation when the LLM is absent or errors."""
         summary = reports.get("summary", reports)
         score = summary.get("health_score", summary.get("overall_score", 0))
         grade = summary.get("grade", "?")
@@ -339,7 +339,7 @@ class AIRiskInterpreter:
         warnings = summary.get("warnings", 0)
         avg_cvss = summary.get("avg_cvss", 0)
 
-        # Basit kurallarla ozet uret
+        # Basit kurallarla summary uret
         owasp_cats = reports.get("owasp", {}).get("categories", {})
         has_injection = "A3-Injection" in owasp_cats
         injection_count = owasp_cats.get("A3-Injection", 0)
@@ -432,7 +432,7 @@ class AIRiskInterpreter:
         }
 
     def save(self, report: RiskReport, path: str) -> str:
-        """Raporu Markdown dosyasi olarak kaydet."""
+        """Report Markdown dosyasi olarak save."""
         from pathlib import Path
 
         p = Path(path)
@@ -442,6 +442,6 @@ class AIRiskInterpreter:
 
 
 def interpret_reports(raw_reports: Dict[str, Any]) -> RiskReport:
-    """Kolaylik fonksiyonu: raporlari yorumla."""
+    """Kolaylik function: reports yorumla."""
     interpreter = AIRiskInterpreter()
     return interpreter.analyze(raw_reports)

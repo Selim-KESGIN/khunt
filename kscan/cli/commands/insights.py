@@ -42,7 +42,7 @@ def _insight_files(fmt: OutputFormatter, ins: Any, args: Any) -> None:
 
 def _insight_summary(fmt: OutputFormatter, ins: Any, args: Any) -> None:
     s = ins.summary()
-    fmt.console.print("\n[bold]📊 Proje Ozeti[/bold]\n")
+    fmt.console.print("\n[bold]📊 Proje Summary[/bold]\n")
     fmt.console.print(f"  Files: {s['files']} | Functions: {s['functions']} | Classes: {s['classes']}")
     fmt.console.print(f"  Chunks: {s['chunks']} | Dependency edges: {s['dependency_edges']}")
     fmt.console.print(f"  Avg complexity: {s['avg_complexity']} | Avg coupling: {s['avg_coupling']}")
@@ -74,7 +74,7 @@ _INSIGHT_HANDLERS = {
 
 
 def cmd_insights(args: "argparse.Namespace") -> int:
-    """Kod kalitesi analizi."""
+    """Kod kalitesi analysis."""
     fmt = OutputFormatter()
     from insights import Insights
 

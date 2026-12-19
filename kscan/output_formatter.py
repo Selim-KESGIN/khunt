@@ -1,8 +1,8 @@
 """
 Rich Terminal Output Formatter.
-Pygments syntax highlighting, renkli skorlar, tablolar.
+Pygments syntax highlighting, renkli scores, tablolar.
 
-Kullanim:
+Usage:
     fmt = OutputFormatter()
     fmt.print_search_results(results)
     fmt.print_index_stats(stats)
@@ -24,12 +24,12 @@ logger = logging.getLogger(__name__)
 
 
 class OutputFormatter:
-    """Rich tabanli terminal cikti formatlayici.
+    """Rich tabanli terminal output formatlayici.
 
-    Pygments syntax highlighting + renkli skor gostergeleri.
+    Pygments syntax highlighting + renkli score gostergeleri.
     """
 
-    # Dil adi -> Pygments lexer mapping
+    # Dil name -> Pygments lexer mapping
     LANG_TO_LEXER = {
         "python": "python",
         "javascript": "javascript",
@@ -66,19 +66,19 @@ class OutputFormatter:
         method: str = "",
         elapsed_ms: float = 0,
     ) -> None:
-        """Arama sonuclarini zengin formatta yazdir.
+        """Search sonuclarini zengin formatta yazdir.
 
         Args:
-            results: Her biri {score, text, file, start_line, ...}
-            query: Orijinal sorgu.
+            results: each entry has {score, text, file, start_line, ...}
+            query: Orijinal query.
             method: "hybrid" / "vector" / "bm25".
-            elapsed_ms: Arama suresi (ms).
+            elapsed_ms: Search suresi (ms).
         """
         if not results:
             self.console.print(
                 Panel(
-                    "[yellow]Sonuc bulunamadi.[/yellow]\n" "Farkli bir sorgu deneyin veya daha fazla kod indexleyin.",
-                    title="Arama Sonucu",
+                    "[yellow]No results found.[/yellow]\n" "Try a different query or index more code.",
+                    title="Search Sonucu",
                     border_style="yellow",
                 )
             )
@@ -92,7 +92,7 @@ class OutputFormatter:
         }
         header = Text()
         if query:
-            header.append("Sorgu: ", style="dim")
+            header.append("Query: ", style="dim")
             header.append(f'"{query}"', style="bold white")
             header.append("\n")
         header.append(f"Metod: {method_label.get(method, method)}", style="cyan")
@@ -106,7 +106,7 @@ class OutputFormatter:
             self._print_result(i + 1, r)
 
     def _print_result(self, index: int, result: Dict[str, Any]) -> None:
-        """Tek bir arama sonucunu yazdir."""
+        """Tek a search sonucunu yazdir."""
         score = result.get("score", 0)
         file_path = result.get("file", "?")
         start = result.get("start_line", 1)
@@ -119,7 +119,7 @@ class OutputFormatter:
         docstring = result.get("docstring", "")
         complexity = result.get("complexity", 0)
 
-        # Skor rengi
+        # Score rengi
         if score > 0.8:
             score_color = "green"
         elif score > 0.6:
@@ -127,7 +127,7 @@ class OutputFormatter:
         else:
             score_color = "dim"
 
-        # Baslik satiri
+        # Baslik line
         title_parts = []
         if cls_name:
             title_parts.append(f"[bold cyan]{cls_name}[/bold cyan].")
@@ -147,7 +147,7 @@ class OutputFormatter:
         info_parts.append(f"[{score_color}]score: {score:.4f}[/{score_color}]")
         subtitle = "  ".join(info_parts)
 
-        # Panel basligi
+        # Panel title
         panel_title = f"[#{index}] {title}"
 
         # Govde
@@ -156,7 +156,7 @@ class OutputFormatter:
             body.append(signature, style="bold")
             body.append("\n")
         if docstring:
-            # Ilk satiri goster
+            # Ilk line show
             first_line = docstring.split("\n")[0][:120]
             body.append(f'"""{first_line}..."""', style="dim italic")
             body.append("\n\n")
@@ -174,7 +174,7 @@ class OutputFormatter:
         lexer = self.LANG_TO_LEXER.get(language, "text")
         syntax = Syntax(display_text, lexer, theme="monokai", line_numbers=False)
 
-        # Birlestir — Panel'e dogrudan Groups ver
+        # Combine — Panel'e dogrudan Groups ver
         from rich.console import Group
 
         content = Group(body, syntax) if str(body) else syntax
@@ -201,8 +201,8 @@ class OutputFormatter:
         table.add_row("Dosya", str(stats.get("files", 0)))
         table.add_row("Chunk", str(stats.get("chunks", 0)))
         table.add_row("Sure", f"{stats.get('time_seconds', 0):.1f}s")
-        table.add_row("Hiz", f"{stats.get('files_per_second', 0):.1f} dosya/sn")
-        table.add_row("Hata", str(stats.get("errors", 0)))
+        table.add_row("Hiz", f"{stats.get('files_per_second', 0):.1f} file/sn")
+        table.add_row("Error", str(stats.get("errors", 0)))
 
         self.console.print(table)
 
@@ -217,9 +217,9 @@ class OutputFormatter:
         """Sistem durumunu yazdir."""
         import torch
 
-        table = Table(title="Code-RAG Pro — Sistem Durumu", box=box.ROUNDED)
+        table = Table(title="Code-RAG Pro — Sistem State", box=box.ROUNDED)
         table.add_column("Bilesen", style="cyan")
-        table.add_column("Durum", style="green")
+        table.add_column("State", style="green")
 
         # Embedder
         table.add_row("Embedder", f"{cfg.embedder.model_name} @ {cfg.embedder.device}")
@@ -232,7 +232,7 @@ class OutputFormatter:
         else:
             table.add_row("GPU", "[yellow]CPU modu[/yellow]")
 
-        # Index (vektor)
+        # Index (vector)
         if has_index:
             if chunk_count > 0:
                 table.add_row(
@@ -242,24 +242,24 @@ class OutputFormatter:
             elif bm25_count > 0:
                 table.add_row(
                     "Index",
-                    f"[yellow]0 chunk[/yellow] ({cfg.index.index_type}) — vektor kapali, BM25-only",
+                    f"[yellow]0 chunk[/yellow] ({cfg.index.index_type}) — vector closed, BM25-only",
                 )
             else:
-                table.add_row("Index", "[dim]Bos[/dim]")
+                table.add_row("Index", "[dim]Empty[/dim]")
         else:
-            table.add_row("Index", "[dim]Bos[/dim]")
+            table.add_row("Index", "[dim]Empty[/dim]")
 
-        # BM25 (LLM'siz modda ana arama katmani)
+        # BM25 (LLM'siz modda main search katmani)
         if bm25_count > 0:
             table.add_row("BM25", f"[green]{bm25_count} dokuman[/green]")
         elif has_index:
-            table.add_row("BM25", "[dim]Bos[/dim]")
+            table.add_row("BM25", "[dim]Empty[/dim]")
 
         # LLM
         if llm_ready:
-            table.add_row("vLLM", f"[green]Hazir[/green] ({cfg.llm.base_url})")
+            table.add_row("vLLM", f"[green]Ready[/green] ({cfg.llm.base_url})")
         else:
-            table.add_row("vLLM", "[yellow]Bekleniyor[/yellow]")
+            table.add_row("vLLM", "[yellow]Pending[/yellow]")
 
         self.console.print(table)
 
@@ -299,16 +299,16 @@ class OutputFormatter:
         self.console.print(Markdown("""
 # Code-RAG Pro — Komutlar
 
-| Komut | Aciklama |
+| Komut | Description |
 |-------|----------|
 | `index <path>` | Kod tabanini tara ve indexle |
-| `index --incremental <path>` | Sadece degisen dosyalari indexle |
+| `index --incremental <path>` | Only degisen files indexle |
 | `search <query>` | Kod ara (LLM olmadan) |
-| `ask <question>` | RAG: ara + LLM yanit |
+| `ask <question>` | RAG: ara + LLM answer |
 | `stats` | Index istatistikleri |
-| `status` | Sistem durumu |
-| `history` | Gecmis sorgular |
-| `history --replay 3` | 3 numarali sorguyu tekrar calistir |
+| `status` | Sistem state |
+| `history` | Gecmis queries |
+| `history --replay 3` | 3 numarali query tekrar run |
 
 **Ornekler:**
 ```bash

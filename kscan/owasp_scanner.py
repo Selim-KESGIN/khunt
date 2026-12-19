@@ -3,7 +3,7 @@ OWASP Top 10 + CVSS Scanner — Faz 6.
 Guvenlik aciklarini OWASP kategorilerine gore siniflandirir,
 CVSS v3.1 base score hesaplar.
 
-Kullanim:
+Usage:
     scanner = OWASPScanner()
     findings = scanner.scan(bug_results)
     for f in findings:
@@ -25,11 +25,11 @@ logger = logging.getLogger(__name__)
 OWASP_CWE_MAP = {
     "A1-Broken Access Control": {
         "cwe_ids": ["CWE-22", "CWE-285", "CWE-862", "CWE-863", "CWE-639"],
-        "description": "Erisim kontrolu eksikligi veya hatali yetkilendirme",
+        "description": "missing access control or faulty authorization",
     },
     "A2-Cryptographic Failures": {
         "cwe_ids": ["CWE-327", "CWE-328", "CWE-916", "CWE-311", "CWE-326"],
-        "description": "Zayif/eksik sifreleme, hassas veri acigi",
+        "description": "Weak/missing sifreleme, hassas veri acigi",
     },
     "A3-Injection": {
         "cwe_ids": [
@@ -54,7 +54,7 @@ OWASP_CWE_MAP = {
     },
     "A6-Vulnerable Components": {
         "cwe_ids": ["CWE-1104", "CWE-937", "CWE-1035"],
-        "description": "Bilinen zafiyetli kutuphane/bilesen kullanimi",
+        "description": "Known zafiyetli kutuphane/bilesen usage",
     },
     "A7-Auth Failures": {
         "cwe_ids": ["CWE-287", "CWE-384", "CWE-798", "CWE-307", "CWE-613"],
@@ -62,7 +62,7 @@ OWASP_CWE_MAP = {
     },
     "A8-Software Integrity": {
         "cwe_ids": ["CWE-502", "CWE-494", "CWE-829"],
-        "description": "Deserialization, guvenilmeyen kaynaktan kod calistirma",
+        "description": "Deserialization, guvenilmeyen from source kod run",
     },
     "A9-Logging Failures": {
         "cwe_ids": ["CWE-117", "CWE-223", "CWE-532", "CWE-778"],
@@ -77,7 +77,7 @@ OWASP_CWE_MAP = {
 
 @dataclass
 class CVSSVector:
-    """CVSS v3.1 vektor bilesenleri."""
+    """CVSS v3.1 vector bilesenleri."""
 
     AV: str = "N"  # Attack Vector: N/A/L/P
     AC: str = "L"  # Attack Complexity: L/H
@@ -133,7 +133,7 @@ class CVSSScorer:
         return round(base, 1)
 
     def vector_string(self, vector: CVSSVector) -> str:
-        """CVSS vektor string'i uret."""
+        """CVSS vector string'i uret."""
         return (
             f"CVSS:3.1/"
             f"AV:{vector.AV}/AC:{vector.AC}/PR:{vector.PR}/UI:{vector.UI}/"
@@ -163,7 +163,7 @@ class CVSSScorer:
         i: str = "H",
         a: str = "H",
     ) -> Dict[str, Any]:
-        """Hizli CVSS skoru hesapla."""
+        """Fast CVSS score hesapla."""
         vector = CVSSVector(AV=av, AC=ac, PR=pr, UI=ui, S=s, C=c, I=i, A=a)
         score = self.score(vector)
         return {
@@ -180,7 +180,7 @@ class OWASPScanner:
         self._cvss = CVSSScorer()
 
     def classify(self, bug: Dict[str, Any]) -> Dict[str, Any]:
-        """Bir bug'i OWASP kategorisine esle ve CVSS skoru ekle."""
+        """A bug'i OWASP kategorisine esle ve CVSS score add."""
         cwe = bug.get("cwe", "")
         severity = bug.get("severity", "info")
 
@@ -191,7 +191,7 @@ class OWASPScanner:
                 owasp_cat = cat
                 break
 
-        # CVSS skoru
+        # CVSS score
         if severity == "error":
             cvss_result = self._cvss.quick_score(av="N", ac="L", pr="N", ui="N")
         elif severity == "warning":
@@ -208,11 +208,11 @@ class OWASPScanner:
         }
 
     def scan(self, bugs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """Bug listesini OWASP + CVSS ile zenginlestir."""
+        """Enrich the bug list with OWASP + CVSS."""
         return [self.classify(b) for b in bugs]
 
     def summary(self, bugs: List[Dict[str, Any]]) -> Dict[str, Any]:
-        """OWASP + CVSS ozeti."""
+        """OWASP + CVSS summary."""
         enriched = self.scan(bugs)
 
         by_owasp: Dict[str, int] = {}

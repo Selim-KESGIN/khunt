@@ -1,8 +1,8 @@
 """
 Embedding module — code vectorization.
-BGE-M3 (varsayilan) veya herhangi bir sentence-transformers modeli.
+BGE-M3 (default) or any sentence-transformers model.
 
-RTX 5090'da BGE-M3: ~3 GB VRAM, batch=32, ~200 kod parcasi/sn.
+RTX 5090'da BGE-M3: ~3 GB VRAM, batch=32, ~200 kod piece/sn.
 """
 
 import logging
@@ -25,10 +25,10 @@ logger = logging.getLogger(__name__)
 class CodeEmbedder:
     """Kod embedding motoru.
 
-    BGE-M3 instruction-aware embedding kullanir.
-    Kod ve sorgu icin farkli instruction prefix'leri uygulanir.
+    BGE-M3 instruction-aware embedding uses.
+    Different instruction prefixes are applied for code and queries.
 
-    Kullanim:
+    Usage:
         emb = CodeEmbedder()
         vectors = emb.encode_code(["def foo(): pass", "class Bar:"])
         query_vec = emb.encode_query("authentication logic")
@@ -97,7 +97,7 @@ class CodeEmbedder:
             adaptive: True ise GPU VRAM'e gore batch boyutunu ayarla.
 
         Returns:
-            np.ndarray: (N, 1024) float32 vektorler.
+            np.ndarray: (N, 1024) float32 vectors.
         """
         self._load()
         if self._model is None:
@@ -108,7 +108,7 @@ class CodeEmbedder:
             try:
                 free_mem = torch.cuda.mem_get_info()[0] / (1024**3)  # GB
                 # BGE-M3: ~3GB model + batch memory. Safe: 1GB per 32 batch items
-                # max(1, ...) kritik: bos VRAM <0,03 GB iken int() 0 doner,
+                # max(1, ...) kritik: empty VRAM <0,03 GB iken int() 0 doner,
                 # encode(batch_size=0) ValueError atar (23-10 10:18 dogrulandi)
                 safe_batch = max(1, min(bs, int(free_mem * 32)))
                 if safe_batch < bs:
@@ -136,7 +136,7 @@ class CodeEmbedder:
                     raise
                 logger.warning(
                     f"CUDA OOM (batch={current_bs}) — batch yariya indirildi "
-                    f"({max(1, current_bs // 2)}) ve yeniden denenecek"
+                    f"({max(1, current_bs // 2)}) ve again denenecek"
                 )
                 torch.cuda.empty_cache()
                 current_bs = max(1, current_bs // 2)
@@ -148,13 +148,13 @@ class CodeEmbedder:
         return vectors  # type: ignore[no-any-return]
 
     def encode_query(self, query: str) -> np.ndarray:
-        """Sorguyu vektorlestir.
+        """Query vektorlestir.
 
         Args:
-            query: Kullanicinin dogal dil sorgusu.
+            query: Kullanicinin natural language query.
 
         Returns:
-            np.ndarray: (1024,) float32 vektor.
+            np.ndarray: (1024,) float32 vector.
         """
         self._load()
         if self._model is None:
@@ -169,7 +169,7 @@ class CodeEmbedder:
 
     @property
     def dim(self) -> int:
-        """Vektor boyutu."""
+        """Vector boyutu."""
         return 1024  # BGE-M3
 
     def unload(self) -> None:

@@ -1,7 +1,7 @@
 """
 BM25 Keyword Search Index.
-Vektor aramasini (FAISS) keyword aramasiyla birlestirerek
-hibrit arama (hybrid search) saglar.
+Vector aramasini (FAISS) keyword aramasiyla birlestirerek
+hibrit search (hybrid search) saglar.
 
 Algoritma:
     1. BM25: keyword frekans + ters dokuman frekansi (IDF)
@@ -9,9 +9,9 @@ Algoritma:
     3. RRF Fusion: score = Σ 1/(k + rank_i), k=60
     4. Final: RRF siralamasina gore top-k
 
-Bellek kullanimi: ~1-5 MB / 10K chunk (sadece token index).
+Bellek usage: ~1-5 MB / 10K chunk (only token index).
 
-Kullanim:
+Usage:
     bm25 = BM25Index()
     bm25.index(chunks)
     results = bm25.search("authentication middleware", top_k=20)
@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 
 
 class BM25Index:
-    """Basit BM25 implementasyonu (scikit-learn/rank_bm25 bagimsiz).
+    """Basit BM25 implementasyonu (scikit-learn/rank_bm25 independent).
 
     Okapi BM25 formula:
         score(D, Q) = Σ IDF(qᵢ) * (f(qᵢ,D) * (k1+1)) / (f(qᵢ,D) + k1*(1-b + b*|D|/avgdl))
@@ -52,10 +52,10 @@ class BM25Index:
     # ------------------------------------------------------------------
 
     def index(self, metadatas: List[Dict[str, Any]]) -> None:
-        """Chunk'lari BM25 index'ine ekle.
+        """Chunk'lari BM25 index'ine add.
 
         Args:
-            metadatas: Her biri 'text' alani iceren metadata listesi.
+            metadatas: metadata list where each entry has a 'text' field.
         """
         self._docs = []
         self._metadatas = []
@@ -68,7 +68,7 @@ class BM25Index:
             self._metadatas.append(meta)
             total_len += len(tokens)
 
-            # DF hesapla (her token bir kez sayilir)
+            # DF hesapla (her token a kez sayilir)
             seen: set[str] = set()
             for t in tokens:
                 if t not in seen:
@@ -82,7 +82,7 @@ class BM25Index:
         logger.info(f"BM25 index: {self._N} dokuman, " f"{len(self._doc_freq)} unique token, avgdl={self._avgdl:.1f}")
 
     def add(self, metadatas: List[Dict[str, Any]]) -> None:
-        """Mevcut index'e yeni chunk'lar ekle (incremental)."""
+        """Mevcut index'e new chunk'lar add (incremental)."""
         for meta in metadatas:
             tokens = self._tokenize(meta.get("text", ""))
             self._docs.append(tokens)
@@ -108,7 +108,7 @@ class BM25Index:
         """BM25 skoruna gore en iyi k dokumani dondur.
 
         Args:
-            query: Arama sorgusu.
+            query: Search query.
             top_k: Donulecek sonuc sayisi.
 
         Returns:
@@ -145,7 +145,7 @@ class BM25Index:
             # TF (term frequency)
             tf = doc_tokens.count(token)
 
-            # BM25 skoru
+            # BM25 score
             numerator = tf * (self.k1 + 1)
             denominator = tf + self.k1 * dl_factor
             score += idf * numerator / max(denominator, 0.001)
@@ -159,10 +159,10 @@ class BM25Index:
     def _tokenize(self, text: str) -> List[str]:
         """Kod metnini token'lara ayir.
 
-        Kod icin ozel tokenizasyon:
+        Code-specific tokenization:
           - camelCase / snake_case bolme
           - Noktalama temizleme
-          - Kisa token filtreleme
+          - Short token filtreleme
           - Lowercase
         """
         if not text:
@@ -235,7 +235,7 @@ class BM25Index:
         """BM25 index'i seri hale getir (JSON uyumlu).
 
         Returns:
-            Index verilerini iceren dict (json.dump ile kaydedilebilir).
+            Dict containing index data (serializable with json.dump).
         """
         return {
             "k1": self.k1,
@@ -250,13 +250,13 @@ class BM25Index:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "BM25Index":
-        """Seri hale getirilmis BM25 index'ini geri yukle.
+        """Seri hale getirilmis BM25 index'ini back yukle.
 
         Args:
-            data: to_dict() ile kaydedilmis index verisi.
+            data: index data saved via to_dict().
 
         Returns:
-            Geri yuklenmis BM25Index instance.
+            Back yuklenmis BM25Index instance.
         """
         instance = cls(k1=data["k1"], b=data["b"])
         instance._docs = data["docs"]
@@ -268,10 +268,10 @@ class BM25Index:
         return instance
 
     def save(self, path: str) -> None:
-        """BM25 index'i diska kaydet (JSON).
+        """BM25 index'i diska save (JSON).
 
         Args:
-            path: Hedef dosya yolu (.json).
+            path: Target file yolu (.json).
         """
         import json
 
@@ -284,7 +284,7 @@ class BM25Index:
         """BM25 index'i diskten yukle (JSON).
 
         Args:
-            path: Kaynak dosya yolu (.json).
+            path: Source file yolu (.json).
 
         Returns:
             Yuklenmis BM25Index instance.

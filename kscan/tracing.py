@@ -103,7 +103,7 @@ def get_tracer() -> Optional[Any]:
 
 
 def is_available() -> bool:
-    """Tracing aktif mi?"""
+    """Tracing active mi?"""
     return _HAS_OTEL
 
 
@@ -130,7 +130,7 @@ class _no_op_span:
 
 
 def set_attributes(span_name: str, **attributes: Any) -> None:
-    """Aktif span'a attribute ekler."""
+    """Active span'a attribute adds."""
     if _tracer is None:
         return
     from opentelemetry import trace

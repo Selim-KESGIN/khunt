@@ -1,20 +1,20 @@
-"""Dogal dilde dosya siralamasi — "bu soruyla ilgili dosyalar hangileri?"
+"""In natural language file ranking — "bu soruyla related files hangileri?"
 
-E5 (23-10-2026): code_metadata.json chunk'lari + vektor benzerligi.
+E5 (23-10-2026): code_metadata.json chunk'lari + vector benzerligi.
 
-Embedding kaynak onceligi (kullanici dogrultusu 23-10 09:59):
+Embedding source onceligi (kullanici dogrultusu 23-10 09:59):
     1) embed daemon :8091 (krag-v3 bge-m3-turkish-legal-selimkeskin;
-       ZATEN GPU'da aktif — yenisini yukleme, HTTP ile kullan)
-    2) surec ici CodeEmbedder (lib/embedder.py; daemon kapaliysa fallback,
+       ALREADY ACTIVE on the GPU — do not load a second copy, use it over HTTP)
+    2) process ici CodeEmbedder (lib/embedder.py; daemon kapaliysa fallback,
        CUDA OOM'da adaptif batch daraltmali)
 
-Chunk vektorleri (model_tag|icerik) hash'i ile `data/embed_cache.npy` +
-`data/embed_keys.json` uzerinde orenaklanir: ilk sorgu maliyetini oder,
-sonraki sorgular aninda doner. Model degisirse (daemon <--> surec ici)
-anahtar uzayi degisir, eski vektorlar otomatik gecersiz sayilir.
+Chunk vectors are cached by (model_tag|content) hash in `data/embed_cache.npy` +
+`data/embed_keys.json` uzerinde orenaklanir: ilk query maliyetini oder,
+next queries aninda doner. Model degisirse (daemon <--> process ici)
+key uzayi degisir, old vectors otomatik invalid sayilir.
 
-Skorlama: cosinus benzerlik (vektorler L2-normalize -> nokta carpim).
-Dosya skoru = o dosyanin chunk'lari icindeki MAKS skor (en guclu eslesme);
+Skorlama: cosinus benzerlik (vectors L2-normalize -> nokta carpim).
+Dosya score = o dosyanin chunk'lari icindeki MAKS score (en guclu eslesme);
 ek olarak top-3 chunk ortalamasi "tutarlilik" sinyali olarak raporlanir.
 """
 
@@ -32,18 +32,18 @@ import numpy as np
 CACHE_KEYS_NAME = "embed_keys.json"
 CACHE_VECS_NAME = "embed_cache.npy"
 SNIPPET_UZUNLUK = 120
-# Embedding kaynak metni ust siniri (karakter). p95 chunk ~4.1K karakter;
-# 4096 kesim p99'u kapsar ve GPU aktivasyon bellegini sinirli tutar.
+# Embedding source metni ust siniri (karakter). p95 chunk ~4.1K karakter;
+# 4096 kesim p99'u kapsar ve GPU activation bellegini sinirli holds.
 EMBED_MAX_CHAR = 4096
 DAEMON_URL = "http://localhost:8091"
-DAEMON_TIMEOUT = 3  # sn — /health sorgusu
+DAEMON_TIMEOUT = 3  # sn — /health query
 EMBED_TIMEOUT = 300  # sn — /embed (2776 chunk ilk dolum ~30 sn)
 
 
 class FileRanker:
-    """Kod chunk embedding'lerine dayali dosya siralayici.
+    """Kod chunk embedding'lerine dayali file siralayici.
 
-    Kullanim:
+    Usage:
         ranker = FileRanker("./data/code_metadata.json")
         sonuc = ranker.rank("retry mantigi nerede?", top=10)
     """
@@ -60,10 +60,10 @@ class FileRanker:
         self._embedder: Optional[Any] = None
         self._meta_loaded = False
         self._cache_loaded = False
-        self._embed_model = ""  # aktif embedding modeli etiketi (cache anahtari)
+        self._embed_model = ""  # active embedding modeli etiketi (cache key)
 
     # ------------------------------------------------------------------
-    # Embedding kaynaklari
+    # Embedding sources
     # ------------------------------------------------------------------
 
     def _probe_daemon(self) -> Optional[Dict[str, Any]]:
@@ -74,7 +74,7 @@ class FileRanker:
                 data = json.loads(resp.read().decode("utf-8"))
             if data.get("ok") and data.get("loaded"):
                 return data
-        except Exception:  # noqa: BLE001 — daemon yok/hata = fallback
+        except Exception:  # noqa: BLE001 — daemon none/error = fallback
             pass
         return None
 
@@ -90,12 +90,12 @@ class FileRanker:
         with urllib.request.urlopen(req, timeout=EMBED_TIMEOUT) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         if not data.get("ok"):
-            raise RuntimeError(f"daemon /embed hatasi: {data.get('hata')}")
+            raise RuntimeError(f"daemon /embed error: {data.get('error')}")
         vecs = np.asarray(data["vectors"], dtype="float32")
         return vecs, str(data.get("model", "selimkeskin"))
 
     def _select_embed_model(self) -> Tuple[str, bool]:
-        """Kaynak secimi: (model_etiketi, daemon_kullaniliyor)."""
+        """Source secimi: (model_etiketi, daemon_kullaniliyor)."""
         health = self._probe_daemon()
         if health:
             return str(health.get("model", "selimkeskin")), True
@@ -116,19 +116,19 @@ class FileRanker:
 
     @staticmethod
     def _embed_text(text: str) -> str:
-        """Embedding kaynak metni: EMBED_MAX_CHAR'da kesilir (GPU bellegi limiti)."""
+        """Embedding source metni: EMBED_MAX_CHAR'da kesilir (GPU cache limiti)."""
         return text[:EMBED_MAX_CHAR]
 
     @staticmethod
     def _hash(model: str, text: str) -> str:
-        """(model|metin) hash'i — model degisince cache otomatik gecersiz."""
+        """(model|metin) hash'i — model degisince cache otomatik invalid."""
         return hashlib.sha256(f"{model}|{text[:EMBED_MAX_CHAR]}".encode("utf-8")).hexdigest()[:16]
 
     def _load_meta(self) -> None:
         if self._meta_loaded:
             return
         if not self.meta_path.exists():
-            raise FileNotFoundError(f"Metadata yok: {self.meta_path} (once `kscan index <proje>` calistirin)")
+            raise FileNotFoundError(f"Metadata none: {self.meta_path} (once `kscan index <proje>` run)")
         veri = json.loads(self.meta_path.read_text(encoding="utf-8"))
         if not isinstance(veri, list):
             raise ValueError(f"Metadata beklenen tip list, bulunan: {type(veri).__name__}")
@@ -146,7 +146,7 @@ class FileRanker:
             if self._vecs_path.exists():
                 self._cache_vecs = np.load(str(self._vecs_path))
             else:
-                # Key var ama vektor yok — tutarsiz, sifirla
+                # Key exists but the vector is None — inconsistent, reset
                 self._cache_keys = []
                 self._cache_vecs = None
         self._cache_loaded = True
@@ -158,42 +158,42 @@ class FileRanker:
             np.save(str(self._vecs_path), self._cache_vecs)
 
     # ------------------------------------------------------------------
-    # Ana islem
+    # Main operation
     # ------------------------------------------------------------------
 
     def rank(self, query: str, top: int = 10, min_score: float = 0.0) -> Dict[str, Any]:
-        """Sorguyla en ilintili dosyalari sirala.
+        """Sorguyla en ilintili files sirala.
 
         Args:
-            query: Dogal dil sorgusu (orn. "retry mantigi nerede?").
-            top: Donuscek dosya sayisi.
+            query: Natural language query (orn. "retry mantigi nerede?").
+            top: Donuscek file sayisi.
             min_score: Alt sinir (0.0 = hepsi; 0.4+ = guclu eslesmeler).
 
         Returns:
-            {soru, dosyalar: [{dosya, skor, tutarlilik, en_iyi_parca}],
-             istatistik: {chunk, ornek/yeni, sure_sn, kaynak, model}}
+            {question, files: [{file, score, tutarlilik, en_iyi_parca}],
+             istatistik: {chunk, ornek/new, sure_sn, source, model}}
 
         Raises:
             FileNotFoundError: Metadata yoksa.
-            RuntimeError: Embedding kaynaklari calismiyorsa.
+            RuntimeError: Embedding sources calismiyorsa.
         """
         t0 = time.time()
         self._load_meta()
 
         if not self._chunks:
             return {
-                "soru": query,
-                "dosyalar": [],
+                "question": query,
+                "files": [],
                 "istatistik": {"chunk": 0, "sure_sn": round(time.time() - t0, 2)},
             }
 
-        # Kaynak secimi + (model|metin) anahtar uzayi
+        # Source secimi + (model|metin) key uzayi
         model_tag, daemon = self._select_embed_model()
         self._embed_model = model_tag
         self._chunk_keys = [self._hash(model_tag, self._embed_text(c["text"])) for c in self._chunks]
         self._load_cache()
 
-        # Sorgu vektoru AYNI kaynaktan (ayni model = ayni uzay)
+        # Query vector Same from source (same model = same uzay)
         if daemon:
             q_vey = self._embed_via_daemon([query])[0][0]
         else:
@@ -217,54 +217,54 @@ class FileRanker:
         orenekten = len(self._chunks) - len(eksik_idx)
 
         if self._cache_vecs is None:
-            raise RuntimeError("Vektor uretilemedi (kaynak ve orenek bos)")
+            raise RuntimeError("Vector uretilemedi (source ve orenek empty)")
 
-        # Cosinus = nokta carpim (normalize vektorler)
-        skorlar = self._cache_vecs[: len(self._chunk_keys)] @ q_vey
+        # Cosinus = nokta carpim (normalize vectors)
+        scores = self._cache_vecs[: len(self._chunk_keys)] @ q_vey
 
         # Dosya bazinda topla
         dosya_en_iyi: Dict[str, float] = {}
         dosya_skorlar: Dict[str, List[float]] = {}
         dosya_parca: Dict[str, int] = {}
-        for i, skor in enumerate(skorlar):
+        for i, score in enumerate(scores):
             c = self._chunks[i]
-            dosya = c["file"]
-            if skor > dosya_en_iyi.get(dosya, -1.0):
-                dosya_en_iyi[dosya] = float(skor)
-                dosya_parca[dosya] = i
-            dosya_skorlar.setdefault(dosya, []).append(float(skor))
+            file = c["file"]
+            if score > dosya_en_iyi.get(file, -1.0):
+                dosya_en_iyi[file] = float(score)
+                dosya_parca[file] = i
+            dosya_skorlar.setdefault(file, []).append(float(score))
 
         satirlar: List[Dict[str, Any]] = []
-        for dosya, skor in dosya_en_iyi.items():
-            if skor < min_score:
+        for file, score in dosya_en_iyi.items():
+            if score < min_score:
                 continue
-            s = sorted(dosya_skorlar[dosya], reverse=True)
+            s = sorted(dosya_skorlar[file], reverse=True)
             top3 = s[:3]
             tutarlilik = float(sum(top3) / len(top3))
-            parca = self._chunks[dosya_parca[dosya]]
-            snippet = " ".join(str(parca.get("text", "")).split())
+            piece = self._chunks[dosya_parca[file]]
+            snippet = " ".join(str(piece.get("text", "")).split())
             satirlar.append(
                 {
-                    "dosya": dosya,
-                    "skor": round(skor, 4),
+                    "file": file,
+                    "score": round(score, 4),
                     "tutarlilik": round(tutarlilik, 4),
                     "en_iyi_parca": {
-                        "fonksiyon": parca.get("function_name") or parca.get("class_name") or "",
-                        "baslangic_satir": int(parca.get("start_line") or 0),
+                        "function": piece.get("function_name") or piece.get("class_name") or "",
+                        "baslangic_satir": int(piece.get("start_line") or 0),
                         "snippet": snippet[:SNIPPET_UZUNLUK],
                     },
                 }
             )
 
-        satirlar.sort(key=lambda d: d["skor"], reverse=True)
+        satirlar.sort(key=lambda d: d["score"], reverse=True)
         return {
-            "soru": query,
-            "dosyalar": satirlar[:top],
+            "question": query,
+            "files": satirlar[:top],
             "istatistik": {
                 "chunk": len(self._chunks),
                 "toplam_dosya": len(dosya_en_iyi),
                 "orenek_veya_yeni": f"{orenekten}/{len(eksik_idx)}",
-                "kaynak": "daemon:8091" if daemon else "surec-ici",
+                "source": "daemon:8091" if daemon else "process-ici",
                 "model": model_tag,
                 "sure_sn": round(time.time() - t0, 2),
             },

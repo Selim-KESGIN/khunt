@@ -18,7 +18,7 @@ def cmd_serve(args: "argparse.Namespace") -> int:
         uvicorn.run("server:app", host=args.host, port=args.port, reload=args.reload)
         return 0
     except ImportError:
-        fmt.print_error("uvicorn yuklu degil. pip install uvicorn")
+        fmt.print_error("uvicorn is not installed. pip install uvicorn")
         return 1
     except KeyboardInterrupt:
         fmt.print_info("Sunucu durduruldu.")

@@ -7,7 +7,7 @@ from output_formatter import OutputFormatter
 
 
 def cmd_validate(args: "argparse.Namespace") -> int:
-    """Refactoring onerisi dogrulama."""
+    """Refactoring suggestion dogrulama."""
     fmt = OutputFormatter()
     try:
         from validator import RefactoringValidator
@@ -33,10 +33,10 @@ def cmd_validate(args: "argparse.Namespace") -> int:
             fmt.console.print(f"  Behavior: {'✅' if result.get('preserves_behavior') else '❌'}")
             fmt.console.print(f"  Bugs: {'✅' if result.get('no_new_bugs') else '❌'}")
             if result.get("issues"):
-                fmt.console.print("\n[bold]Sorunlar:[/bold]")
+                fmt.console.print("\n[bold]Problems:[/bold]")
                 for iss in result["issues"]:
                     fmt.console.print(f"  • {iss}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1

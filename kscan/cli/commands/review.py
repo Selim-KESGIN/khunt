@@ -6,7 +6,7 @@ from output_formatter import OutputFormatter
 
 
 def cmd_review(args: "argparse.Namespace") -> int:
-    """Akilli kod incelemesi."""
+    """Akilli code review."""
     fmt = OutputFormatter()
     from reviewer import CodeReviewer
 

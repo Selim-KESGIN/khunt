@@ -3,7 +3,7 @@
 File Watcher — Kod degisikliklerini izle ve otomatik reindex.
 watchdog kutuphanesi gerektirir.
 
-Kullanim:
+Usage:
   python watch.py /path/to/project        # Izle ve otomatik indexle
   python watch.py /path/to/project --debounce 5  # 5 sn debounce
 """
@@ -25,11 +25,11 @@ logger = logging.getLogger("watch")
 
 
 class CodeWatcher:
-    """Dosya sistemi izleyici — degisen dosyalari otomatik reindex'ler.
+    """Dosya sistemi izleyici — degisen files otomatik reindex'ler.
 
     Hash tabanli degisiklik tespiti: her dosyanin SHA-256 hash'ini
-    onceki durumla karsilastirir. Sadece gercekten degisen dosyalar
-    yeniden indexlenir.
+    onceki with state karsilastirir. Only gercekten degisen files
+    again indexlenir.
     """
 
     def __init__(self, root_dir: str, debounce_seconds: float = 3.0) -> None:
@@ -51,19 +51,19 @@ class CodeWatcher:
             from watchdog.events import FileSystemEventHandler
             from watchdog.observers import Observer
         except ImportError:
-            logger.error("watchdog kurulu degil. pip install watchdog")
+            logger.error("watchdog is not installed. pip install watchdog")
             return
 
         # Mevcut index'i yukle
         if not self.store.load():
-            logger.info("Index bulunamadi, ilk indexleme yapiliyor...")
+            logger.info("index not found, running first indexing pass...")
             self._full_index()
         else:
             # Mevcut hash'leri hesapla
             self._init_hashes()
 
         logger.info(f"Izleme basladi: {self.root}")
-        logger.info("Degisiklikleri bekliyor... (Ctrl+C ile durdurun)")
+        logger.info("waiting for changes... (stop with Ctrl+C)")
 
         class Handler(FileSystemEventHandler):
             def __init__(self, watcher: CodeWatcher) -> None:
@@ -125,7 +125,7 @@ class CodeWatcher:
         if not changed:
             return
 
-        logger.info(f"Reindex: {len(changed)} degisen dosya")
+        logger.info(f"Reindex: {len(changed)} degisen file")
         chunks_total = 0
         for fp in changed:
             try:
@@ -135,10 +135,10 @@ class CodeWatcher:
                     self.bm25.add([ch])
                     chunks_total += 1
             except Exception as e:
-                logger.warning(f"Reindex hatasi: {fp} — {e}")
+                logger.warning(f"Reindex error: {fp} — {e}")
 
         self.store.save()
-        logger.info(f"Reindex tamam: {chunks_total} chunk, {self.store.count} toplam")
+        logger.info(f"Reindex complete: {chunks_total} chunk, {self.store.count} toplam")
 
     def _full_index(self) -> None:
         """Ilk tam indexleme."""
@@ -161,8 +161,8 @@ class CodeWatcher:
                     self._hashes[str(fp)] = self.parser.compute_file_hash(fp)
                     count += 1
                 except Exception as e:
-                    logger.warning(f"Dosya hash hesaplama hatasi ({fp}): {e}")
-        logger.info(f"Hash cache: {count} dosya")
+                    logger.warning(f"Dosya hash hesaplama error ({fp}): {e}")
+        logger.info(f"Hash cache: {count} file")
 
 
 def main() -> None:

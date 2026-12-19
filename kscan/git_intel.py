@@ -1,19 +1,19 @@
 """
-Git Intelligence Engine — Kod evrimi analizi.
+Git Intelligence Engine — Kod evrimi analysis.
 GitPython kullanarak commit gecmisi, blame, changelog.
 
-Analizler:
-  - blame(func_name)        → Bu fonksiyonu en son kim, ne zaman degistirdi?
-  - history(func_name)      → Fonksiyonun commit gecmisi (ne zaman eklendi, degisti?)
-  - churn(top_n)            → En cok degisen dosyalar (churn rate)
+Analyses:
+  - blame(func_name)        → Bu function en son kim, ne zaman changed?
+  - history(func_name)      → Function commit gecmisi (ne zaman eklendi, changed?)
+  - churn(top_n)            → En many degisen files (churn rate)
   - recent_changes(days)    → Son N gundeki degisiklikler
   - changelog(since_commit) → O commit'ten bu yana degisenler
   - author_stats()          → Kim ne kadar kod yazmis?
-  - risk_by_churn()         → Churn × complexity = en riskli dosyalar
+  - risk_by_churn()         → Churn × complexity = en riskli files
 
 Gereksinim: pip install GitPython
 
-Kullanim:
+Usage:
     gi = GitIntel("/path/to/repo")
     report = gi.blame("generate")
     report = gi.history("generate")
@@ -38,18 +38,18 @@ except ImportError:
 
 
 class GitIntel:
-    """Git tabanli kod evrim analizi.
+    """Git tabanli kod evrim analysis.
 
-    GitPython ile repo uzerinde:
-      - Blame: satir bazinda son degisiklik
+    On the repository with GitPython:
+      - Blame: line bazinda son degisiklik
       - Log: commit gecmisi
-      - Diff: iki commit arasi fark
-      - Churn: dosya bazinda degisiklik frekansi
+      - Diff: iki commit between difference
+      - Churn: file bazinda degisiklik frekansi
     """
 
     def __init__(self, repo_path: str = ".") -> None:
         if not HAS_GIT:
-            raise ImportError("GitPython kurulu degil. pip install GitPython")
+            raise ImportError("GitPython is not installed. pip install GitPython")
         self.repo_path = str(Path(repo_path).resolve())
         try:
             self.repo = git.Repo(self.repo_path, search_parent_directories=True)
@@ -64,7 +64,7 @@ class GitIntel:
     # ------------------------------------------------------------------
 
     def blame(self, func_name: str, file_hint: Optional[str] = None) -> Dict[str, Any]:
-        """Bir fonksiyonun blame bilgisini getir."""
+        """A function blame bilgisini getir."""
         file_path = self._find_function_file(func_name, file_hint)
         if not file_path:
             return {"error": f"'{func_name}' reposunda bulunamadi"}
@@ -75,7 +75,7 @@ class GitIntel:
             blames = list(self.repo.blame_incremental("HEAD", rel_path))
         except Exception as e:
             logger.warning(f"Blame error for '{func_name}': {e}")
-            return {"error": f"Blame hatasi: {e}"}
+            return {"error": f"Blame error: {e}"}
 
         start, end = self._find_function_lines(file_path, func_name)
         func_blames = self._filter_blames(blames, start, end)
@@ -103,7 +103,7 @@ class GitIntel:
         }
 
     def _filter_blames(self, blames: List[Any], start: int, end: int) -> List[Any]:
-        """Ilgili blame satirlarini filtreler."""
+        """Related blame satirlarini filtreler."""
         func_blames = []
         for b in blames:
             if not b.linenos:
@@ -117,7 +117,7 @@ class GitIntel:
     # ------------------------------------------------------------------
 
     def history(self, func_name: str, max_commits: int = 10) -> List[Dict[str, Any]]:
-        """Fonksiyonun commit gecmisi."""
+        """Function commit gecmisi."""
         file_path = self._find_function_file(func_name)
         if not file_path:
             return []
@@ -132,7 +132,7 @@ class GitIntel:
                     break
                 self._collect_commit_hunks(commits, commit, rel_path, start, end)
         except Exception as e:
-            logger.warning(f"History hatasi: {e}")
+            logger.warning(f"History error: {e}")
 
         return commits
 
@@ -193,12 +193,12 @@ class GitIntel:
     # ------------------------------------------------------------------
 
     def changelog(self, since: str = "HEAD~10..HEAD", max_entries: int = 20) -> List[Dict[str, Any]]:
-        """Iki commit/referans arasindaki degisiklikleri listele."""
+        """Iki commit/referans between degisiklikleri listele."""
         try:
             commits = list(self.repo.iter_commits(since, max_count=50))
         except Exception as e:
             logger.warning(f"Git revision error: {e}")
-            return [{"error": f"Git revizyon hatasi: {e}"}]
+            return [{"error": f"Git revizyon error: {e}"}]
 
         changes: Dict[str, dict[str, Any]] = defaultdict(
             lambda: {"additions": 0, "deletions": 0, "commits": 0, "authors": set()}
@@ -257,7 +257,7 @@ class GitIntel:
     # ------------------------------------------------------------------
 
     def churn(self, top_n: int = 10) -> List[Dict[str, Any]]:
-        """En cok degisen dosyalar (churn rate)."""
+        """En many degisen files (churn rate)."""
         file_commits: Dict[str, int] = defaultdict(int)
 
         for commit in self.repo.iter_commits(max_count=200):
@@ -279,7 +279,7 @@ class GitIntel:
             logger.debug(f"Churn diff error: {e}", exc_info=True)
 
     def risk_by_churn(self, complexity_map: Optional[Dict[str, int]] = None) -> List[Dict[str, Any]]:
-        """Churn × complexity = risk skoru."""
+        """Churn × complexity = risk score."""
         churn_data = {c["file"]: c["commits"] for c in self.churn(top_n=50)}
         risks = []
 
@@ -346,7 +346,7 @@ class GitIntel:
     # ------------------------------------------------------------------
 
     def _find_function_file(self, func_name: str, hint: Optional[str] = None) -> Optional[str]:
-        """Fonksiyon adini dosyalarda ara."""
+        """Function adini dosyalarda ara."""
         if hint and (self.repo_root / hint).exists():
             return str(self.repo_root / hint)
 
@@ -366,7 +366,7 @@ class GitIntel:
             return False
 
     def _find_function_lines(self, file_path: str, func_name: str) -> Tuple[int, int]:
-        """Fonksiyonun satir araligini bul."""
+        """Function line araligini bul."""
         try:
             with open(file_path, encoding="utf-8", errors="replace") as f:
                 lines = f.readlines()
@@ -427,7 +427,7 @@ class GitAnalytics:
         self.repo_root = Path(self.repo.working_dir)
 
     def get_function_churn(self, function_name: str) -> Dict[str, Any]:
-        """Fonksiyon bazinda degisim istatistigi."""
+        """Function bazinda change istatistigi."""
         try:
             file_path = self._find_file(function_name)
             if not file_path:
@@ -472,7 +472,7 @@ class GitAnalytics:
         }
 
     def get_author_experience(self, file_path: str) -> Dict[str, Any]:
-        """Dosyanin yazar deneyim seviyesi."""
+        """Dosyanin author deneyim seviyesi."""
         try:
             rel = str(Path(file_path).relative_to(self.repo_root))
             commits = list(self.repo.iter_commits(paths=rel, max_count=50))
@@ -521,7 +521,7 @@ class GitAnalytics:
     # ------------------------------------------------------------------
 
     def get_line_blame(self, file_path: str, function_name: str = "") -> Dict[str, Any]:
-        """Satir bazinda blame analizi — her satiri kim, ne zaman degistirdi?"""
+        """Satir bazinda blame analysis — her line kim, ne zaman changed?"""
         try:
             rel = str(Path(file_path).relative_to(self.repo_root))
             blame_data = self.repo.git.blame(rel, "--line-porcelain", "--")
@@ -593,7 +593,7 @@ class GitAnalytics:
             dist["ancient (180+)"] += 1
 
     def get_hotspot_rankings(self, top_n: int = 10) -> List[Dict[str, Any]]:
-        """Churn × complexity hotspot siralamasi — en riskli fonksiyonlar."""
+        """Churn × complexity hotspot ranking — en riskli functions."""
         import json
         from pathlib import Path as P
 
@@ -639,7 +639,7 @@ class GitAnalytics:
         )
 
     def get_refactor_priority(self, top_n: int = 10) -> List[Dict[str, Any]]:
-        """Refaktor onceliklendirme: yuksek churn + yuksek complexity + cok yazar."""
+        """Refaktor onceliklendirme: high churn + high complexity + many author."""
         hotspots = self.get_hotspot_rankings(top_n * 3)
         for h in hotspots:
             self._enrich_refactor_priority(h)
@@ -659,7 +659,7 @@ class GitAnalytics:
             h["priority_score"] = h["hotspot_score"]
 
     def get_coupled_churn(self, function_name: str) -> Dict[str, Any]:
-        """Bir fonksiyonla birlikte degisen diger fonksiyonlar (co-change analysis)."""
+        """A function together degisen other functions (co-change analysis)."""
         try:
             file_path = self._find_file(function_name)
             if not file_path:

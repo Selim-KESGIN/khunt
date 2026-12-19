@@ -1,8 +1,8 @@
 """
 Benchmark Runner — Faz 4.
-Zaman icinde proje sagligini takip eder, trend analizi yapar.
+Tracks project health over time and performs trend analysis.
 
-Kullanim:
+Usage:
     br = BenchmarkRunner()
     result = br.run("/path/to/project")
     br.save("benchmark_history.json")
@@ -21,13 +21,13 @@ HISTORY_PATH = "./data/benchmark_history.json"
 
 
 class BenchmarkRunner:
-    """Proje benchmark ve trend analizi."""
+    """Proje benchmark ve trend analysis."""
 
     def __init__(self, meta_path: Optional[str] = None) -> None:
         self.meta_path = meta_path or "./data/code_metadata.json"
 
     def run(self, project_path: str = ".") -> Dict[str, Any]:
-        """Benchmark calistir ve sonuclari dondur."""
+        """Benchmark run ve sonuclari dondur."""
         from bug_scanner import BugScanner
         from dashboard import HealthDashboard
         from insights import Insights
@@ -64,10 +64,10 @@ class BenchmarkRunner:
         }
 
     def save(self, result: Dict[str, Any], path: str = HISTORY_PATH) -> str:
-        """Benchmark sonucunu gecmise ekle."""
+        """Benchmark sonucunu gecmise add."""
         history = self._load_history(path)
         history.append(result)
-        # Sadece son 100 sonucu tut
+        # Only son 100 sonucu tut
         if len(history) > 100:
             history = history[-100:]
         Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -76,7 +76,7 @@ class BenchmarkRunner:
         return path
 
     def trend(self, path: str = HISTORY_PATH) -> Dict[str, Any]:
-        """Trend analizi: zaman icinde iyilesme/kotulesme."""
+        """Trend analysis: improvement/degradation over time."""
         history = self._load_history(path)
         if len(history) < 2:
             return {"status": "Yetersiz veri", "samples": len(history)}

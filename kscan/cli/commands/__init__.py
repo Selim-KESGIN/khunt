@@ -1,7 +1,7 @@
 """
 Code-RAG Pro CLI — Command registry.
 
-Tum CLI komutlarini tek bir yerden export eder.
+Tum CLI komutlarini tek a yerden export eder.
 cli_legacy.py'den ayrilmis moduler iciin kullanilir.
 """
 

@@ -7,7 +7,7 @@ from ranker import SmartRanker
 
 
 def cmd_like(args: "argparse.Namespace") -> int:
-    """Geri bildirim."""
+    """Feedback."""
 
     fmt = OutputFormatter()
 

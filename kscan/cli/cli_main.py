@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Code-RAG Pro — CLI Ana Giris Noktasi (dispatcher).
+"""Code-RAG Pro — CLI Main Input Noktasi (dispatcher).
 
-Tum komutlar buradan yuklenir. Her komut grubu kendi modulinde
-tanimlanir; register_subparsers() ile kaydedilir.
+Tum komutlar from here loads. Her komut grubu kendi modulinde
+defined here; registered via register_subparsers().
 """
 
 import argparse
@@ -15,14 +15,14 @@ from cli.commands.config import register_subparsers as _reg_config
 from cli.commands.git import register_subparsers as _reg_git
 from cli.commands.prediction import register_subparsers as _reg_prediction
 
-# -- komut modulleri --
+# -- komut modules --
 from cli.commands.search import register_subparsers as _reg_search
 from cli.commands.server import register_subparsers as _reg_server
 from cli.commands.special import register_subparsers as _reg_special
 from cli.commands.tools import register_subparsers as _reg_tools
 from output_formatter import OutputFormatter
 
-# -- tum register fonksiyonlari --
+# -- tum register functions --
 _REGISTRARS = [
     _reg_search,
     _reg_config,
@@ -35,7 +35,7 @@ _REGISTRARS = [
 ]
 
 # -- command -> module function map --
-# (handler fonksiyonlari cli.commands/__init__.py'den yuklenir)
+# (handler functions cli.commands/__init__.py'den loads)
 
 # ---------------------------------------------------------------------------
 # Parser olusturma
@@ -71,7 +71,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 # ---------------------------------------------------------------------------
-# CLI giris
+# CLI input
 # ---------------------------------------------------------------------------
 
 
@@ -94,7 +94,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return handler(args)
 
     fmt = OutputFormatter()
-    fmt.print_error(f"Bilinmeyen komut: {args.command}")
+    fmt.print_error(f"Unknown komut: {args.command}")
     return 1
 
 

@@ -1,13 +1,13 @@
 """
-Test Skeleton Generator — Fonksiyon imzalarindan pytest test taslagi.
+Test Skeleton Generator — Function imzalarindan pytest test taslagi.
 
-Her fonksiyon icin:
+For each function:
   - Arrange-Act-Assert yapisinda test sablonu
-  - Parametre mock onerileri
+  - Parametre mock suggestions
   - Happy-path + edge case testleri
   - Docstring'ten test senaryosu cikarimi
 
-Kullanim:
+Usage:
     tg = TestGenerator()
     tg.load("./data/code_metadata.json")
     test_code = tg.generate("search")
@@ -27,10 +27,10 @@ logger = logging.getLogger(__name__)
 class TestGenerator:
     """pytest test taslagi uretici.
 
-    Fonksiyon metadata'sini kullanarak:
-      - Dosya bazli test modulu
-      - Her public fonksiyon icin en az 2 test
-      - Mock onerileri (imports'dan cikarim)
+    Function metadata'sini kullanarak:
+      - Dosya bazli test module
+      - At least 2 tests for each public function
+      - Mock suggestions (imports'dan cikarim)
       - Docstring'ten anlamli test isimleri
     """
 
@@ -48,7 +48,7 @@ class TestGenerator:
             with open(meta_path, "r", encoding="utf-8") as f:
                 self._chunks = json.load(f)
         except Exception as e:
-            logger.error(f"Metadata yuklenemedi: {e}")
+            logger.error(f"Metadata could not be loaded: {e}")
             return False
         self._by_file.clear()
         for ch in self._chunks:
@@ -61,7 +61,7 @@ class TestGenerator:
     # ------------------------------------------------------------------
 
     def generate(self, func_name: str) -> str:
-        """Tek fonksiyon icin test taslagi uret."""
+        """Produce a test draft for a single function."""
         chunk = None
         for ch in self._chunks:
             if ch.get("function_name") == func_name:
@@ -73,7 +73,7 @@ class TestGenerator:
         return self._render_test(chunk)
 
     def generate_file(self, file_path: str) -> str:
-        """Bir dosyadaki tum fonksiyonlar icin test dosyasi."""
+        """A test file for all functions in a file."""
         chunks = self._by_file.get(file_path, [])
         if not chunks:
             for fp in self._by_file:
@@ -105,7 +105,7 @@ class TestGenerator:
         return "\n".join(lines)
 
     def generate_all(self, output_dir: str = "./tests/generated") -> Dict[str, int]:
-        """Tum proje icin test dosyalari olustur."""
+        """Create test files for the whole project."""
         out = Path(output_dir)
         out.mkdir(parents=True, exist_ok=True)
 
@@ -142,7 +142,7 @@ class TestGenerator:
     # ------------------------------------------------------------------
 
     def _render_test(self, ch: Dict[str, Any]) -> str:
-        """Tek fonksiyon icin test kodu uret."""
+        """Produce test code for a single function."""
         fn = ch.get("function_name", "unknown")
         cls = ch.get("class_name", "")
         sig = ch.get("signature", "")
@@ -150,7 +150,7 @@ class TestGenerator:
         deps = ch.get("dependencies", [])[:5]
         params = self._extract_params(sig)
 
-        # Test sinifi ve fonksiyon adi
+        # Test cls_name ve function name
         class_name = f"Test{cls or fn.title().replace('_', '')}"
         test_name_base = fn
 
@@ -163,7 +163,7 @@ class TestGenerator:
         else:
             indent = ""
 
-        # Mock onerileri
+        # Mock suggestions
         mocks = self._suggest_mocks(deps)
 
         # Test 1: Happy path
@@ -176,7 +176,7 @@ class TestGenerator:
                 p_clean = p.split(":")[0].split("=")[0].strip()
                 # strip prefixes like *args/**kwargs and keep only valid variable names
                 p_clean = p_clean.lstrip("*").strip()
-                # /, * veya bos degerleri atla (Python 3 positional-only / keyword-only isaretleri)
+                # skip /, * or empty values (Python 3 positional-only / keyword-only markers)
                 if not p_clean or p_clean in ("/", "*"):
                     continue
                 lines.append(f"{indent}    {p_clean} = {self._suggest_value(p)}")
@@ -206,7 +206,7 @@ class TestGenerator:
         else:
             lines.append(f"{indent}    #     {fn}({p1 if clean_params else ''})")
 
-        # Test 3: Docstring varsa onerilen test
+        # Test 3: Docstring varsa suggested test
         if doc and len(doc) > 20:
             first_sentence = doc.split(".")[0].replace("\n", " ").strip()
             first_sentence = re.sub(r"\s+", " ", first_sentence)[:80]
@@ -227,7 +227,7 @@ class TestGenerator:
             return []
         inner = sig.split("(", 1)[1].rsplit(")", 1)[0]
 
-        # Parantez gruplarini koruyarak virgule gore bol (nested type hintler icin)
+        # split on commas while preserving parenthesis groups (for nested type hints)
         params: list[str] = []
         current: list[str] = []
         depth = 0
@@ -252,7 +252,7 @@ class TestGenerator:
         return params
 
     def _suggest_value(self, param: str) -> str:
-        """Parametre tipine gore test degeri oner."""
+        """Parametre tipine gore test value oner."""
         p = param.strip()
         p_lower = p.lower()
         if ":" in p:
@@ -266,7 +266,7 @@ class TestGenerator:
         return "None"
 
     def _suggest_mocks(self, dependencies: List[str]) -> List[str]:
-        """Bagimliliklardan mock fixture onerileri."""
+        """Bagimliliklardan mock fixture suggestions."""
         mocks = []
         for dep in dependencies[:5]:
             dep_clean = dep.strip().lower()
@@ -307,7 +307,7 @@ _KEYWORD_VALUES = [
 
 
 class TestCoverage:
-    """Hangi test hangi fonksiyonu kapsiyor? Coverage analizi."""
+    """Hangi test hangi function kapsiyor? Coverage analysis."""
 
     def __init__(self, metadata_path: str = "./data/code_metadata.json") -> None:
         import json
@@ -329,7 +329,7 @@ class TestCoverage:
             if not test_fn:
                 continue
             text = chunk.get("text", "")
-            # Test icinde cagrilan fonksiyon adlarini bul
+            # find the function names called inside the test
             called = set(re.findall(r"\b([a-z_][a-z0-9_]*)\s*\(", text))
             for func in called:
                 if func.startswith("test_") or func in (
@@ -343,7 +343,7 @@ class TestCoverage:
         return index
 
     def get_function_coverage(self, function_name: str) -> Dict[str, Any]:
-        """Fonksiyonun test kapsamini dondur."""
+        """Function test kapsamini dondur."""
         tests = self._test_index.get(function_name, [])
         return {
             "has_tests": len(tests) > 0,
@@ -353,7 +353,7 @@ class TestCoverage:
         }
 
     def get_file_coverage(self, file_path: str) -> Dict[str, Any]:
-        """Dosyadaki tum fonksiyonlarin coverage ozeti."""
+        """Dosyadaki tum functions coverage summary."""
         funcs = [c for c in self.metadata if c.get("file") == file_path and c.get("function_name")]
         if not funcs:
             return {
@@ -369,7 +369,7 @@ class TestCoverage:
         }
 
     def uncovered_functions(self, top_n: int = 10) -> List[Dict[str, Any]]:
-        """Test edilmemis fonksiyonlari listele."""
+        """Test edilmemis functions listele."""
         results = []
         seen = set()
         for chunk in self.metadata:

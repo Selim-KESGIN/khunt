@@ -8,15 +8,15 @@ from typing import Any, Callable, Dict
 
 def _cmd_help(arg: str, user_input: str, fmt: Any, engine: Any) -> bool:
     fmt.console.print("""[dim]Komutlar:[/dim]
-  [cyan]search <sorgu>[/cyan]       - Kodda arama (hibrit)
-  [cyan]ask <soru>[/cyan]           - RAG + LLM ile soru sorma
+  [cyan]search <query>[/cyan]       - Kodda search (hibrit)
+  [cyan]ask <question>[/cyan]           - ask questions with RAG + LLM
   [cyan]bugs[/cyan]                  - Bug scan
-  [cyan]review <fonksiyon>[/cyan]    - Kod incelemesi
+  [cyan]review <function>[/cyan]    - Code review
   [cyan]predict[/cyan]               - Risk tahmini
   [cyan]legal[/cyan]                 - legal/regulatory scan
   [cyan]legal --compliance[/cyan]    - KVKK/GDPR uyumluluk
   [cyan]domain list[/cyan]           - Domain plugin'leri listele
-  [cyan]domain scan <plugin>[/cyan]  - Domain plugin ile tarama
+  [cyan]domain scan <plugin>[/cyan]  - scan with a domain plugin
   [cyan]stats[/cyan]                 - İndeks istatistikleri
   [cyan]help[/cyan]                  - show this message
   [cyan]exit[/cyan] / [cyan]q[/cyan]             - Quit""")
@@ -25,7 +25,7 @@ def _cmd_help(arg: str, user_input: str, fmt: Any, engine: Any) -> bool:
 
 def _cmd_search(arg: str, user_input: str, fmt: Any, engine: Any) -> bool:
     if not arg:
-        fmt.print_error("Arama sorgusu gerekli: search <sorgu>")
+        fmt.print_error("Search query required: search <query>")
         return True
     results, method, elapsed = engine.search(arg, top_k=10)
     fmt.print_search_results(results, method=method, elapsed_ms=elapsed)
@@ -34,7 +34,7 @@ def _cmd_search(arg: str, user_input: str, fmt: Any, engine: Any) -> bool:
 
 def _cmd_ask(arg: str, user_input: str, fmt: Any, engine: Any) -> bool:
     if not arg:
-        fmt.print_error("Soru gerekli: ask <soru>")
+        fmt.print_error("Question required: ask <question>")
         return True
     result = engine.ask(arg, top_k=8)
     fmt.console.print(result)
@@ -53,7 +53,7 @@ def _cmd_bugs(arg: str, user_input: str, fmt: Any, engine: Any) -> bool:
 
             t = Table(title="🐛 Bug Scan")
             t.add_column("Ciddiyet")
-            t.add_column("Kural")
+            t.add_column("Rule")
             t.add_column("Mesaj")
             t.add_column("Konum")
             for b in bugs[:15]:
@@ -135,12 +135,12 @@ def _cmd_legal(arg: str, user_input: str, fmt: Any, engine: Any) -> bool:
             score = result.get("compliance_score", 0)  # type: ignore[attr-defined]
             grade = result.get("grade", "?")  # type: ignore[attr-defined]
             fmt.console.print("\n[bold cyan]🔒 KVKK/GDPR Uyumluluk[/bold cyan]")
-            fmt.console.print(f"  Skor: [bold]{score}/100[/bold] (Not: {grade})")
+            fmt.console.print(f"  Score: [bold]{score}/100[/bold] (Not: {grade})")
             fmt.console.print(f"  {result.get('summary', '')}")  # type: ignore[attr-defined]
         else:
             findings = analyzer.analyze(text, "repl")
             if findings:
-                fmt.console.print(f"\n[bold cyan]🔒 Legal Tarama ({len(findings)} bulgu)[/bold cyan]")
+                fmt.console.print(f"\n[bold cyan]🔒 Legal Scan ({len(findings)} finding)[/bold cyan]")
                 for f in findings[:10]:
                     sev = f.get("severity", "info")
                     fmt.console.print(f"  [{sev}] {f.get('message', '')[:80]}")
@@ -176,7 +176,7 @@ def _handle_domain_subcommands(sub_cmd: str, sub_arg: str, fmt: Any, registry: A
         chunks = _json.loads(meta_path.read_text())
         result = registry.analyze_all(chunks)  # type: ignore[assignment]
         total = result.get("total_findings", 0)  # type: ignore[attr-defined]
-        fmt.console.print(f"\n[bold cyan]🔍 {sub_arg} Tarama ({total} bulgu)[/bold cyan]")
+        fmt.console.print(f"\n[bold cyan]🔍 {sub_arg} Scan ({total} finding)[/bold cyan]")
         findings = result.get("findings", {}).get(sub_arg, [])  # type: ignore[attr-defined]
         for f in findings[:10]:
             fmt.console.print(f"  [{f.get('severity', 'info')}] {f.get('message', '')[:80]}")

@@ -125,7 +125,7 @@ def _run_fix(args: "argparse.Namespace", fmt: OutputFormatter, target: str) -> N
         elif fix_result["exit_code"] == 0:
             fmt.console.print(f"  [green]✅ {tool_name} completed[/green]")
         else:
-            fmt.console.print(f"  [red]❌ {tool_name} hata: {fix_result['stderr'][:80]}[/red]")
+            fmt.console.print(f"  [red]❌ {tool_name} error: {fix_result['stderr'][:80]}[/red]")
 
 
 def cmd_lint(args: "argparse.Namespace") -> int:
@@ -149,5 +149,5 @@ def cmd_lint(args: "argparse.Namespace") -> int:
         if overall == 0:
             fmt.console.print("[green]✅ All checks passed[/green]")
         else:
-            fmt.console.print(f"[red]❌ {len(results['issues'])} sorun bulundu[/red]")
+            fmt.console.print(f"[red]❌ {len(results['issues'])} problem bulundu[/red]")
     return overall

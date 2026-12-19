@@ -9,7 +9,7 @@ from rag_engine import RAGEngine
 
 
 def cmd_history(args: argparse.Namespace) -> int:
-    """Sorgu gecmisini yonetir."""
+    """Query historyni yonetir."""
     fmt = OutputFormatter()
     hist = QueryHistory()
 
@@ -21,13 +21,13 @@ def cmd_history(args: argparse.Namespace) -> int:
     if args.replay is not None:
         entry = hist.get(args.replay)
         if not entry:
-            fmt.print_error(f"Sorgu #{args.replay} bulunamadi")
+            fmt.print_error(f"Query #{args.replay} bulunamadi")
             return 1
         fmt.print_info(f"Tekrar: #{entry['id']} — \"{entry['query']}\"")
         engine = RAGEngine()
         try:
             if not engine.load_index():
-                fmt.print_error("Index yuklu degil")
+                fmt.print_error("index not loaded")
                 return 1
             results, method, elapsed = engine.search(
                 entry["query"],
@@ -41,12 +41,12 @@ def cmd_history(args: argparse.Namespace) -> int:
 
     recent = hist.recent(limit=args.limit)
     if not recent:
-        fmt.print_info("Henuz sorgu gecmisi yok")
+        fmt.print_info("Henuz query gecmisi none")
         return 0
 
-    table = Table(title="Sorgu Gecmisi")
+    table = Table(title="Query history")
     table.add_column("ID", style="cyan")
-    table.add_column("Sorgu", style="white")
+    table.add_column("Query", style="white")
     table.add_column("Sonuc", style="green")
     table.add_column("Metod", style="magenta")
     table.add_column("Sure", style="dim")

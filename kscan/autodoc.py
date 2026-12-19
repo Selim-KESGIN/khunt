@@ -2,14 +2,14 @@
 Auto-Documentation Generator — Kod yapisindan otomatik dokumantasyon.
 AST metadata'sini kullanarak Markdown formatinda dokuman uretir.
 
-Cikti formatlari:
-  - function_doc(name)     → Tek fonksiyon dokumani
-  - file_doc(path)         → Dosya dokumani (tum fonksiyonlar)
-  - module_docs(path)      → Modul/package dokumani
+Output formatlari:
+  - function_doc(name)     → Tek function dokumani
+  - file_doc(path)         → Dosya dokumani (tum functions)
+  - module_docs(path)      → Module/package dokumani
   - project_docs()         → Tum projenin yapisal dokumani
   - api_reference()        → Public API referansi
 
-Kullanim:
+Usage:
     docgen = DocGenerator()
     docgen.load("./data/code_metadata.json")
     md = docgen.function_doc("generate")
@@ -29,16 +29,16 @@ logger = logging.getLogger(__name__)
 class DocGenerator:
     """Otomatik dokumantasyon uretici.
 
-    Her fonksiyon icin:
+    For each function:
       - Imza (signature)
       - Docstring (varsa)
       - Parametreler (signature'dan cikarim)
-      - Karmasiklik skoru
-      - Bagimliliklar (imports + calls)
+      - Karmasiklik score
+      - Dependencies (imports + calls)
       - Cagiranlar (kimler kullaniyor)
 
-    Dosya icin:
-      - Tum fonksiyonlarin listesi
+    For a file:
+      - Tum functions listesi
       - Sinif hiyerarsisi
       - Import haritasi
     """
@@ -59,7 +59,7 @@ class DocGenerator:
             with open(meta_path, "r", encoding="utf-8") as f:
                 self._chunks = json.load(f)
         except Exception as e:
-            logger.error(f"Metadata yuklenemedi: {e}")
+            logger.error(f"Metadata could not be loaded: {e}")
             return False
 
         self._by_file.clear()
@@ -82,7 +82,7 @@ class DocGenerator:
     # ------------------------------------------------------------------
 
     def function_doc(self, func_name: str) -> str:
-        """Tek fonksiyon icin Markdown dokuman."""
+        """Markdown documentation for a single function."""
         chunk = None
         for ch in self._chunks:
             if ch.get("function_name") == func_name:
@@ -105,7 +105,7 @@ class DocGenerator:
     def _classify_chunks(
         self, chunks: list[Dict[str, Any]]
     ) -> tuple[list[Dict[str, Any]], defaultdict[str, list[Dict[str, Any]]]]:
-        """Chunk'lari sinif ve fonksiyon olarak ayir."""
+        """Chunk'lari cls_name ve function olarak ayir."""
         classes = defaultdict(list)
         functions = []
         for ch in chunks:
@@ -126,7 +126,7 @@ class DocGenerator:
         return ["## Imports\n"] + [f"- `{imp}`" for imp in sorted(all_imports)[:30]] + [""]
 
     def _render_class_section(self, cn: str, cls_chunks: list[Dict[str, Any]]) -> list[str]:
-        """Bir sinifin dokumanini render et."""
+        """A sinifin dokumanini render et."""
         class_def = next((c for c in cls_chunks if c.get("chunk_type") == "class"), None)
         methods = [c for c in cls_chunks if c.get("chunk_type") == "method"]
         result = []
@@ -144,7 +144,7 @@ class DocGenerator:
         return result
 
     def file_doc(self, file_path: str) -> str:
-        """Bir dosyanin tum fonksiyonlari icin dokuman."""
+        """Documentation for all functions in a file."""
         chunks, file_path = self._resolve_file(file_path)
         if not chunks:
             return f"File '{file_path}' not found."
@@ -217,7 +217,7 @@ class DocGenerator:
             ]
         )
 
-        # Public fonksiyonlar (_ ile baslamayanlar)
+        # Public functions (those not starting with _)
         public = [
             (ch.get("function_name", ""), ch)
             for ch in self._chunks
@@ -241,7 +241,7 @@ class DocGenerator:
         return "\n".join(lines)
 
     def save_all(self, output_dir: str = "./docs") -> Dict[str, int]:
-        """Tum dokumanlari diske kaydet.
+        """Tum dokumanlari diske save.
 
         Returns:
             {file: char_count}
@@ -255,7 +255,7 @@ class DocGenerator:
         (out / "INDEX.md").write_text(index_content, encoding="utf-8")
         saved["INDEX.md"] = len(index_content)
 
-        # Her dosya icin
+        # For each file
         for fpath in self._by_file:
             name = Path(fpath).stem
             doc_content = self.file_doc(fpath)
@@ -271,7 +271,7 @@ class DocGenerator:
     # ------------------------------------------------------------------
 
     def _render_function(self, ch: Dict[str, Any], level: int = 2) -> str:
-        """Tek fonksiyonu Markdown olarak render et."""
+        """Tek function Markdown olarak render et."""
         h = "#" * level
         fn = ch.get("function_name", "?")
         sig = ch.get("signature", "")

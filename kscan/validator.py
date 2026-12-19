@@ -4,11 +4,11 @@ Faz 1: Halusinasyon azaltma.
 
 Kontroller:
   1. Syntax validation (AST parse)
-  2. Bug scanner (mevcut 12 kural)
+  2. Bug scanner (mevcut 12 rule)
   3. Davranis koruma (AST karsilastirma)
-  4. Import tamamlik (eksik import tespiti)
+  4. Import tamamlik (missing import tespiti)
 
-Kullanim:
+Usage:
     v = RefactoringValidator()
     result = v.validate(original_code, suggested_code)
     if result["pass_rate"] >= 80:
@@ -44,11 +44,11 @@ class RefactoringValidator:
         """Refaktoring onerisini tum kontrollerden gecir.
 
         Args:
-            original_code: Orijinal fonksiyon kodu.
-            suggested_code: LLM tarafindan onerilen yeni kod.
-            file_imports: Dosyanin import satirlari (eksik import kontrolu icin).
+            original_code: Orijinal function kodu.
+            suggested_code: LLM tarafindan suggested new kod.
+            file_imports: the file's import lines (for the missing-import check).
         """
-        # Import'lari suggested_code'a ekle (validator izole test ettigi icin)
+        # add the imports to suggested_code (the validator tests in isolation)
         if file_imports:
             suggested_code = file_imports + "\n\n" + suggested_code
 
@@ -84,7 +84,7 @@ class RefactoringValidator:
         return results
 
     def validate_batch(self, pairs: List[Dict[str, str]]) -> List[Dict[str, Any]]:
-        """Birden fazla oneriyi toplu dogrula."""
+        """Validate multiple suggestions in bulk."""
         return [self.validate(p["original"], p["suggested"]) for p in pairs]
 
     # ------------------------------------------------------------------
@@ -93,7 +93,7 @@ class RefactoringValidator:
 
     @staticmethod
     def _check_syntax(code: str) -> bool:
-        """AST parse ile syntax kontrolu."""
+        """Syntax check via AST parsing."""
         try:
             ast.parse(code)
             return True
@@ -105,7 +105,7 @@ class RefactoringValidator:
     # ------------------------------------------------------------------
 
     def _run_bug_scanner(self, original_code: str, suggested_code: str) -> bool:
-        """Onerilen kodda orijinalden DAHA FAZLA bug var mi?"""
+        """Does the suggested code have MORE bugs than the original?"""
         try:
             bs = self._get_bug_scanner()
             # Orijinal kodu tara
@@ -118,7 +118,7 @@ class RefactoringValidator:
             }
             orig_bugs = len([b for b in bs._scan_chunk(orig_chunk) if b.get("severity") == "error"])
 
-            # Onerilen kodu tara
+            # Suggested kodu tara
             sugg_chunk = {
                 "text": suggested_code,
                 "file": "_validator_sugg.py",
@@ -128,11 +128,11 @@ class RefactoringValidator:
             }
             sugg_bugs = len([b for b in bs._scan_chunk(sugg_chunk) if b.get("severity") == "error"])
 
-            # Yeni bug sayisi orijinalden fazla olmamali
+            # New bug sayisi orijinalden fazla olmamali
             return sugg_bugs <= orig_bugs
         except Exception as e:
-            logger.warning(f"Bug scanner hatasi: {e}")
-            return True  # Hata durumunda false positive verme
+            logger.warning(f"Bug scanner error: {e}")
+            return True  # Error durumunda false positive verme
 
     # ------------------------------------------------------------------
     # Rule 3: Behavior Preservation
@@ -140,7 +140,7 @@ class RefactoringValidator:
 
     @staticmethod
     def _compare_asts(original: str, suggested: str) -> bool:
-        """AST karsilastirmasi — davranis degisti mi?"""
+        """AST karsilastirmasi — davranis changed mi?"""
         try:
             orig_tree = ast.parse(original)
             sugg_tree = ast.parse(suggested)
@@ -153,18 +153,18 @@ class RefactoringValidator:
         if not orig_funcs or not sugg_funcs:
             return False
 
-        # En az bir fonksiyonun imzasi korunmus mu?
+        # En little a function imzasi korunmus mu?
         for of in orig_funcs:
             for sf in sugg_funcs:
                 if of["name"] == sf["name"]:
-                    # Parametre sayisi ayni mi?
+                    # Parametre sayisi same mi?
                     if len(of["params"]) == len(sf["params"]):
                         return True
         return False
 
     @staticmethod
     def _extract_function_signatures(tree: ast.Module) -> List[Dict[str, Any]]:
-        """AST'ten fonksiyon imzalarini cikar."""
+        """AST'ten function imzalarini cikar."""
         funcs = []
         for node in ast.walk(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -184,23 +184,23 @@ class RefactoringValidator:
 
     @staticmethod
     def _check_imports(original_code: str, suggested_code: str) -> bool:
-        """Onerilen kodda eksik import var mi? Orijinal kodda kullanilan isimleri referans al."""
+        """Suggested kodda missing import var mi? Orijinal kodda used isimleri referans al."""
         try:
             orig_tree = ast.parse(original_code)
             sugg_tree = ast.parse(suggested_code)
         except SyntaxError:
             return False
 
-        # Orijinal kodda kullanilan tum isimleri topla (bunlar zaten import edilmis)
+        # Orijinal kodda used tum isimleri topla (bunlar zaten import edilmis)
         orig_names = set()
         for node in ast.walk(orig_tree):
             if isinstance(node, ast.Name):
                 orig_names.add(node.id)
 
-        # Onerilen kodda kullanilan yeni isimleri bul
+        # Suggested kodda used new isimleri bul
         for node in ast.walk(sugg_tree):
             if isinstance(node, ast.Name) and node.id not in orig_names:
-                # Sadece buyuk harfle baslayan yeni isimler potansiyel eksik import
+                # Only large harfle baslayan new names potansiyel missing import
                 if node.id[0].isupper() and node.id not in _IMPORT_BUILTINS:
                     return False
 

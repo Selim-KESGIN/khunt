@@ -8,7 +8,7 @@ from output_formatter import OutputFormatter
 
 
 def cmd_analyze(args: "argparse.Namespace") -> int:
-    """Cross-analyzer entegre analiz (Faz 2.1)."""
+    """Cross-analyzer entegre analysis (Faz 2.1)."""
 
     fmt = OutputFormatter()
 

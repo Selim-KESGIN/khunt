@@ -1,12 +1,12 @@
 """
 Code-RAG Pro — Prometheus Metrics.
 
-Basit, bagimlilik gerektirmeyen metrik toplama ve /metrics endpoint'i.
+Basit, dependency gerektirmeyen metrik toplama ve /metrics endpoint'i.
 
 Metrikler:
   - code_rag_requests_total       (counter) — Toplam istek
-  - code_rag_errors_total         (counter) — Hata sayisi
-  - code_rag_request_duration_seconds (histogram) — Yanit sureleri
+  - code_rag_errors_total         (counter) — Error sayisi
+  - code_rag_request_duration_seconds (histogram) — Answer sureleri
   - code_rag_index_size            (gauge) — Index boyutu
   - code_rag_cache_hit_rate        (gauge) — Cache hit oran
 """
@@ -104,7 +104,7 @@ class Metrics:
         return "\n".join(lines)
 
     def get_json(self) -> Dict[str, Any]:
-        """JSON formatinda metrikler (dashboard icin)."""
+        """Metrics in JSON format (for the dashboard)."""
         return {
             "uptime_seconds": round(time.time() - self._start_time, 2),
             "total_requests": self._request_count,

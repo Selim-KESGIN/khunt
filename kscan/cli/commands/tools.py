@@ -128,7 +128,7 @@ def register_subparsers(subparsers: Any) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Komut fonksiyonlari
+# Komut functions
 # ---------------------------------------------------------------------------
 
 
@@ -157,12 +157,12 @@ def cmd_clones(args: argparse.Namespace) -> int:
                 )
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def cmd_dataflow(args: argparse.Namespace) -> int:
-    """Veri akis analizi."""
+    """Veri flow analysis."""
     fmt = OutputFormatter()
     try:
 
@@ -182,12 +182,12 @@ def cmd_dataflow(args: argparse.Namespace) -> int:
                 fmt.console.print(f"  → {r.get('source', '?')} → {r.get('sink', '?')} " f"(risk: {r.get('risk', '?')})")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def cmd_cfg(args: argparse.Namespace) -> int:
-    """Akilli CFG analizi."""
+    """Akilli CFG analysis."""
     fmt = OutputFormatter()
     try:
 
@@ -208,12 +208,12 @@ def cmd_cfg(args: argparse.Namespace) -> int:
                 fmt.console.print(f"  🟡 {issue}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def cmd_rules(args: argparse.Namespace) -> int:
-    """Ozel kural motoru."""
+    """Ozel rule motoru."""
     fmt = OutputFormatter()
     try:
 
@@ -233,7 +233,7 @@ def cmd_rules(args: argparse.Namespace) -> int:
                 fmt.console.print(f"  🟡 [{r.get('rule_id', '?')}] {r.get('message', str(r))[:100]}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
@@ -261,12 +261,12 @@ def cmd_owasp(args: argparse.Namespace) -> int:
                 )
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def cmd_resource(args: argparse.Namespace) -> int:
-    """Kaynak analizi."""
+    """Source analysis."""
     fmt = OutputFormatter()
     try:
 
@@ -286,7 +286,7 @@ def cmd_resource(args: argparse.Namespace) -> int:
                 fmt.console.print(f"  🟡 {r.get('file', '?')}: {r.get('issue', r.get('message', ''))[:80]}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
@@ -303,9 +303,7 @@ def cmd_bugscan(args: argparse.Namespace) -> int:
         result: list[dict[str, Any]] | dict[str, Any]
         if args.file:
             if not bs.file_in_metadata(args.file):
-                fmt.print_error(
-                    f"Hedef dosya metadata'da bulunamadi: {args.file} " "(once 'kscan index <proje>' calistirin)"
-                )
+                fmt.print_error(f"Target file metadata'da bulunamadi: {args.file} " "(once 'kscan index <proje>' run)")
                 return 1
             result = bs.scan_file(args.file)
         else:
@@ -327,5 +325,5 @@ def cmd_bugscan(args: argparse.Namespace) -> int:
                 )
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1

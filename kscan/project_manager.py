@@ -1,11 +1,11 @@
 """
 Multi-Project Manager — Faz 16.
-Coklu proje yonetimi, projeler arasi gecis ve karsilastirma.
+Multiple proje yonetimi, projeler between gecis ve karsilastirma.
 
-Her proje icin ayri indeks, metadata ve yapilandirma.
-Global registry uzerinden proje ekleme, silme, gecis.
+A separate index, metadata and configuration per project.
+Global registry uzerinden proje adding, silme, gecis.
 
-Kullanim:
+Usage:
     mgr = ProjectManager()
     mgr.add("my-project", "/path/to/project")
     mgr.switch("my-project")
@@ -27,7 +27,7 @@ REGISTRY_PATH = "./data/projects.json"
 
 @dataclass
 class ProjectInfo:
-    """Bir projenin kayit bilgisi."""
+    """A projenin kayit bilgisi."""
 
     name: str
     path: str
@@ -41,7 +41,7 @@ class ProjectInfo:
 
 
 class ProjectManager:
-    """Coklu proje yonetim sistemi."""
+    """Multiple proje yonetim sistemi."""
 
     def __init__(self, registry_path: str = REGISTRY_PATH) -> None:
         self._registry_path = Path(registry_path)
@@ -82,7 +82,7 @@ class ProjectManager:
         self._registry_path.write_text(json.dumps(data, indent=2, ensure_ascii=False))
 
     def add(self, name: str, path: str, description: str = "") -> Dict[str, Any]:
-        """Yeni proje ekle."""
+        """New proje add."""
         p = Path(path).resolve()
         if not p.exists():
             return {"error": f"Dizin bulunamadi: {path}"}
@@ -110,7 +110,7 @@ class ProjectManager:
         return {"success": True}
 
     def switch(self, name: str) -> Dict[str, Any]:
-        """Aktif projeyi degistir."""
+        """Active projeyi degistir."""
         if name not in self._projects:
             return {"error": f"Proje bulunamadi: {name}"}
         self._current = name
@@ -118,7 +118,7 @@ class ProjectManager:
         return {"success": True, "current": name}
 
     def current(self) -> Optional[ProjectInfo]:
-        """Aktif proje bilgisini dondur."""
+        """Active proje bilgisini dondur."""
         if self._current:
             return self._projects.get(self._current)
         return None
@@ -183,7 +183,7 @@ class ProjectManager:
         """Projeleri karsilastir."""
         targets = names or list(self._projects.keys())
         if len(targets) < 2:
-            return {"error": "Karsilastirma icin en az 2 proje gerekli"}
+            return {"error": "Karsilastirma icin en az 2 proje required"}
 
         result: Dict[str, Any] = {"projects": [], "comparison": {}}
         best_score: float = 0
@@ -217,7 +217,7 @@ class ProjectManager:
         return result
 
     def current_score(self) -> Dict[str, Any]:
-        """Aktif projenin skorunu dondur."""
+        """Active projenin skorunu dondur."""
         info = self.current()
         if not info:
             return {"error": "Aktif proje yok"}

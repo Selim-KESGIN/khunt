@@ -23,7 +23,7 @@ def _xref_where_defined(xref: Any, target: str) -> str:
 def _xref_class(xref: Any, target: str) -> str:
     info = xref.class_hierarchy(target)
     if not info or info.get("method_count", 0) <= 0:
-        return f"'{target}' sinifi bulunamadi."
+        return f"'{target}' cls_name bulunamadi."
     result = f"\nClass: {target}"
     if info.get("base_class"):
         result += f"({info['base_class']})"
@@ -39,7 +39,7 @@ def _xref_class(xref: Any, target: str) -> str:
 def _xref_similar(xref: Any, target: str) -> str:
     sim = xref.find_similar(target, top_k=5)
     if not sim:
-        return f"'{target}' benzeri bulunamadi."
+        return f"'{target}' similar bulunamadi."
     result = f"\n'{target}' benzerleri:\n"
     for s in sim:
         result += f"  [{s['similarity']:.3f}] {s['file']}:{s['start_line']}"

@@ -1,4 +1,4 @@
-"""Code-RAG Pro — CLI Paket Modulu.
+"""Code-RAG Pro — CLI Paket Module.
 
 Komutlar `cli.commands` alt paketinde modullere ayrilmistir.
 """
@@ -7,8 +7,8 @@ from typing import Any, List, Optional
 
 __version__ = "2.0.0"
 
-# Lazy imports — cikarsal importu onlemek icin
-# Fonksiyonlar sadece cagrildiginda yuklenir
+# Lazy imports — to avoid top-level import cost
+# Functions only cagrildiginda loads
 
 
 def create_parser() -> Any:
@@ -25,7 +25,7 @@ def execute_command(args: Any) -> int:
         return handler(args)
     from output_formatter import OutputFormatter
 
-    OutputFormatter().print_error(f"Bilinmeyen komut: {args.command}")
+    OutputFormatter().print_error(f"Unknown komut: {args.command}")
     return 1
 
 

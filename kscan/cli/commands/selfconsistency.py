@@ -5,7 +5,7 @@ Scans compliance with AI coding standards; reports violations with IDs.
 AI Coding Standards (ai-coding-standards.md):
   CODING-001: code reduction        CODING-008: function length
   CODING-002: magic number          CODING-009: parameter count
-  CODING-003: Docstring eksik     CODING-010: Nesting depth
+  CODING-003: Docstring missing     CODING-010: Nesting depth
   CODING-004: missing type hint     CODING-011: file length
   CODING-005: circular import       CODING-012: bare except
   CODING-006: Placeholder kod     CODING-013: time.sleep async
@@ -25,7 +25,7 @@ Review Protocol (code-review-protocol.md):
 Deviation Process:
   DEVIATION-001: unapproved violation    DEVIATION-002: malformed
 
-Kullanim:
+Usage:
     checker = StandardsChecker()
     violations = checker.check_all()
     summary = checker.summary()
@@ -68,7 +68,7 @@ class RuleDefinition:
 
 @dataclass
 class Violation:
-    """Tespit edilen kural ihlali."""
+    """Tespit edilen rule ihlali."""
 
     rule_id: str
     rule_name: str
@@ -180,7 +180,7 @@ def _parse_ast_safe(source: str, file_path: str = "<unknown>") -> Optional[ast.A
     try:
         return ast.parse(source)
     except SyntaxError as e:
-        logger.debug("AST parse hatasi %s: %s", file_path, e)
+        logger.debug("AST parse error %s: %s", file_path, e)
         return None
 
 
@@ -255,7 +255,7 @@ class AIStandardsChecker:
                     )
                 )
         except Exception:
-            logger.debug("DependencyGraph yuklenemedi, circular import kontrolu atlandi")
+            logger.debug("DependencyGraph could not be loaded, circular import kontrolu skipped")
         return violations
 
     def _v(
@@ -420,7 +420,7 @@ class AIStandardsChecker:
                             "CODING-004",
                             fname,
                             node.lineno,  # type: ignore[attr-defined]
-                            f"{prefix}'{node.name}()' type hint eksik: {', '.join(missing)}",  # type: ignore[attr-defined]  # noqa: E501
+                            f"{prefix}'{node.name}()' type hint missing: {', '.join(missing)}",  # type: ignore[attr-defined]  # noqa: E501
                             "add parameter and return type annotations.",
                             function=node.name,  # type: ignore[attr-defined]
                         )
@@ -505,7 +505,7 @@ def _check_placeholder(self, tree: ast.AST, source: str, fname: str) -> List[Vio
             parent_map[id(c)] = p
 
     def find_parent_name(node: ast.AST) -> str:
-        """Node'un parent fonksiyon/class adini bul."""
+        """Node'un parent function/class adini bul."""
         for parent in ast.walk(tree):
             for child in ast.iter_child_nodes(parent):
                 if child != node:
@@ -589,7 +589,7 @@ def _check_placeholder(self, tree: ast.AST, source: str, fname: str) -> List[Vio
 
     PlaceholderVisitor().visit(tree)
 
-    # Tarama: T0D0 / F1XME / H4CK / XXX seklinde placeholder yorum tespiti
+    # Scan: T0D0 / F1XME / H4CK / XXX seklinde placeholder yorum tespiti
     todo_pattern = re.compile(r"#\s*(TODO|FIXME|HACK|XXX)\b", re.IGNORECASE)
     for i, line in enumerate(source_lines, 1):
         if todo_pattern.search(line):
@@ -888,7 +888,7 @@ class ReviewProtocolChecker:
 
 
 class _ConfigFieldCollector:
-    """Config sinifindan alan isimlerini toplayan AST visitor."""
+    """Config sinifindan field isimlerini toplayan AST visitor."""
 
     @staticmethod
     def collect(class_node: ast.ClassDef) -> Set[str]:
@@ -1031,7 +1031,7 @@ class DeviationChecker:
                             severity="WARN",
                             file=str(py_file),
                             line=i + 1,
-                            message=f"DEVIATION eksik alan: {', '.join(missing)} (Kural: {rule_id})",
+                            message=f"DEVIATION missing field: {', '.join(missing)} (Rule: {rule_id})",
                             suggestion="add the Reason, Alternative and Approval fields.",
                         )
                     )
@@ -1288,7 +1288,7 @@ class SecurityChecker:
 class StandardsChecker:
     """Aggregate all coding-rules compliance checks.
 
-    Kullanim:
+    Usage:
         checker = StandardsChecker()
         violations = checker.check_all()
         summary = checker.summary()

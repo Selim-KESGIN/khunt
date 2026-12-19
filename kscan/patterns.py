@@ -3,7 +3,7 @@ Design Pattern Detector — Kod yapisindan tasarim desenlerini tespit eder.
 
 Tespit edilen desenler:
   - Singleton: __init__ kontrolu + class-level instance
-  - Factory: "create" prefix + farkli tipler donduren metod
+  - Factory: "create" prefix + different tipler donduren metod
   - Strategy: abstract base + multiple concrete implementations
   - Observer: subscribe/notify/unsubscribe pattern
   - Decorator: wraps another function, adds behavior
@@ -11,11 +11,11 @@ Tespit edilen desenler:
   - Adapter: wraps external API, translates interface
 
 Anti-pattern tespiti:
-  - God Class: 30+ metod, 1000+ satir
-  - Spaghetti: CC > 25, 300+ satir, 10+ bagimli
-  - Shotgun Surgery: bir degisiklik cok dosyayi etkiliyor
+  - God Class: 30+ metod, 1000+ line
+  - Spaghetti: CC > 25, 300+ line, 10+ bagimli
+  - Shotgun Surgery: a degisiklik many dosyayi etkiliyor
 
-Kullanim:
+Usage:
     pd = PatternDetector()
     pd.load("./data/code_metadata.json")
     patterns = pd.detect()
@@ -37,7 +37,7 @@ class PatternDetector:
     """Tasarim deseni ve anti-desen tespit motoru.
 
     Kod metadata'sini (function_name, class_name, text, complexity,
-    dependencies) analiz ederek yaygin tasarim desenlerini ve
+    dependencies) analysis ederek yaygin tasarim desenlerini ve
     problemli kod yapilarini tespit eder.
     """
 
@@ -55,7 +55,7 @@ class PatternDetector:
             with open(meta_path, "r", encoding="utf-8") as f:
                 self._chunks = json.load(f)
         except Exception as e:
-            logger.error(f"Metadata yuklenemedi: {e}")
+            logger.error(f"Metadata could not be loaded: {e}")
             return False
 
         self._by_class.clear()
@@ -87,7 +87,7 @@ class PatternDetector:
         return results
 
     def _detect_singleton(self) -> List[Dict[str, Any]]:
-        """Singleton: sinif seviyesinde _instance + __new__ veya module-level instance."""
+        """Singleton: class-level _instance + __new__ or a module-level instance."""
         results = []
         for ch in self._chunks:
             if ch.get("chunk_type") != "class":
@@ -119,14 +119,14 @@ class PatternDetector:
         return results
 
     def _detect_factory(self) -> List[Dict[str, Any]]:
-        """Factory: 'create'/'build'/'make' prefix + farkli tipler donduren."""
+        """Factory: 'create'/'build'/'make' prefix + different tipler donduren."""
         results = []
         for ch in self._chunks:
             fn = ch.get("function_name", "")
             if not fn or not any(fn.startswith(p) for p in ("create", "build", "make", "factory")):
                 continue
             text = ch.get("text", "")
-            # Birden fazla class/sinif referansi var mi?
+            # Are there multiple class references?
             class_refs = set(re.findall(r"\b([A-Z][a-zA-Z]+)\(", text))
             if len(class_refs) >= 2:
                 results.append(
@@ -144,12 +144,12 @@ class PatternDetector:
         """Strategy: abstract base class + multiple concrete implementations."""
         results = []
         for cn, chunks in self._by_class.items():
-            # Abstract-like: __init__ olmayan veya abstract metod iceren
+            # Abstract-like: no __init__ or containing abstract methods
             methods = [c.get("function_name", "") for c in chunks if c.get("chunk_type") == "method"]
             if len(methods) < 2:
                 continue
 
-            # Ayni metodu implemente eden baska siniflar var mi?
+            # Same metodu implemente eden other siniflar var mi?
             for method in methods:
                 if method in ("__init__", "__repr__", "__str__", "__del__"):
                     continue  # skip dunder methods, they're not strategy indicators
@@ -170,21 +170,21 @@ class PatternDetector:
                             "evidence": f"Method '{method}' implemented by: {', '.join(implementors[:5])}",
                         }
                     )
-                    break  # bir metod yeterli
+                    break  # a metod enough
         return results[:10]
 
     def _detect_decorator(self) -> List[Dict[str, Any]]:
-        """Decorator: bir fonksiyonu saran ve davranis ekleyen."""
+        """Decorator: a function saran ve davranis ekleyen."""
         results = []
         for ch in self._chunks:
             fn = ch.get("function_name", "")
             if not fn:
                 continue
             text = ch.get("text", "")
-            # Ic ice fonksiyon (wrapper pattern)
+            # Ic ice function (wrapper pattern)
             inner_funcs = re.findall(r"def\s+(wrapper|inner|_wrapped|decorated)", text)
             if inner_funcs:
-                # Disariya inner fonksiyonu donduruyor mu?
+                # Disariya inner function donduruyor mu?
                 if re.search(r"return\s+(wrapper|inner|_wrapped)", text):
                     results.append(
                         {
@@ -256,7 +256,7 @@ class PatternDetector:
     # ------------------------------------------------------------------
 
     def _detect_antipatterns(self) -> List[Dict[str, Any]]:
-        """Kod anti-desenlerini tespit et. Test dosyalari haric."""
+        """Kod anti-desenlerini tespit et. Test files haric."""
         results = []
         results.extend(self._detect_god_class())
         results.extend(self._detect_spaghetti())
@@ -264,13 +264,13 @@ class PatternDetector:
         return results
 
     def _is_test_file(self, fpath: str) -> bool:
-        """Test dosyasi mi? (test_*.py veya */test/* pattern)"""
+        """Is this a test file? (test_*.py or */test/* pattern)"""
         name = Path(fpath).name
         return name.startswith("test_") or "/test" in fpath or "\\test" in fpath
 
     def _detect_god_class(self) -> List[Dict[str, Any]]:
-        """God Class: cok fazla metod/satir/sorumluluk.
-        Gercek God Class esigi: 30+ metod VE 1000+ satir."""
+        """God Class: many fazla metod/line/sorumluluk.
+        Gercek God Class esigi: 30+ metod VE 1000+ line."""
         results = []
         for cn, chunks in self._by_class.items():
             if chunks and self._is_test_file(chunks[0].get("file", "")):
@@ -291,8 +291,8 @@ class PatternDetector:
         return results
 
     def _detect_spaghetti(self) -> List[Dict[str, Any]]:
-        """Spaghetti Code: yuksek CC + uzun + cok bagimli.
-        Gercek esik: CC > 25 VE 300+ satir VE 10+ bagimlilik."""
+        """Spaghetti Code: high CC + long + many bagimli.
+        Gercek esik: CC > 25 VE 300+ line VE 10+ dependency."""
         results = []
         for ch in self._chunks:
             fn = ch.get("function_name", "")
@@ -317,7 +317,7 @@ class PatternDetector:
         return results
 
     def _detect_shotgun_surgery(self) -> List[Dict[str, Any]]:
-        """Shotgun Surgery: bir degisikligin cok dosyayi etkilemesi."""
+        """Shotgun Surgery: a degisikligin many dosyayi etkilemesi."""
         callers_by_file: Dict[str, Set[str]] = defaultdict(set)
         func_names: Dict[str, dict[str, Any]] = {}
         for ch in self._chunks:

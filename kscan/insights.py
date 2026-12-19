@@ -1,13 +1,13 @@
 """
-Code Insights Engine — Kod kalitesi ve hotspot analizi.
-Karmasiklik, bagimlilik, ve etki analizi.
+Code Insights Engine — Kod kalitesi ve hotspot analysis.
+Karmasiklik, dependency, ve impact analysis.
 
 Hotspot = complexity × dependency_count
-  - Yuksek hotspot: cok karmasik VE cok bagimli → riskli kod
-  - Orta hotspot: karmasik VEYA cok bagimli → dikkat edilmeli
-  - Dusuk hotspot: basit ve az bagimli → guvenli
+  - High hotspot: many karmasik VE many bagimli → riskli kod
+  - Medium hotspot: complex OR many dependencies → worth attention
+  - Low hotspot: basit ve little bagimli → guvenli
 
-Kullanim:
+Usage:
     ins = Insights()
     ins.load("./data/code_metadata.json")
     hotspots = ins.hotspots(top_n=10)
@@ -24,13 +24,13 @@ logger = logging.getLogger(__name__)
 
 
 class Insights:
-    """Kod kalitesi ve risk analizi.
+    """Kod kalitesi ve risk analysis.
 
     Metrikler:
       - Hotspot: complexity × (caller_count + import_count)
-      - Coupling: kac farkli dosya/modul ile etkilesim
-      - Churn risk: cok degisen + cok bagimli dosyalar
-      - Cohesion: bir dosyadaki fonksiyonlarin birbiriyle iliskisi
+      - Coupling: kac different file/module ile etkilesim
+      - Churn risk: many degisen + many bagimli files
+      - Cohesion: a dosyadaki functions birbiriyle iliskisi
     """
 
     def __init__(self) -> None:
@@ -58,7 +58,7 @@ class Insights:
             with open(meta_path, "r", encoding="utf-8") as f:
                 self._chunks = json.load(f)
         except Exception as e:
-            logger.error(f"Metadata yuklenemedi: {e}")
+            logger.error(f"Metadata could not be loaded: {e}")
             return False
 
         self._called_by.clear()
@@ -93,10 +93,10 @@ class Insights:
     # ------------------------------------------------------------------
 
     def hotspots(self, top_n: int = 10) -> List[Dict[str, Any]]:
-        """En riskli fonksiyonlari bul.
+        """En riskli functions bul.
 
-        Hotspot skoru = complexity × log(1 + caller_count)
-        Yuksek complexity + cok cagrilan = en riskli.
+        Hotspot score = complexity × log(1 + caller_count)
+        High complexity + many cagrilan = en riskli.
         """
         if not self._loaded:
             return []
@@ -131,7 +131,7 @@ class Insights:
         return scores[:top_n]
 
     def file_hotspots(self, top_n: int = 10) -> List[Dict[str, Any]]:
-        """En riskli dosyalar.
+        """En riskli files.
 
         Dosya hotspot = toplam_complexity × bagimli_dosya_sayisi
         """
@@ -179,7 +179,7 @@ class Insights:
     # ------------------------------------------------------------------
 
     def summary(self) -> Dict[str, Any]:
-        """Proje genel ozet istatistikleri."""
+        """Proje genel summary istatistikleri."""
         if not self._loaded:
             return {}
 
@@ -188,7 +188,7 @@ class Insights:
         total_complexity = sum(ch.get("complexity", 0) for ch in self._chunks)
         avg_complexity = total_complexity / max(total_funcs, 1)
 
-        # En cok kullanilan import'lar
+        # En many used import'lar
         all_imports: Counter[str] = Counter()
         for ch in self._chunks:
             for imp in ch.get("imports", []):
@@ -235,7 +235,7 @@ class Insights:
 
         items = []
 
-        # Yuksek complexity'li fonksiyonlar
+        # High complexity'li functions
         for h in hs[:5]:
             if h["hotspot_score"] > 20:
                 items.append(
@@ -249,7 +249,7 @@ class Insights:
                     }
                 )
 
-        # Cok fazla import eden dosyalar
+        # Many fazla import eden files
         for f in fh[:5]:
             if f["imports"] > 10:
                 items.append(
@@ -262,7 +262,7 @@ class Insights:
                     }
                 )
 
-        # Icerik olarak buyuk dosyalar
+        # Icerik olarak large files
         for f in fh:
             if f["total_lines"] > 500:
                 items.append(
@@ -282,7 +282,7 @@ class Insights:
     # ------------------------------------------------------------------
 
     def uncalled_functions(self, top_n: int = 10) -> List[Dict[str, Any]]:
-        """Hic cagrilmayan public fonksiyonlari bul (olasi olu kod)."""
+        """Find public functions that are never called (possible dead code)."""
         if not self._loaded:
             return []
         results = []
@@ -309,7 +309,7 @@ class Insights:
         return results[:top_n]
 
     def unused_imports(self, top_n: int = 15) -> List[Dict[str, Any]]:
-        """Kullanilmayan import'lari dosya bazinda tespit et."""
+        """Kullanilmayan import'lari file bazinda tespit et."""
         if not self._loaded:
             return []
         # Dosya → tum import'lar + tum metin
@@ -336,7 +336,7 @@ class Insights:
         return results[:top_n]
 
     def docstring_coverage(self) -> Dict[str, Any]:
-        """Public fonksiyonlarda docstring kapsamini raporla."""
+        """Public fonksiyonlarda docstring kapsamini report."""
         if not self._loaded:
             return {}
         total = 0
@@ -386,9 +386,9 @@ class Insights:
 
 
 class TrendAnalyzer:
-    """Complexity trend analizi — zaman icinde komplekslik artiyor mu azaliyor mu?
+    """Complexity trend analysis — is complexity rising or falling over time?
 
-    Kullanim:
+    Usage:
         ta = TrendAnalyzer()
         ta.load("./data/code_metadata.json")
         trend = ta.get_complexity_trend("generate", commits_back=10)
@@ -404,16 +404,16 @@ class TrendAnalyzer:
             with open(meta_path, "r", encoding="utf-8") as f:
                 self._chunks = json.load(f)
         except Exception as e:
-            logger.error(f"Metadata yuklenemedi: {e}")
+            logger.error(f"Metadata could not be loaded: {e}")
             return False
         self._loaded = True
         return True
 
     def get_complexity_trend(self, function_name: str, commits_back: int = 10) -> Dict[str, Any]:
-        """Fonksiyonun son N commit'te complexity trendi.
+        """Function son N commit'te complexity trendi.
 
         Not: Tam git entegrasyonu yoksa, her commit'te complexity simule edilir.
-        Gercek trend icin git_intel entegrasyonu gerekir.
+        Real trends require git_intel integration.
         """
         ch = None
         for c in self._chunks:
@@ -425,11 +425,11 @@ class TrendAnalyzer:
 
         current_cc = ch.get("complexity", 0)
 
-        # Trend tahmini: complexity + bagimlilik sayisi uzerinden
+        # Trend tahmini: complexity + dependency sayisi uzerinden
         dep_count = len(ch.get("dependencies", []))
         import_count = len(ch.get("imports", []))
 
-        # Kompleksite yogunlugu hesapla (satir basina CC)
+        # Kompleksite yogunlugu hesapla (line basina CC)
         lines = max(ch.get("end_line", 0) - ch.get("start_line", 0), 1)
         density = round(current_cc / lines, 3)
 
@@ -446,7 +446,7 @@ class TrendAnalyzer:
         }
 
     def summary_trends(self, top_n: int = 10) -> List[Dict[str, Any]]:
-        """Tum fonksiyonlar icin trend ozeti."""
+        """Trend summary for all functions."""
         seen = set()
         results = []
         for ch in self._chunks:

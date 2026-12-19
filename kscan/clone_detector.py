@@ -3,11 +3,11 @@ Code Clone Detector — Faz 7.
 Kopyala-yapistir kod tespiti, AST ve embedding tabanli.
 
 Clone tipleri:
-  Type 1: Birebir ayni kod (whitespace farki haric)
-  Type 2: Ayni yapi, farkli degisken isimleri
+  Type 1: Birebir same kod (whitespace difference haric)
+  Type 2: Same yapi, different var isimleri
   Semantic: Embedding cosine similarity > 0.95
 
-Kullanim:
+Usage:
     cd = CloneDetector()
     cd.load_metadata("./data/code_metadata.json")
     clones = cd.detect_type1()
@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 
 class CloneDetector:
-    """Cok seviyeli kod klonu tespit motoru."""
+    """Many seviyeli kod klonu tespit motoru."""
 
     def __init__(self) -> None:
         self._chunks: List[Dict[str, Any]] = []
@@ -37,7 +37,7 @@ class CloneDetector:
             with open(meta_path, "r", encoding="utf-8") as f:
                 self._chunks = json.load(f)
         except Exception as e:
-            logger.error(f"Metadata yuklenemedi: {e}")
+            logger.error(f"Metadata could not be loaded: {e}")
             return False
         self._loaded = True
         return True
@@ -48,7 +48,7 @@ class CloneDetector:
 
     @staticmethod
     def _normalize_ws(code: str) -> str:
-        """Whitespace normalize et — tum bosluklari tek bosluga indirge."""
+        """Whitespace normalize et — tum spaces tek bosluga indirge."""
         lines = [item.strip() for item in code.split("\n")]
         return "\n".join(item for item in lines if item)
 
@@ -59,9 +59,9 @@ class CloneDetector:
         return hashlib.sha256(normalized.encode()).hexdigest()
 
     def detect_type1(self, min_lines: int = 5) -> List[Dict[str, Any]]:
-        """Type-1 clone: birebir ayni kod (whitespace normalize edilmis).
+        """Type-1 clone: birebir same kod (whitespace normalize edilmis).
 
-        Returns clone gruplari: ayni hash'e sahip kod parcalari.
+        Returns clone gruplari: same hash'e sahip kod pieces.
         """
         if not self._loaded:
             return []
@@ -106,10 +106,10 @@ class CloneDetector:
 
     @staticmethod
     def _normalize_vars(code: str) -> str:
-        """Degisken/fonksiyon isimlerini jenerik hale getir.
+        """Variable/function isimlerini jenerik hale getir.
 
         Tum identifier'lari sirali olarak VAR_0, VAR_1, ... ile degistir.
-        Boylece ayni yapidaki kodlar ayni hash'i alir.
+        Boylece same yapidaki kodlar same hash'i alir.
         """
         import ast as ast_mod
 
@@ -122,7 +122,7 @@ class CloneDetector:
             def __init__(self) -> None:
                 self.counter = 0
                 self.var_map: Dict[str, str] = {}
-                # Korunacak isimler (builtins, anahtar kelimeler)
+                # Korunacak names (builtins, key words)
                 self.protected = {
                     "print",
                     "len",
@@ -167,7 +167,7 @@ class CloneDetector:
             return code
 
     def detect_type2(self, min_lines: int = 5) -> List[Dict[str, Any]]:
-        """Type-2 clone: ayni yapi, farkli degisken isimleri."""
+        """Type-2 clone: same yapi, different var isimleri."""
         if not self._loaded:
             return []
 
@@ -193,14 +193,14 @@ class CloneDetector:
         clusters = []
         for h, entries in hashes.items():
             if len(entries) >= 2:
-                # Type-1 ile cakismasin diye: en az bir instance'in
-                # gercek kodu farkli olmali (var isimleri farkli)
+                # To avoid overlap with Type-1: the smallest matching instance's
+                # gercek kodu different olmali (var isimleri different)
                 _unique_texts = set(  # noqa: F841
                     self._normalize_ws(ch.get("text", ""))
                     for ch in self._chunks
                     if self._hash_code(ch.get("text", "")) == h
                 )
-                # Eger normalizasyonsuz hash'ler farkliysa → Type 2
+                # If normalizasyonsuz hash'ler farkliysa → Type 2
                 unique_hashes = set(self._hash_code(self._get_chunk_text(e)) for e in entries)
                 clone_type = "Type-2 (structural)" if len(unique_hashes) >= 2 else "Type-1 (identical)"
 
@@ -218,7 +218,7 @@ class CloneDetector:
         return clusters
 
     def _get_chunk_text(self, entry: Dict[str, Any]) -> str:
-        """Metadata'dan bir entry'nin kod metnini bul."""
+        """Metadata'dan a entry'nin kod metnini bul."""
         for ch in self._chunks:
             if ch.get("file") == entry.get("file") and ch.get("start_line") == entry.get("start_line"):
                 return str(ch.get("text", ""))
@@ -229,7 +229,7 @@ class CloneDetector:
     # ------------------------------------------------------------------
 
     def find_semantic_similar(self, func_name: str, top_n: int = 5, threshold: float = 0.8) -> List[Dict[str, Any]]:
-        """Embedding tabanli benzer fonksiyonlari bul.
+        """Embedding tabanli similar functions bul.
 
         Cosine similarity > threshold olanlari dondurur.
         """
@@ -301,11 +301,11 @@ class CloneDetector:
     # ------------------------------------------------------------------
 
     def summary(self) -> Dict[str, Any]:
-        """Clone analizi ozeti."""
+        """Clone analysis summary."""
         type1 = self.detect_type1()
         type2 = self.detect_type2()
 
-        # Type 2'den Type 1 ile cakisanlari temizle
+        # From Type 2, remove entries that overlap with Type 1
         type1_hashes = {c["clone_hash"] for c in type1}
         type2_only = [c for c in type2 if c["clone_hash"] not in type1_hashes]
 

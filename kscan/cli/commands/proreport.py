@@ -20,7 +20,7 @@ def cmd_proreport(args: "argparse.Namespace") -> int:
 
         if args.output:
             saved_path = pr.save(content, args.output)
-            fmt.print_success(f"✅ Rapor kaydedildi: {saved_path}")
+            fmt.print_success(f"✅ Report kaydedildi: {saved_path}")
         else:
             if args.format == "html":
                 # temporary file to open the HTML in a browser

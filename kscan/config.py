@@ -2,7 +2,7 @@
 Code-RAG Pro — central configuration.
 Optimized for the RTX 5090 32 GB VRAM.
 
-Kullanim:
+Usage:
     from config import get_config
     cfg = get_config()
 """
@@ -23,7 +23,7 @@ except ImportError:
 
 
 def _default_embed_model() -> str:
-    """Embedding model yolu: env > yerel dizin (varsa) > HF hub adi (yerel cache)."""
+    """Embedding model yolu: env > yerel dizin (varsa) > HF hub name (yerel cache)."""
     env = os.getenv("EMBEDDER_MODEL")
     if env:
         return env
@@ -35,7 +35,7 @@ def _default_embed_model() -> str:
 class EmbedderConfig:
     """Embedding model ayarlari."""
 
-    # BGE-M3: coklu dil + kod anlama — RTX 5090'da ~3 GB VRAM
+    # BGE-M3: multiple dil + kod anlama — RTX 5090'da ~3 GB VRAM
     model_name: str = _default_embed_model()
     device: str = os.getenv("EMBEDDER_DEVICE", "cuda")
     batch_size: int = int(os.getenv("EMBEDDER_BATCH", "8"))
@@ -47,7 +47,7 @@ class EmbedderConfig:
 class LLMConfig:
     """LLM servis ayarlari — OpenAI-compatible API (llama-cpp, vLLM, Ollama).
 
-    Not: Proje kendi LLM sunucusu baslatmaz. Dismdan baslatilmis bir sunucu kullanir.
+    Not: Proje kendi LLM sunucusu baslatmaz. Dismdan baslatilmis a sunucu uses.
     Default port: 8080
     """
 
@@ -68,7 +68,7 @@ class ChunkConfig:
     max_chunk_lines: int = int(os.getenv("CHUNK_MAX_LINES", "200"))
     min_chunk_lines: int = int(os.getenv("CHUNK_MIN_LINES", "10"))
     overlap_lines: int = int(os.getenv("CHUNK_OVERLAP", "20"))
-    # Hangi dosya uzantilari indexlenecek
+    # Hangi file uzantilari indexlenecek
     extensions: list[str] = field(
         default_factory=lambda: [
             ".py",
@@ -129,13 +129,13 @@ class IndexConfig:
 
     index_path: str = os.getenv("INDEX_PATH", "./data/code_index.faiss")
     metadata_path: str = os.getenv("META_PATH", "./data/code_metadata.json")
-    # FAISS index tipi: "Flat" (kesin) veya "IVF" (hizli, yaklasik)
+    # FAISS index type: "Flat" (exact) or "IVF" (fast, approximate)
     index_type: str = os.getenv("INDEX_TYPE", "Flat")
-    # IVF icin nlist (cluster sayisi)
+    # nlist for IVF (number of clusters)
     ivf_nlist: int = int(os.getenv("IVF_NLIST", "100"))
     # Top-k retrieval
     top_k: int = int(os.getenv("TOP_K", "10"))
-    # Vektor boyutu (BGE-M3 = 1024)
+    # Vector boyutu (BGE-M3 = 1024)
     vector_dim: int = 1024
 
 
@@ -165,12 +165,12 @@ def get_config(reset: bool = False) -> AppConfig:
     """Global config instance (singleton).
 
     Args:
-        reset: True ise mevcut config'i silip yeni bir instance dondurur.
+        reset: True ise mevcut config'i silip new a instance dondurur.
                Testlerde ve config degisikliklerinde kullanilir.
 
     Example:
-        cfg = get_config()           # Normal kullanim
-        cfg = get_config(reset=True) # Testlerde yeni instance
+        cfg = get_config()           # Normal usage
+        cfg = get_config(reset=True) # Testlerde new instance
     """
     global _config
     with _config_lock:

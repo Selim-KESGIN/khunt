@@ -1,14 +1,14 @@
 """
 Data Flow & Taint Analysis — Faz 4.
-AST tabanli veri akisi grafigi ve taint (kirlilik) analizi.
+AST tabanli data flow grafigi ve taint (kirlilik) analysis.
 
-Regex otesine gecerek gercek statik analiz yapar:
-  - Variable tracking: tanimlandi → degisti → kullanildi
+Regex otesine gecerek gercek statik analysis yapar:
+  - Variable tracking: tanimlandi → changed → kullanildi
   - Use-before-def tespiti
-  - Taint flow: kaynak (input, request) → sink (SQL, eval, subprocess)
+  - Taint flow: source (input, request) → sink (SQL, eval, subprocess)
   - Sanitization kontrolu: arada temizleme var mi?
 
-Kullanim:
+Usage:
     df = DataFlowAnalyzer()
     df.analyze(code)
     issues = df.find_taint_flows()
@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class VarDef:
-    """Bir degisken tanimi."""
+    """A var tanimi."""
 
     name: str
     line: int
@@ -35,7 +35,7 @@ class VarDef:
 
 @dataclass
 class VarUse:
-    """Bir degisken kullanimi."""
+    """A var usage."""
 
     name: str
     line: int
@@ -44,7 +44,7 @@ class VarUse:
 
 @dataclass
 class TaintFlow:
-    """Kaynak → Sink taint akisi."""
+    """Source → Sink taint flow."""
 
     source_var: str
     source_line: int
@@ -58,7 +58,7 @@ class TaintFlow:
 
 
 class DataFlowAnalyzer:
-    """AST tabanli veri akisi ve taint analizi."""
+    """AST tabanli data flow ve taint analysis."""
 
     # Taint sources: kullanici/ortamdan gelen veri
     TAINT_SOURCES = {
@@ -76,7 +76,7 @@ class DataFlowAnalyzer:
         "urlopen": "network",
     }
 
-    # Taint sinks: tehlikeli kullanim noktalari
+    # Taint sinks: tehlikeli usage noktalari
     TAINT_SINKS = {
         ".execute(": "sql",
         ".executemany(": "sql",
@@ -95,7 +95,7 @@ class DataFlowAnalyzer:
         "render_template_string(": "template_injection",
     }
 
-    # Sanitizer fonksiyonlar
+    # Sanitizer functions
     SANITIZERS = {
         "escape",
         "quote",
@@ -123,7 +123,7 @@ class DataFlowAnalyzer:
         self._flows: List[TaintFlow] = []
 
     def analyze(self, code: str) -> None:
-        """Kod parcacigini analiz et."""
+        """Kod parcacigini analysis et."""
         try:
             tree = ast.parse(code)
         except SyntaxError:
@@ -141,7 +141,7 @@ class DataFlowAnalyzer:
         self._flows.clear()
 
     def _walk(self, node: ast.AST, scope: Set[str], parent: Optional[ast.AST] = None) -> None:
-        """Rekursif AST yuruyusuyle degisken tanim ve kullanimlarini topla."""
+        """Rekursif AST yuruyusuyle var tanim ve kullanimlarini topla."""
 
         # Assignment: x = ...
         if isinstance(node, ast.Assign):
@@ -171,7 +171,7 @@ class DataFlowAnalyzer:
             self._walk(child, scope, node)
 
     def _handle_assign_target(self, target: ast.AST, value: Optional[ast.AST], lineno: int) -> None:
-        """Atama hedefini isle."""
+        """Assignment hedefini isle."""
         if not isinstance(target, ast.Name):
             return
         name = target.id
@@ -194,7 +194,7 @@ class DataFlowAnalyzer:
         return (is_tainted, is_sanitized)
 
     def _infer_source(self, value: Optional[ast.AST]) -> str:
-        """Atama degerinden kaynak tipini cikar."""
+        """Assignment degerinden source tipini cikar."""
         if isinstance(value, ast.Constant):
             return f"literal:{type(value.value).__name__}"
         if value is None:
@@ -202,7 +202,7 @@ class DataFlowAnalyzer:
         return ""
 
     def _check_taint_call(self, node: ast.Call) -> None:
-        """Fonksiyon cagrisinda taint sink var mi kontrol et."""
+        """Function cagrisinda taint sink var mi kontrol et."""
         call_str = self._call_to_str(node)
         for sink_pattern, sink_type in self.TAINT_SINKS.items():
             if sink_pattern not in call_str:
@@ -234,12 +234,12 @@ class DataFlowAnalyzer:
         )
 
     def _find_flows(self) -> None:
-        """Kullanima dayali ek taint flow'lari bul."""
+        """Usage dayali ek taint flow'lari bul."""
         for var_name in self._taint_vars:
             if var_name in self._sanitized_vars:
                 continue
-            # Bu degisken bir sink'te kullaniliyor mu?
-            # Uses zaten call analizinde ele alindi — burada ek kontrol gerekmez.
+            # Bu var a sink'te kullaniliyor mu?
+            # Uses zaten call analizinde it alindi — here ek kontrol gerekmez.
 
     def _call_to_str(self, node: ast.Call) -> str:
         """AST Call node'unu string temsiline cevir."""
@@ -250,7 +250,7 @@ class DataFlowAnalyzer:
             return ""
 
     def _extract_vars(self, node: ast.AST) -> Set[str]:
-        """AST dugumunden degisken isimlerini cikar."""
+        """AST dugumunden var isimlerini cikar."""
         vars_found: Set[str] = set()
         for child in ast.walk(node):
             if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Load):
@@ -335,7 +335,7 @@ class DataFlowAnalyzer:
 
 
 def analyze_code_security(code: str) -> Dict[str, Any]:
-    """Hizli guvenlik analizi — taint flow'larini dondurur."""
+    """Fast guvenlik analysis — taint flow'larini dondurur."""
     analyzer = DataFlowAnalyzer()
     analyzer.analyze(code)
     return {

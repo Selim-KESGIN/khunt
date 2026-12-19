@@ -2,29 +2,29 @@
 """
 Code-RAG Pro — Unified CLI Entry Point.
 
-Kullanim:
+Usage:
   code-rag index <path>            Kod tabanini indexle
   code-rag search <query>          Kod ara
   code-rag ask <question>          RAG (ara + LLM)
   code-rag xref <cmd> <target>     Cross-reference
-  code-rag graph <cmd> <target>    Bagimlilik grafi
-  code-rag insights <cmd>          Kod analizi
+  code-rag graph <cmd> <target>    Dependency grafi
+  code-rag insights <cmd>          Code analysis
   code-rag review <target>         Kod inceleme
-  code-rag impact <func>           Etki analizi
-  code-rag bugs                    Bug taramasi
+  code-rag impact <func>           Impact analysis
+  code-rag bugs                    Bug scan
   code-rag patterns                Desen tespiti
-  code-rag dashboard               Saglik paneli
-  code-rag refactor <target>       Refactoring onerileri
+  code-rag dashboard               Health dashboard
+  code-rag refactor <target>       Refactoring suggestions
   code-rag testgen <target>        Test uretimi
-  code-rag arch <cmd>              Mimari analizi
+  code-rag arch <cmd>              Architecture analysis
   code-rag brief                   Gunluk brifing
-  code-rag report                  Kapsamli rapor
+  code-rag report                  Kapsamli report
   code-rag server                  API sunucusunu baslat
   code-rag repl                    Interaktif shell
-  code-rag status                  Sistem durumu
+  code-rag status                  Sistem state
   code-rag stats                   Index istatistikleri
-  code-rag history                 Sorgu gecmisi
-  code-rag like <file>             Geri bildirim
+  code-rag history                 Query history
+  code-rag like <file>             Feedback
 """
 
 from cli import main as cli_main

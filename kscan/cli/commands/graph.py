@@ -25,7 +25,7 @@ def _severity_icon(severity: str) -> str:
 
 
 def cmd_graph(args: "argparse.Namespace") -> int:
-    """Bagimlilik grafi komutlari."""
+    """Dependency grafi komutlari."""
     fmt = OutputFormatter()
 
     dg = DepGraph()
@@ -49,18 +49,18 @@ def _graph_calls(dg: Any, args: Any) -> str:
 
 def _graph_top_imports(dg: Any, args: Any) -> str:
     items = dg.most_imported(args.top_n)
-    return "En cok import edilen moduller:\n" + str(dg.format_ranking(items, "module"))
+    return "En many import edilen modules:\n" + str(dg.format_ranking(items, "module"))
 
 
 def _graph_top_calls(dg: Any, args: Any) -> str:
     items = dg.most_called(args.top_n)
-    return "En cok cagrilan fonksiyonlar:\n" + str(dg.format_ranking(items, "function"))
+    return "En many cagrilan functions:\n" + str(dg.format_ranking(items, "function"))
 
 
 def _graph_coupling(dg: Any, args: Any) -> str:
     info = dg.file_coupling(args.target)
     if not info or "function_count" not in info:
-        return f"'{args.target}' bulunamadi veya metadata yuklu degil."
+        return f"'{args.target}' not found or metadata not loaded."
     return (
         f"\n{info['file']}\n"
         f"  Functions: {info['function_count']}\n"

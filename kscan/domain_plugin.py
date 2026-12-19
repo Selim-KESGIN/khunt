@@ -3,13 +3,13 @@ Domain Plugin Framework — Faz 9.
 Moduler, istege bagli domain-spesifik analizor eklenti sistemi.
 
 Her domain plugin'i su arayuzu uygular:
-  - analyze(text) → bulgular
+  - analyze(text) → findings
   - domain_name → string
   - is_enabled() → bool
 
-Plugin'ler yapilandirma dosyasindan yuklenir, istege bagli olarak aktif edilir.
+Plugin'ler yapilandirma dosyasindan loads, istege bagli olarak active edilir.
 
-Kullanim:
+Usage:
     registry = DomainRegistry()
     registry.discover()
     registry.enable("legal")
@@ -25,28 +25,28 @@ logger = logging.getLogger(__name__)
 
 
 class DomainPlugin(ABC):
-    """Domain-spesifik analizor temel sinifi."""
+    """Domain-spesifik analizor temel cls_name."""
 
     @property
     @abstractmethod
     def domain_name(self) -> str:
-        """Domain adi (legal, finance, healthcare, ecommerce...)."""
+        """Domain name (legal, finance, healthcare, ecommerce...)."""
         ...
 
     @property
     @abstractmethod
     def display_name(self) -> str:
-        """Goruntuleme adi."""
+        """Goruntuleme name."""
         ...
 
     @property
     @abstractmethod
     def description(self) -> str:
-        """Plugin aciklamasi."""
+        """Plugin description."""
         ...
 
     def is_enabled(self) -> bool:
-        """Plugin aktif mi? Varsayilan: evet."""
+        """Plugin active mi? Varsayilan: evet."""
         return True
 
     @abstractmethod
@@ -56,7 +56,7 @@ class DomainPlugin(ABC):
         file_path: str = "",
         metadata: Optional[Dict[str, Any]] = None,
     ) -> List[Dict[str, Any]]:
-        """Metni analiz et, bulgulari dondur.
+        """Metni analysis et, findings dondur.
 
         Returns:
             List of findings, each with:
@@ -84,7 +84,7 @@ class DomainRegistry:
         self._enabled: Dict[str, bool] = {}
 
     def register(self, plugin: DomainPlugin) -> None:
-        """Plugin kaydet."""
+        """Plugin save."""
         self._plugins[plugin.domain_name] = plugin
         self._enabled[plugin.domain_name] = plugin.is_enabled()
         logger.info(f"Domain plugin kaydedildi: {plugin.domain_name}")
@@ -95,7 +95,7 @@ class DomainRegistry:
         self._enabled.pop(domain_name, None)
 
     def enable(self, domain_name: str) -> bool:
-        """Plugin'i aktif et."""
+        """Plugin'i active et."""
         if domain_name in self._plugins:
             self._enabled[domain_name] = True
             return True
@@ -124,7 +124,7 @@ class DomainRegistry:
     def analyze(
         self, text: str, file_path: str = "", metadata: Optional[Dict[str, Any]] = None
     ) -> Dict[str, List[Dict[str, Any]]]:
-        """Tum aktif plugin'lerle metni analiz et."""
+        """Tum active plugin'lerle metni analysis et."""
         results: Dict[str, list[Any]] = {}
         for name, plugin in self._plugins.items():
             if self._enabled.get(name, False):
@@ -134,7 +134,7 @@ class DomainRegistry:
         return results
 
     def analyze_all(self, chunks: List[Dict[str, Any]]) -> Dict[str, Any]:
-        """Metadata chunk'larini toplu analiz et."""
+        """Metadata chunk'larini toplu analysis et."""
         all_findings: Dict[str, list[Any]] = {}
         total = 0
 

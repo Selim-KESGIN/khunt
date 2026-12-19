@@ -1,8 +1,8 @@
 """
-RAG Motoru v2 — Hibrit arama + LLM orkestrasyonu.
+RAG Motoru v2 — Hibrit search + LLM orkestrasyonu.
 Incremental indexing, query history, Rich output.
 
-Kullanim:
+Usage:
     engine = RAGEngine()
     engine.index("/path", incremental=True)
     engine.load_index()
@@ -24,9 +24,9 @@ logger = logging.getLogger(__name__)
 
 
 class RAGEngine:
-    """Code-RAG motoru v2. Hibrit arama, LLM orkestrasyonu ve query tracking sunar.
+    """Code-RAG motoru v2. Hibrit search, LLM orkestrasyonu ve query tracking sunar.
 
-    Dependency Injection ile baslangic:
+    Initialization via dependency injection:
         engine = RAGEngine(
             indexer=custom_indexer,
             retriever=custom_retriever,
@@ -45,11 +45,11 @@ class RAGEngine:
         Create a RAGEngine instance.
 
         Args:
-            indexer: CodeIndexer instance (None ise varsayilan olusturulur)
-            retriever: CodeRetriever instance (None ise varsayilan olusturulur)
-            llm: LLMClient instance (None ise varsayilan olusturulur)
-            history: QueryHistory instance (None ise varsayilan olusturulur)
-            fmt: OutputFormatter instance (None ise varsayilan olusturulur)
+            indexer: CodeIndexer instance (None ise varsayilan is created)
+            retriever: CodeRetriever instance (None ise varsayilan is created)
+            llm: LLMClient instance (None ise varsayilan is created)
+            history: QueryHistory instance (None ise varsayilan is created)
+            fmt: OutputFormatter instance (None ise varsayilan is created)
 
         Attributes:
             cfg: configuration object
@@ -66,7 +66,7 @@ class RAGEngine:
         self.history = history or QueryHistory()
         self.fmt = fmt or OutputFormatter()
 
-        # Paylasimli referanslar (DI ile enjekte edilen objelerle uyumlu)
+        # Shared references (compatible with objects injected via DI)
         self.retriever.embedder = self.indexer.embedder
         self.retriever.store = self.indexer.store
         self.retriever.bm25 = self.indexer.bm25
@@ -123,7 +123,7 @@ class RAGEngine:
         Search code snippets.
 
         Args:
-            query: Arama sorgusu
+            query: Search query
             top_k: maximum number of results to return
             method: search method (hybrid, vector, bm25)
             language: Dil filtresi
@@ -211,17 +211,17 @@ class RAGEngine:
 
 
 class EnrichedContext:
-    """RAG icin zenginlestirilmis baglam saglar.
+    """Provides enriched context for RAG.
 
-    Her fonksiyon icin:
-      - Kod parcasi
+    For each function:
+      - Kod piece
       - Test coverage bilgisi
-      - Churn (degisim sikligi)
+      - Churn (change sikligi)
       - Author deneyimi
       - Bug gecmisi
       - Complexity trendi
 
-    Kullanim:
+    Usage:
         ec = EnrichedContext()
         ctx = ec.get_enriched_context("generate")
     """
@@ -232,7 +232,7 @@ class EnrichedContext:
         self._initialized = True
 
     def get_enriched_context(self, function_name: str) -> Dict[str, Any]:
-        """Bir fonksiyon icin tum zengin baglami topla."""
+        """Collect all rich context for a function."""
         context: Dict[str, Any] = {"function": function_name}
 
         # 1. Kod
@@ -340,5 +340,5 @@ class EnrichedContext:
         return context
 
     def get_enriched_summary(self, function_names: List[str]) -> List[Dict[str, Any]]:
-        """Birden fazla fonksiyon icin zengin baglam ozeti."""
+        """Rich context summary for multiple functions."""
         return [self.get_enriched_context(fn) for fn in function_names]

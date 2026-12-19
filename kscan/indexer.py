@@ -2,10 +2,10 @@
 Code indexing module v2.
 AST-bazli Python parser + regex fallback + incremental + BM25.
 
-Kullanim:
+Usage:
     indexer = CodeIndexer()
     indexer.index("/path")                 # Tam index
-    indexer.index("/path", incremental=True)  # Sadece degisenler
+    indexer.index("/path", incremental=True)  # Only degisenler
 """
 
 import json
@@ -27,8 +27,8 @@ from vector_store import VectorStore
 
 logger = logging.getLogger(__name__)
 
-# Regex chunker (AST olmayan diller icin) — code_parser.py'dan import
-# edilemiyorsa burada tanimla
+# Regex chunker (for non-AST languages) — imported from code_parser.py
+# edilemiyorsa here tanimla
 try:
     from code_parser import CodeParser as _Parser
 except ImportError:
@@ -36,7 +36,7 @@ except ImportError:
 
 
 class CodeIndexer:
-    """Kod tabanini tarar, chunk'lar, embed eder ve tum index'lere ekler."""
+    """Kod tabanini scans, chunk'lar, embed eder ve tum index'lere adds."""
 
     HASH_CACHE_PATH = "./data/file_hashes.json"
 
@@ -65,8 +65,8 @@ class CodeIndexer:
             root_dir: Indexlenecek dizin
             glob_pattern: Dosya filtresi (opsiyonel)
             batch_size: Embed batch boyutu
-            incremental: True ise sadece degisen dosyalar
-            parallel: True ise multiprocessing ile paralel indexleme
+            incremental: True ise only degisen files
+            parallel: if True, index in parallel with multiprocessing
             num_workers: Paralel isci sayisi
 
         Returns:
@@ -81,19 +81,19 @@ class CodeIndexer:
         if incremental:
             self._load_existing_index()
         else:
-            # Tam index: bellek ici durumu sifirla. Ayni instance'da art arda
+            # Tam index: bellek ici state sifirla. Same instance'da art arda
             # index() cagrisinda (watch/SDK/cift index) BM25 ve store metadata
-            # birikir -> duplicate chunk'lari diske yazar.
+            # birikir -> duplicate chunk'lari diske author.
             self.bm25 = BM25Index()
             self.store = VectorStore()
 
         hash_cache = self._load_hash_cache() if incremental else {}
         logger.info(f"Indexleme basladi: {root}" + (" [incremental]" if incremental else ""))
-        # sorted: rglob sirasi dosya sistemine bagli (scandir) — metadata JSON'unun
-        # byte-deterministik kalmasi (cache anahtari) icin dosya listesi siralaniyor
-        # (23-10 10:20 dogrulandi: sirasiz walk'ta hash run'lara gore degisti)
+        # sorted: rglob order file sistemine bagli (scandir) — metadata JSON'unun
+        # the file list is sorted to stay byte-deterministic (cache key)
+        # (23-10 10:20 dogrulandi: sirasiz walk'ta hash run'lara gore changed)
         all_files = sorted(self._walk_files(root, glob_pattern))
-        logger.info(f"Bulunan dosya: {len(all_files)}")
+        logger.info(f"Bulunan file: {len(all_files)}")
 
         files_to_index, files_skipped = self._filter_changed_files(all_files, hash_cache, incremental)
 
@@ -127,11 +127,11 @@ class CodeIndexer:
         }
 
     def _persist_bm25_if_needed(self) -> None:
-        """LLM'siz mod: vektor katmani kapaliysa BM25'i diske kalici kilar.
+        """LLM'siz mod: vector katmani kapaliysa BM25'i diske kalici kilar.
 
-        _index None ise hic vektor yazilmamistir; metadatasiyla BM25
+        If _index is None, no vectors were written; with its metadata, BM25
         standart yola (retriever'in _try_load_bm25 path'i) kaydedilmezse
-        hic arama katmani kalmaz.
+        leaves no search layer behind.
         """
         if self.store._index is not None or self.bm25.doc_count == 0:
             return
@@ -143,8 +143,8 @@ class CodeIndexer:
         self.bm25.save(bm25_path)
         logger.info(f"BM25 kalici kildi (BM25-only mod): {bm25_path}")
 
-        # Metadata JSON da doldurulur: BugScanner / AnalyzerContext / PDF rapor
-        # metadata uzerinden calisir. LLM'siz modda bos metadata = sessiz 0 sonuc.
+        # Metadata JSON da doldurulur: BugScanner / AnalyzerContext / PDF report
+        # metadata uzerinden calisir. LLM'siz modda empty metadata = sessiz 0 sonuc.
         meta_path = self.cfg.index.metadata_path
         os.makedirs(os.path.dirname(meta_path) or ".", exist_ok=True)
         metadatas = [self.bm25.get_metadata(i) for i in range(self.bm25.doc_count)]
@@ -165,7 +165,7 @@ class CodeIndexer:
             root_dir: Indexlenecek dizin
             glob_pattern: Dosya filtresi (opsiyonel)
             batch_size: Embed batch boyutu
-            incremental: True ise sadece degisen dosyalar
+            incremental: True ise only degisen files
 
         Returns:
             Indexleme sonucu dict
@@ -198,7 +198,7 @@ class CodeIndexer:
             except FileNotFoundError:
                 logger.debug("BM25 index file not found, will rebuild")
             except Exception as e:
-                logger.warning(f"Mevcut index yuklenirken hata: {e}")
+                logger.warning(f"Mevcut index yuklenirken error: {e}")
 
     def _filter_changed_files(
         self,
@@ -206,7 +206,7 @@ class CodeIndexer:
         hash_cache: Dict[str, str],
         incremental: bool,
     ) -> Tuple[list[Path], int]:
-        """Degisen dosyalari bul, degismeyenleri atla."""
+        """Degisen files bul, degismeyenleri skip."""
         files_to_index = []
         files_skipped = 0
         for fp in all_files:
@@ -217,7 +217,7 @@ class CodeIndexer:
                 continue
             files_to_index.append(fp)
         if incremental:
-            logger.info(f"Incremental: {len(files_to_index)} degisen, {files_skipped} atlandi")
+            logger.info(f"Incremental: {len(files_to_index)} degisen, {files_skipped} skipped")
         return files_to_index, files_skipped
 
     def _process_files_in_batches(
@@ -258,11 +258,11 @@ class CodeIndexer:
         errors: List[str],
         num_workers: int = 4,
     ) -> Tuple[int, int]:
-        """Dosyalari multiprocessing ile paralel isle ve embed et."""
+        """Process and embed files in parallel with multiprocessing."""
         from concurrent.futures import ProcessPoolExecutor, as_completed
 
         def _parse_file(file_path: Path) -> Tuple[List[Dict[str, Any]], Optional[str]]:
-            """Bir dosyayi parse et (ayri surec icin)."""
+            """Parse a single file (for a separate process)."""
             try:
                 from code_parser import CodeParser
 
@@ -280,7 +280,7 @@ class CodeIndexer:
         chunk_batch: list[Dict[str, Any]] = []
         texts_batch: list[str] = []
 
-        logger.info(f"  Paralel indexleme: {num_workers} isci ile {len(files_to_index)} dosya")
+        logger.info(f"  parallel indexing: {len(files_to_index)} files with {num_workers} workers")
 
         with ProcessPoolExecutor(max_workers=num_workers) as executor:
             futures = {executor.submit(_parse_file, Path(fp)): fp for fp in files_to_index}
@@ -315,16 +315,16 @@ class CodeIndexer:
         return files_processed, chunks_total
 
     def _embed_and_store(self, texts: List[str], metadatas: List[Dict[str, Any]]) -> None:
-        # BM25 vektor katmanindan bagimsiz: her zaman doldurulur (LLM'siz mod da calisir).
+        # BM25 vector katmanindan independent: her zaman doldurulur (LLM'siz mod da calisir).
         self.bm25.add(metadatas)
         try:
             vectors = self.embedder.encode_code(texts)
             self.store.add(vectors, metadatas)
         except (RuntimeError, ImportError) as e:
-            # GPU / LLM_DISABLED / model / paket hatasi (orn. ST 3.14 circular import):
-            # vektor yari kapali, BM25-only devam. Beklenen durum; her batch'te
+            # GPU / LLM_DISABLED / model / paket error (orn. ST 3.14 circular import):
+            # vector yari closed, BM25-only devam. Beklenen state; her batch'te
             # tekrarlanir -> debug (A4 ruhu).
-            logger.debug(f"Vektor katmani kapali (BM25-only devam): {e}")
+            logger.debug(f"Vector katmani closed (BM25-only devam): {e}")
 
     def _load_hash_cache(self) -> Dict[str, str]:
         try:
@@ -416,7 +416,7 @@ class CodeIndexer:
 
     def refresh(self) -> None:
         """Reload index from disk and rebuild BM25."""
-        """Diskten tekrar yukle ve BM25'i yeniden olustur."""
+        """Diskten tekrar yukle ve BM25'i again create."""
         self.store.load()
         if self.store.count > 0:
             import json

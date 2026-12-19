@@ -7,7 +7,7 @@ from output_formatter import OutputFormatter
 
 
 def cmd_dashboard(args: "argparse.Namespace") -> int:
-    """Proje saglik dashboardunu gosterir."""
+    """Proje health dashboardunu shows."""
 
     fmt = OutputFormatter()
 

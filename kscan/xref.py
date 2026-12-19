@@ -1,16 +1,16 @@
 """
-Cross-Reference Engine — "Bu fonksiyonu kim cagiriyor?"
-AST metadata'sini kullanarak kod iliskilerini analiz eder.
+Cross-Reference Engine — "Bu function kim cagiriyor?"
+AST metadata'sini kullanarak kod iliskilerini analysis eder.
 
-Sorgular:
-  - who_calls(func_name)    → Bu fonksiyonu cagiran tum fonksiyonlar
-  - who_imports(module)     → Bu modulu import eden dosyalar
+Queries:
+  - who_calls(func_name)    → Bu function caller tum functions
+  - who_imports(module)     → Bu module import eden files
   - where_defined(name)     → Bu sembol nerede tanimlanmis?
   - class_hierarchy(cls)    → Sinif hiyerarsisi
-  - call_graph(func_name)   → Bu fonksiyonun cagri grafi
-  - find_similar(func_name) → Benzer fonksiyonlar (semantic)
+  - call_graph(func_name)   → Bu function call grafi
+  - find_similar(func_name) → Similar functions (semantic)
 
-Kullanim:
+Usage:
     xref = CrossReference()
     xref.load()  # Index'teki tum metadata'yi yukle
     results = xref.who_calls("generate")
@@ -26,13 +26,13 @@ logger = logging.getLogger(__name__)
 
 
 class CrossReference:
-    """Kod capraz-referans analiz motoru.
+    """Kod capraz-referans analysis motoru.
 
     Tum chunk'lardaki AST metadata'sini (imports, dependencies,
     function_name, class_name) kullanarak kod iliskilerini
-    cozumler.
+    solutions.
 
-    Kullanim:
+    Usage:
         xref = CrossReference()
         xref.load("./data/code_metadata.json")
         callers = xref.who_calls("generate")
@@ -60,7 +60,7 @@ class CrossReference:
             with open(meta_path, "r", encoding="utf-8") as f:
                 self._chunks = json.load(f)
         except Exception as e:
-            logger.error(f"Metadata yuklenemedi: {meta_path} — {e}")
+            logger.error(f"Metadata could not be loaded: {meta_path} — {e}")
             return False
 
         # Index'le
@@ -82,9 +82,9 @@ class CrossReference:
         self._loaded = True
         logger.info(
             f"XRef yuklendi: {len(self._chunks)} chunk, "
-            f"{len(self._by_function)} fonksiyon, "
-            f"{len(self._by_class)} sinif, "
-            f"{len(self._by_file)} dosya"
+            f"{len(self._by_function)} function, "
+            f"{len(self._by_class)} cls_name, "
+            f"{len(self._by_file)} file"
         )
         return True
 
@@ -93,15 +93,15 @@ class CrossReference:
     # ------------------------------------------------------------------
 
     def who_calls(self, func_name: str) -> List[Dict[str, Any]]:
-        """Bu fonksiyonu dogrudan cagiran tum fonksiyonlari bul.
+        """Bu function dogrudan caller tum functions bul.
 
-        `dependencies` alaninda func_name gecen tum chunk'lari dondurur.
+        `dependencies` field func_name gecen tum chunk'lari dondurur.
 
         Args:
-            func_name: Aranan fonksiyon adi.
+            func_name: Searched function name.
 
         Returns:
-            Her biri {file, function_name, start_line, ...} olan liste.
+            A list where each entry has {file, function_name, start_line, ...}.
         """
         if not self._loaded:
             return []
@@ -113,13 +113,13 @@ class CrossReference:
         return self._deduplicate(results)
 
     def who_imports(self, module_name: str) -> List[Dict[str, Any]]:
-        """Bu modulu import eden tum dosyalari/fonksiyonlari bul.
+        """Bu module import eden tum files/functions bul.
 
         Args:
-            module_name: Modul adi ("openai", "numpy", "torch").
+            module_name: Module name ("openai", "numpy", "torch").
 
         Returns:
-            Her biri {file, imports, ...} olan liste.
+            A list where each entry has {file, imports, ...}.
         """
         if not self._loaded:
             return []
@@ -131,10 +131,10 @@ class CrossReference:
         return self._deduplicate(results)
 
     def where_defined(self, name: str) -> List[Dict[str, Any]]:
-        """Bu fonksiyon veya sinif nerede tanimlanmis?
+        """Where is this function or class defined?
 
         Args:
-            name: Fonksiyon veya sinif adi.
+            name: the function or class name.
 
         Returns:
             Tanimlandigi chunk listesi.
@@ -142,7 +142,7 @@ class CrossReference:
         if not self._loaded:
             return []
         results = []
-        # Fonksiyon olarak ara
+        # Function olarak ara
         for ch in self._by_function.get(name, []):
             results.append(self._summarize(ch))
         # Sinif olarak ara
@@ -152,10 +152,10 @@ class CrossReference:
         return self._deduplicate(results)
 
     def class_hierarchy(self, class_name: str) -> Dict[str, Any]:
-        """Sinifin metodlarini ve hiyerarsisini goster.
+        """Sinifin metodlarini ve hiyerarsisini show.
 
         Args:
-            class_name: Sinif adi.
+            class_name: Sinif name.
 
         Returns:
             {class_name, file, methods: [...], base_classes: [...]}
@@ -199,10 +199,10 @@ class CrossReference:
         }
 
     def call_graph(self, func_name: str, depth: int = 2) -> Dict[str, Any]:
-        """Bir fonksiyonun cagri grafini cikar (recursive, sinirli derinlik).
+        """A function call grafini cikar (recursive, sinirli derinlik).
 
         Args:
-            func_name: Baslangic fonksiyonu.
+            func_name: Baslangic function.
             depth: Maksimum derinlik.
 
         Returns:
@@ -236,16 +236,16 @@ class CrossReference:
         return result
 
     def find_similar(self, func_name: str, top_k: int = 5) -> List[Dict[str, Any]]:
-        """Ayni bagimliliklari paylasan benzer fonksiyonlari bul.
+        """Same bagimliliklari paylasan similar functions bul.
 
         Jaccard similarity: paylasilan dependencies / tum dependencies.
 
         Args:
-            func_name: Referans fonksiyon.
+            func_name: Referans function.
             top_k: Sonuc sayisi.
 
         Returns:
-            Benzer fonksiyon listesi (Jaccard skoruyla).
+            Similar function listesi (Jaccard skoruyla).
         """
         if not self._loaded:
             return []
@@ -285,7 +285,7 @@ class CrossReference:
         if not callers:
             return f"'{func_name}' hicbir yerde cagrilmiyor."
 
-        lines = [f"\n'{func_name}' — {len(callers)} cagiran:"]
+        lines = [f"\n'{func_name}' — {len(callers)} caller:"]
         for i, c in enumerate(callers, 1):
             loc = f"{c['file']}:{c['start_line']}"
             fn = c.get("function_name", "(top-level)")
@@ -304,7 +304,7 @@ class CrossReference:
         for imp in importers:
             by_file[imp["file"]].append(imp)
 
-        lines = [f"\n'{module_name}' — {len(importers)} referans, {len(by_file)} dosya:"]
+        lines = [f"\n'{module_name}' — {len(importers)} referans, {len(by_file)} file:"]
         for fpath, refs in by_file.items():
             fns = [r.get("function_name", "(top)") for r in refs]
             lines.append(f"  {fpath}: {', '.join(fns[:5])}")
@@ -315,7 +315,7 @@ class CrossReference:
     # ------------------------------------------------------------------
 
     def _summarize(self, ch: Dict[str, Any]) -> Dict[str, Any]:
-        """Bir chunk'in ozetini cikar."""
+        """A chunk'in ozetini cikar."""
         return {
             "file": ch.get("file", "?"),
             "start_line": ch.get("start_line", 0),
@@ -332,7 +332,7 @@ class CrossReference:
         }
 
     def _deduplicate(self, results: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """Ayni fonksiyon + dosya'ya gore tekrarlari temizle."""
+        """Same function + file'ya gore tekrarlari temizle."""
         seen: Set[Tuple[str, int]] = set()
         unique = []
         for r in results:

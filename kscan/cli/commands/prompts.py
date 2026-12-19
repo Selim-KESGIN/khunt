@@ -7,7 +7,7 @@ from prompt_engine import PromptEngine
 
 
 def cmd_prompts(args: "argparse.Namespace") -> int:
-    """LLM prompt sablon yoneticisi."""
+    """LLM prompt sablon manager."""
 
     fmt = OutputFormatter()
     try:
@@ -21,7 +21,7 @@ def cmd_prompts(args: "argparse.Namespace") -> int:
                 tmpl = pe.get_template(t)
                 if tmpl:
                     desc = getattr(tmpl, "description", tmpl.name)
-                    fmt.console.print(f"  [cyan]{t}[/cyan] — {desc[:80] if desc else '(aciklama yok)'}")
+                    fmt.console.print(f"  [cyan]{t}[/cyan] — {desc[:80] if desc else '(description none)'}")
             return 0
 
         if args.show:
@@ -34,8 +34,8 @@ def cmd_prompts(args: "argparse.Namespace") -> int:
             fmt.console.print(f"\n  {tmpl.user_template[:500]}")
             return 0
 
-        fmt.print_warning("Kullanim: prompts --list | --show <name>")
+        fmt.print_warning("Usage: prompts --list | --show <name>")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1

@@ -8,7 +8,7 @@ from rule_chain import RuleChainEngine
 
 
 def cmd_chain(args: "argparse.Namespace") -> int:
-    """Kural zinciri degerlendirmesi (Faz 2.2)."""
+    """Rule chain degerlendirmesi (Faz 2.2)."""
 
     fmt = OutputFormatter()
 

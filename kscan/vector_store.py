@@ -1,8 +1,8 @@
 """
-FAISS tabanli in-memory vektor store + metadata yonetimi.
+FAISS tabanli in-memory vector store + metadata yonetimi.
 Disk kaliciligi: index + metadata JSON olarak saklanir.
 
-Kullanim:
+Usage:
     store = VectorStore()
     store.add(vectors, metadatas)
     results = store.search(query_vector, top_k=10)
@@ -28,14 +28,14 @@ logger = logging.getLogger(__name__)
 
 
 class VectorStore:
-    """FAISS tabanli bellek-ici vektor deposu.
+    """FAISS tabanli bellek-ici vector deposu.
 
-    RTX 5090'da: GPU FAISS ~10x daha hizli arama.
+    On the RTX 5090: GPU FAISS searches ~10x faster.
     CPU FAISS fallback: otomatik.
 
     Disk kaliciligi:
         - .faiss dosyasi: FAISS binary index
-        - .json dosyasi: metadata (dosya yolu, chunk metni, satir numarasi)
+        - .json dosyasi: metadata (file yolu, chunk metni, line numarasi)
     """
 
     def __init__(self) -> None:
@@ -52,18 +52,18 @@ class VectorStore:
     _IVF_AUTO_THRESHOLD = 10_000  # automatic flat->IVF switch threshold
 
     def _create_index(self, dim: int, force_ivf: bool = False) -> None:
-        """FAISS index olustur (Flat veya IVF).
+        """Create a FAISS index (Flat or IVF).
 
         Args:
-            dim: Vektor boyutu.
+            dim: Vector boyutu.
             force_ivf: True ise IVF kullan (auto threshold'a ragmen).
         """
         try:
             import faiss
         except ImportError:
             raise ImportError(
-                "faiss kurulu degil. Kurun: pip install faiss-gpu  (GPU icin)\n"
-                "veya: pip install faiss-cpu  (CPU fallback)"
+                "faiss is not installed. Install it: pip install faiss-gpu  (for GPU)\n"
+                "or: pip install faiss-cpu  (CPU fallback)"
             )
 
         use_ivf = force_ivf or self.cfg.index_type == "IVF"
@@ -103,25 +103,25 @@ class VectorStore:
         """Convert the flat index to IVF (requires a rebuild).
 
         Args:
-            dim: Vektor boyutu.
+            dim: Vector boyutu.
         """
         if self._index is None:
             return
         ntotal = self._index.ntotal
-        logger.info(f"FAISS: Flat -> IVF upgrade ({ntotal} vektor)")
+        logger.info(f"FAISS: Flat -> IVF upgrade ({ntotal} vector)")
         self._create_index(dim, force_ivf=True)
 
     def add(self, vectors: np.ndarray, metadatas: List[Dict[str, Any]]) -> int:
-        """Vektorleri ve metadata'lari ekle.
+        """Vektorleri ve metadata'lari add.
 
         Args:
             vectors: (N, D) float32 numpy array.
             metadatas: N adet metadata sozlugu.
-                Her biri: {file, chunk_idx, start_line, end_line,
+                Each entry: {file, chunk_idx, start_line, end_line,
                            language, function_name, class_name, text}
 
         Returns:
-            int: Toplam vektor sayisi.
+            int: Toplam vector sayisi.
         """
         vectors = np.asarray(vectors, dtype=np.float32)
 
@@ -130,7 +130,7 @@ class VectorStore:
 
         # IVF ise egit (ilk sefer)
         if self._index is not None and hasattr(self._index, "is_trained") and not self._index.is_trained:
-            logger.info(f"FAISS IVF egitiliyor: {vectors.shape[0]} vektor")
+            logger.info(f"FAISS IVF egitiliyor: {vectors.shape[0]} vector")
             self._index.train(vectors)
 
         if self._index is not None:
@@ -143,7 +143,7 @@ class VectorStore:
         """En yakin vektorleri ara.
 
         Args:
-            query_vector: (D,) float32 sorgu vektoru.
+            query_vector: (D,) float32 query vector.
             top_k: Donulecek sonuc sayisi.
 
         Returns:
@@ -167,7 +167,7 @@ class VectorStore:
             meta["score"] = float(score)
             results.append(meta)
 
-        logger.debug(f"Arama: {len(results)} sonuc, {elapsed:.1f}ms")
+        logger.debug(f"Search: {len(results)} sonuc, {elapsed:.1f}ms")
         return results
 
     # ------------------------------------------------------------------
@@ -175,10 +175,10 @@ class VectorStore:
     # ------------------------------------------------------------------
 
     def save(self, index_path: Optional[str] = None, meta_path: Optional[str] = None) -> None:
-        """Index ve metadata'yi diske kaydet."""
-        # FAISS index (vektor yoksa dosya yazilmasin: LLM'siz modda _index None kalir)
+        """Index ve metadata'yi diske save."""
+        # FAISS index (vector yoksa file yazilmasin: LLM'siz modda _index None kalir)
         if self._index is None:
-            logger.info("FAISS yazilmedi: vektor yok (BM25-only mod)")
+            logger.info("FAISS yazilmedi: vector none (BM25-only mod)")
         else:
             self._save_faiss(index_path)
 
@@ -188,11 +188,11 @@ class VectorStore:
         return
 
     def _save_faiss(self, index_path: Optional[str] = None) -> None:
-        """FAISS index'i diska yazar (filelock ile)."""
+        """Write the FAISS index to disk (with filelock)."""
         try:
             import faiss
         except ImportError:
-            logger.error("faiss kurulu degil, kaydedilemedi")
+            logger.error("faiss is not installed, could not save")
             return
 
         ip = index_path or self.cfg.index_path
@@ -207,10 +207,10 @@ class VectorStore:
                 faiss.write_index(cpu_index, str(ip))  # type: ignore[arg-type]
         else:
             faiss.write_index(cpu_index, str(ip))  # type: ignore[arg-type]
-        logger.info(f"FAISS index kaydedildi: {ip} ({self._index.ntotal if self._index is not None else 0} vektor)")
+        logger.info(f"FAISS index kaydedildi: {ip} ({self._index.ntotal if self._index is not None else 0} vector)")
 
     def _save_metadata(self, meta_path: Optional[str] = None) -> None:
-        """Metadata JSON'u diska yazar (filelock ile)."""
+        """Write the metadata JSON to disk (with filelock)."""
         mp = meta_path or self.cfg.metadata_path
         Path(mp).parent.mkdir(parents=True, exist_ok=True)
         if filelock:
@@ -232,22 +232,22 @@ class VectorStore:
         try:
             import faiss
         except ImportError:
-            logger.error("faiss kurulu degil, yuklenemedi")
+            logger.error("faiss is not installed, could not be loaded")
             return False
 
         ip = index_path or self.cfg.index_path
         mp = meta_path or self.cfg.metadata_path
 
         if not Path(ip).exists():
-            # LLM'siz/BM25-only modda bu normal durumdur; durum 'status' komutu gosterir.
-            logger.debug(f"FAISS index dosyasi yok (BM25-only modda normal): {ip}")
+            # LLM'siz/BM25-only modda bu normal durumdur; state 'status' komutu shows.
+            logger.debug(f"FAISS index dosyasi none (BM25-only modda normal): {ip}")
             return False
 
         self._index = faiss.read_index(str(ip))
         if self._index is None:
-            logger.warning(f"FAISS dosyasi gecersiz veya bos: {ip} (vektor katmani kapali)")
+            logger.warning(f"FAISS file is invalid or empty: {ip} (vector layer closed)")
             return False
-        logger.info(f"FAISS index yuklendi: {ip} ({self._index.ntotal} vektor)")
+        logger.info(f"FAISS index yuklendi: {ip} ({self._index.ntotal} vector)")
 
         # GPU'ya tasi
         try:

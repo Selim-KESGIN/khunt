@@ -1,0 +1,276 @@
+kscan/advisor.py:116|return "Metadata yuklu degil."
+kscan/advisor.py:189|"""Fast JSON summary (CI icin)."""
+kscan/ai_interpreter.py:3|Ham JSON raporlarini LLM ile yorumlayarak manager summary,
+kscan/ai_interpreter.py:10|1. Executive Summary — manager icin tek sayfa summary + health note
+kscan/ai_interpreter.py:11|2. Hidden Killers — low severity'li ama production'da sistemi cokertecek riskler
+kscan/ai_interpreter.py:100|"""Ham analizor raporlarini LLM ile yorumlayan akilli katman.
+kscan/ai_interpreter.py:209|"""LLM context window'a sigmasi icin report summarize."""
+kscan/ai_interpreter.py:333|"""LLM yoksa veya error verirse rule-tabanli yorum."""
+kscan/analyzer_context.py:5|Her function icin zengin context:
+kscan/analyzer_context.py:80|self.project_path = project_path  # git_intel: repo Target projede searched (CWD degil)
+kscan/analyzer_context.py:248|"""Tek function icin tum analizorleri run."""
+kscan/api_auth.py:21|- generate_jwt_token() ile token uret
+kscan/api_auth.py:22|- JWT_SECRET ortam var ile imzalanir
+kscan/api_auth.py:49|# Varsayilan API key — ortam degiskeninden veya sabit
+kscan/api_auth.py:61|# Per-endpoint rate limits (daha hassas kontrol)
+kscan/api_auth.py:228|"""API key dogrula (endpoint decorator icin)."""
+kscan/api_auth.py:308|Token string veya None.
+kscan/api_auth.py:388|True if token kara listedeyse, False degilde.
+kscan/architect.py:231|# Her katman icin blok
+kscan/autodoc.py:32|Her function icin:
+kscan/autodoc.py:40|Dosya icin:
+kscan/autodoc.py:85|"""Tek function icin Markdown dokuman."""
+kscan/autodoc.py:147|"""A dosyanin tum functions icin dokuman."""
+kscan/autodoc.py:220|# Public functions (_ ile baslamayanlar)
+kscan/autodoc.py:258|# Her file icin
+kscan/baseline_diff.py:4|1) A kere scan yapip `--save-baseline` ile referans save
+kscan/baseline_diff.py:5|2) Next taramalarda `--baseline` ile "new neler output?" sorusunu sor
+kscan/baseline_diff.py:33|"""Report icin short bulgu gorunumu."""
+kscan/benchmark.py:3|Zaman icinde proje sagligini takip eder, trend analysis yapar.
+kscan/benchmark.py:79|"""Trend analysis: zaman icinde iyilesme/kotulesme."""
+kscan/bm25_index.py:58|metadatas: Her biri 'text' field iceren metadata listesi.
+kscan/bm25_index.py:162|Kod icin ozel tokenizasyon:
+kscan/bm25_index.py:238|Index verilerini iceren dict (json.dump ile kaydedilebilir).
+kscan/bm25_index.py:256|data: to_dict() ile kaydedilmis index verisi.
+kscan/bug_scanner.py:16|Her tespit icin:
+kscan/bug_scanner.py:42|Her tespit CWE (Common Weakness Enumeration) ID'si ile referanslanir.
+kscan/bug_scanner.py:145|# NOTE: deep_nesting_critical (CWE-000) kaldirildi — keyfi esik, gercek CWE degil
+kscan/bug_scanner.py:214|Dosya metadata'da yoksa (index old veya kapsam disi) empty liste doner;
+kscan/bug_scanner.py:520|# Tek line string temizle (2 pass nested icin)
+kscan/bug_scanner.py:602|# Smart filter: logger.debug/logging call varsa normal except, ihlal degil
+kscan/bug_scanner.py:845|"""SQL injection: f-string veya % formatting ile SQL query."""
+kscan/bug_scanner.py:870|"""Command injection: shell=True veya kullanici input ile subprocess."""
+kscan/bug_scanner.py:872|# String literal'lari temizle (kendi error mesajlarimizi taramamak icin)
+kscan/bug_scanner.py:906|daemon icinde her istek/call new interpreter + import + connection maliyeti
+kscan/bug_scanner.py:926|"Kalici worker subprocess'i (stdin/stdout) veya pool kullan; her cagrida " "new interpreter baslatma",
+kscan/bug_scanner.py:936|(veya long omurlu call yolunu) bloklar. Non-blocking (asyncio, pool) tercih.
+kscan/bug_scanner.py:951|"asyncio.sleep) veya calisma havuzu (thread pool)",
+kscan/bug_scanner.py:957|# subprocess — blocking I/O (PERF-001 ile kesisir; here bloklayici olarak).
+kscan/bug_scanner.py:966|# Async context'te senkron file I-O (async def icinde open().read()).
+kscan/bug_scanner.py:993|# Singleton pattern: if X is None: X = ...  — bu race condition degil
+kscan/cfg_analyzer.py:273|"""Tek function icin CFG analysis yap."""
+kscan/cli/__init__.py:10|# Lazy imports — cikarsal importu onlemek icin
+kscan/cli/cli_main.py:5|tanimlanir; register_subparsers() ile kaydedilir.
+kscan/cli/commands/analysis.py:630|tanimli olmayabilir -> getattr ile back donuslu varsayilanlar.
+kscan/cli/commands/analysis.py:661|fmt.print_error(f"Diff modu: proje a git deposu degil: {args.path}")
+kscan/cli/commands/analysis.py:713|# SARIF bellek ici (baseline karsilastirmasi icin de lazim)
+kscan/cli/commands/analysis.py:776|# report dosyasina back yaz (baseline bolumu ile)
+kscan/cli/commands/bugs.py:11|# `target` function ADIDIR, path degil; yanlis in use sessiz 0 yerine
+kscan/cli/commands/bugs.py:14|fmt.print_error("Target function name olmali, path degil; tum proje icin: kscan bugs")
+kscan/cli/commands/cfg.py:18|fmt.print_error("Kod belirtilmedi (--file veya --code).")
+kscan/cli/commands/config.py:204|fmt.print_error("Bu query icin prompt_id none")
+kscan/cli/commands/dataflow.py:18|fmt.print_error("Kod belirtilmedi (--file veya --code).")
+kscan/cli/commands/domain.py:92|fmt.print_info(f"🔍 {args.plugin} plugin ile {len(chunks)} chunk analysis ediliyor...")
+kscan/cli/commands/files.py:28|'Natural language ranking icin: KSCAN_LLM=1 kscan files "question"'
+kscan/cli/commands/files.py:44|fmt.print_error("Eslesme bulunamadi (metadata empty veya --min esigi high olabilir).")
+kscan/cli/commands/graph.py:63|return f"'{args.target}' bulunamadi veya metadata yuklu degil."
+kscan/cli/commands/history.py:30|fmt.print_error("Index yuklu degil")
+kscan/cli/commands/index.py:9|"""Kod dizinini creates veya gunceller."""
+kscan/cli/commands/pdfreport.py:31|fmt.print_error("reportlab yuklu degil: pip install reportlab")
+kscan/cli/commands/refactor.py:88|fmt.print_warning("--apply icin --validate de required. Once dogrulama yapiliyor...")
+kscan/cli/commands/repl.py:12|[cyan]ask <question>[/cyan]           - RAG + LLM ile question sorma
+kscan/cli/commands/repl.py:19|[cyan]domain scan <plugin>[/cyan]  - Domain plugin ile scan
+kscan/cli/commands/rules.py:4|+ --load (file veya dizin). Scan: file VEYA dizin.
+kscan/cli/commands/rules.py:98|fmt.console.print(f"  [dim]... +{len(bulgular) - limit} daha (limit {limit})[/dim]")
+kscan/cli/commands/serve.py:21|fmt.print_error("uvicorn yuklu degil. pip install uvicorn")
+kscan/cli/commands/server.py:50|fmt.print_error("uvicorn yuklu degil: pip install uvicorn")
+kscan/cli/commands/server.py:67|fmt.print_error(f"watchdog yuklu degil: {e}")
+kscan/cli/commands/special.py:209|fmt.print_error("--function veya --file belirtilmelidir.")
+kscan/cli/commands/special.py:236|fmt.print_error("--function veya --file belirtilmelidir.")
+kscan/cli/commands/testgen.py:39|fmt.print_error("--function, --file veya target belirtilmelidir.")
+kscan/cli/commands/watch.py:37|fmt.print_error(f"watchdog yuklu degil: {e}")
+kscan/clone_detector.py:196|# Type-1 ile cakismasin diye: en little a instance'in
+kscan/clone_detector.py:308|# Type 2'den Type 1 ile cakisanlari temizle
+kscan/code_parser.py:31|Python files icin gercek AST uses.
+kscan/code_parser.py:44|"""Python dosyasini AST ile parse et.
+kscan/code_parser.py:72|# If hic function/cls_name yoksa, sabit boyutlu chunking
+kscan/code_parser.py:217|"""Regex tabanli chunking (AST olmayan diller veya regex fallback icin)."""
+kscan/code_parser.py:346|"""Dosyanin SHA-256 hash'ini hesapla (incremental index icin).
+kscan/config.py:132|# FAISS index tipi: "Flat" (kesin) veya "IVF" (fast, yaklasik)
+kscan/config.py:134|# IVF icin nlist (cluster sayisi)
+kscan/custom_rule_engine.py:10|- composite: birden fazla alt rule AND/OR birlestirimi
+kscan/depgraph.py:2|Dependency Graph Engine — Rich Tree + networkx ile dependency analysis.
+kscan/depgraph.py:28|Rich Tree ile ASCII gorunumu:
+kscan/embedder.py:3|BGE-M3 (varsayilan) veya any a sentence-transformers modeli.
+kscan/embedder.py:29|Kod ve query icin different instruction prefix'leri uygulanir.
+kscan/exceptions.py:112|# Symlink kontrolu: resolved yolu ile orijinal yolu karsilastir
+kscan/file_ranker.py:7|ZATEN GPU'da active — yenisini yukleme, HTTP ile kullan)
+kscan/file_ranker.py:11|Chunk vektorleri (model_tag|icerik) hash'i ile `data/embed_cache.npy` +
+kscan/file_ranker.py:149|# Key var ama vector none — tutarsiz, sifirla
+kscan/full_scan.py:17|- owasp_scanner: bug_scanner output pipeline icinde verilir.
+kscan/full_scan.py:21|+ neden olarak doner (sessiz 0 degil).
+kscan/full_scan.py:27|- domain_plugin: analizor degil, analizorler icin framework; report'da not.
+kscan/full_scan.py:84|"""Calistirilamayan analizor (neden raporlanir; sessiz 0 degil)."""
+kscan/full_scan.py:101|running process icinde related analyzer tarafindan diskten okunur. Module
+kscan/full_scan.py:102|seviyesinde tanimli olmasi ProcessPoolExecutor ile transfer icindir.
+kscan/full_scan.py:160|# Cache: metadata icerik hash'i ile with key (kod degisirse otomatik valid kisilir)
+kscan/full_scan.py:267|# Bulgu none = temiz sonuc, error degil (pipeline dogru calisti).
+kscan/full_scan.py:347|# E6: YAML rule kitapligi — rules kod degil veri.
+kscan/full_scan.py:473|return _fail(f"target proje git deposu degil ({e.__class__.__name__})")
+kscan/full_scan.py:669|"LLM closed + target bazli komut (3x LLM oylamasi) — `self-consistency <target>` ile"
+kscan/full_scan.py:748|# gore (dict/JSON sirali). sorted() YASAK: hash order zamana bagli degil,
+kscan/full_scan.py:758|"""Tek analizori skip kontrolu + error yakalama ile runs."""
+kscan/git_intel.py:43|GitPython ile repo uzerinde:
+kscan/git_intel.py:52|raise ImportError("GitPython kurulu degil. pip install GitPython")
+kscan/hybrid_searcher.py:4|BM25 keyword search ile FAISS vector aramasini Reciprocal Rank
+kscan/hybrid_searcher.py:5|Fusion (RRF) ile combines.
+kscan/hybrid_searcher.py:37|RRF (Reciprocal Rank Fusion) ile iki ranking combines.
+kscan/hybrid_searcher.py:223|Dosya yolu + baslangic line eslesmesi ile.
+kscan/impact.py:205|[from_func, intermediate, ..., to_func] veya None.
+kscan/impact.py:238|"""BFS ile tum upstream functions bul."""
+kscan/indexer.py:30|# Regex chunker (AST olmayan diller icin) — code_parser.py'dan import
+kscan/indexer.py:69|parallel: True ise multiprocessing ile paralel indexleme
+kscan/indexer.py:93|# byte-deterministik kalmasi (cache key) icin file listesi siralaniyor
+kscan/indexer.py:132|_index None ise hic vector yazilmamistir; metadatasiyla BM25
+kscan/indexer.py:134|hic search katmani kalmaz.
+kscan/indexer.py:261|"""Dosyalari multiprocessing ile paralel isle ve embed et."""
+kscan/indexer.py:265|"""A dosyayi parse et (ayri process icin)."""
+kscan/indexer.py:283|logger.info(f"  Paralel indexleme: {num_workers} isci ile {len(files_to_index)} file")
+kscan/insights.py:7|- Medium hotspot: karmasik VEYA many bagimli → dikkat edilmeli
+kscan/insights.py:285|"""Hic cagrilmayan public functions bul (olasi olu kod)."""
+kscan/insights.py:389|"""Complexity trend analysis — zaman icinde komplekslik artiyor mu azaliyor mu?
+kscan/insights.py:416|Gercek trend icin git_intel entegrasyonu gerekir.
+kscan/insights.py:449|"""Tum functions icin trend summary."""
+kscan/legal_analyzer.py:8|- Invalid/yururlukten kalkan mevzuat citations (opsiyonel DB ile)
+kscan/legal_analyzer.py:202|"Kisisel veri kodda hardcoded olmamali. " "Cevre var veya vault kullanin."
+kscan/llm_client.py:3|DeepSeek-Coder-V2-Lite-Instruct ile kod uretimi.
+kscan/llm_client.py:27|# OpenAI client (vLLM ile uyumlu)
+kscan/llm_client.py:48|vLLM, OpenAI API ile birebir uyumlu a HTTP API sunar.
+kscan/llm_client.py:89|"""OpenAI client'i baslat (connection pooling ile).
+kscan/llm_client.py:96|logger.warning("openai paketi kurulu degil. pip install openai")
+kscan/llm_client.py:122|"""HTTPX client create (connection pooling ile)."""
+kscan/llm_client.py:171|"""Retry + backoff ile function cagir.
+kscan/llm_client.py:246|"""Kod sorusunu context ile together LLM'e gonder.
+kscan/llm_client.py:259|return "[LLM ASKIYADA] LLM_DISABLED=1 ayari ile askiya alindi."
+kscan/llm_client.py:264|"veya:\n"
+kscan/llm_client.py:296|# Reasoning modeller (MoE/DeepSeek-R1/Qwopus) icin:
+kscan/llm_client.py:298|# Content'in empty kalmamasi icin 2x token ayir.
+kscan/llm_client.py:301|# Retry + backoff ile LLM call
+kscan/llm_client.py:318|# Reasoning model: content bossa veya reasoning varsa,
+kscan/logging_config.py:14|# JSON format ile:
+kscan/logging_config.py:34|"""JSON format log handler — structured logging icin."""
+kscan/metadata_schema.py:19|raise ImportError("Pydantic kurulu degil: pip install pydantic")
+kscan/metrics.py:107|"""JSON formatinda metrikler (dashboard icin)."""
+kscan/output_formatter.py:72|results: Her biri {score, text, file, start_line, ...}
+kscan/output_formatter.py:80|"[yellow]Sonuc bulunamadi.[/yellow]\n" "Different a query deneyin veya daha fazla kod indexleyin.",
+kscan/owasp_scanner.py:28|"description": "Erisim kontrolu eksikligi veya hatali yetkilendirme",
+kscan/owasp_scanner.py:211|"""Bug listesini OWASP + CVSS ile zenginlestir."""
+kscan/patterns.py:90|"""Singleton: cls_name seviyesinde _instance + __new__ veya module-level instance."""
+kscan/patterns.py:129|# Birden fazla class/cls_name referansi var mi?
+kscan/patterns.py:147|# Abstract-like: __init__ olmayan veya abstract metod iceren
+kscan/patterns.py:267|"""Test dosyasi mi? (test_*.py veya */test/* pattern)"""
+kscan/perf_optimizer.py:6|- ResultCache: Analysis sonuclarini TTL ile cache'ler
+kscan/perf_optimizer.py:38|Bellek usage: max_size ile sinirli (LRU eviction).
+kscan/perf_optimizer.py:103|"""Independent analizorleri thread pool ile paralel runs.
+kscan/predictor.py:35|test_coverage: float = 0.0  # 1 = hic test none
+kscan/predictor.py:85|"""Function icin tum risk faktorlerini cikar (Faz 3.2: gercek git verisi)."""
+kscan/predictor.py:176|"""Tek function icin risk tahmini."""
+kscan/predictor.py:231|fast: True ise git analizini skip (web icin fast mode).
+kscan/predictor.py:235|# fast modda: tum functions degil, ilk 100'u tara
+kscan/professional_report.py:13|- HTML: Tam sayfa, CSS ile stillendirilmis, baskilabilir
+kscan/professional_report.py:15|- JSON: CI/CD entegrasyonu icin
+kscan/profiles.py:3|Her proje icin ayri index, metadata ve config saklar.
+kscan/project_manager.py:5|Her proje icin ayri indeks, metadata ve yapilandirma.
+kscan/prompt_engine.py:6|Her analysis turu icin optimize edilmis prompt sablonlari:
+kscan/prompt_engine.py:268|"""Template render edip LLM cagrisi icin prepare.
+kscan/rag_engine.py:29|Dependency Injection ile baslangic:
+kscan/rag_engine.py:69|# Paylasimli referanslar (DI ile enjekte edilen objelerle uyumlu)
+kscan/rag_engine.py:214|"""RAG icin zenginlestirilmis baglam saglar.
+kscan/rag_engine.py:216|Her function icin:
+kscan/rag_engine.py:235|"""A function icin tum zengin baglami topla."""
+kscan/rag_engine.py:343|"""Birden fazla function icin zengin baglam summary."""
+kscan/ranker.py:3|Kullanici feedbacki ile search sonuclarini iyilestirir.
+kscan/ranker.py:12|- Dosya weight (hangi files daha many ise yariyor)
+kscan/ranker.py:37|Basit ama etkili: kullanici hangi sonuclari begendiyse
+kscan/ranker.py:118|"""Birden fazla sonucu toplu isaretle."""
+kscan/ranker.py:131|query: Orijinal query (keyword boost icin).
+kscan/refactor.py:8|- reduce_params:  Parametre sayisini azalt (dataclass ile)
+kscan/refactor.py:9|- add_docstring:  Missing docstring icin taslak
+kscan/refactor.py:53|Her biri icin before/after kod ornegi ve description uretir.
+kscan/refactor.py:83|"""A function icin tum refactoring onerilerini uret."""
+kscan/repl.py:9|veya:
+kscan/repl.py:98|ask <question>         RAG: ara + LLM ile answer
+kscan/report.py:8|- JSON (CI/API icin)
+kscan/report.py:9|- HTML (goruntuleme icin)
+kscan/report.py:66|# Yol changed mi veya file modifikasyon zamani guncellendi mi?
+kscan/report.py:177|"""Asenkron olarak metadata istatistiklerini aiofiles ile okuyup hesaplar."""
+kscan/resource_analyzer.py:58|logger.warning("psutil paketi kurulu degil. pip install psutil")
+kscan/resource_analyzer.py:117|logger.debug("ResourceAnalyzer devre disi. " "Active etmek icin: export RESOURCE_ANALYZER_ENABLED=true")
+kscan/resource_analyzer.py:121|logger.warning("psutil yuklu degil — ResourceAnalyzer pasif")
+kscan/resource_analyzer.py:157|"""Dekorator: function ResourceAnalyzer ile sarar.
+kscan/resource_analyzer.py:200|"""Manuel ornekleme step (batch donguleri icin)."""
+kscan/resource_analyzer.py:291|"multiprocessing.Pool(maxtasksperchild=1) veya "
+kscan/resource_analyzer.py:292|"her batch sonunda subprocess ile temiz bellek field"
+kscan/resource_analyzer.py:402|"veya islemleri daha kucuk parcalara bolun."
+kscan/retriever.py:111|logger.warning("redis paketi kurulu degil: pip install redis")
+kscan/reviewer.py:56|Her function ve file icin:
+kscan/rule_chain.py:3|YAML/JSON tabanli chain rules ile cross-analyzer tespit.
+kscan/rule_chain.py:5|Birden fazla analizor sonucunu combining rule zincirleri:
+kscan/rule_chain.py:30|field: str  # dot.notasyon ile field (details.total_bugs)
+kscan/rule_chain.py:37|"""Birden fazla condition birlestigi rule."""
+kscan/rule_chain.py:42|logic: str = "AND"  # AND (tum conditions) veya OR (any biri)
+kscan/rule_chain.py:148|"""dot.notasyon ile nested dict'ten value al."""
+kscan/sarif_export.py:3|GitHub Code Scanning, CI kapilari ve IDE entegrasyonlari icin.
+kscan/sarif_export.py:14|Other sekiller sessizce skipped (error degil — known cekirdek korunur).
+kscan/sarif_export.py:149|# Relative URI using bulgular uriBaseId=ROOT ile cozulur;
+kscan/scripts/scan_target.py:15|Running analizorun import error others does not affect (her biri try/except).
+kscan/scripts/scan_target.py:33|"""Target dosyadan AST ile function/cls_name chunk'lari cikar (BugScanner icin)."""
+kscan/self_consistency.py:3|Same koda birden fazla LLM suggestion taking konsensus finds.
+kscan/self_consistency.py:6|1. Same kodu n=3 kez LLM'e gonder (different temperature ile)
+kscan/self_consistency.py:7|2. Suggestions string + AST similarity ile karsilastir
+kscan/self_consistency.py:25|"""Self-consistency ile guvenilir refaktoring suggestions."""
+kscan/self_consistency.py:32|"""Self-consistency ile refaktoring suggestion uret.
+kscan/self_perfect.py:584|print("⚠️ Modelden invalid veya degismeyen kod dondu.")
+kscan/server.py:4|IDE/CI entegrasyonu icin tum analysis endpoint'leri.
+kscan/server.py:23|veya:
+kscan/server.py:72|description="JWT token ile kimlik dogrulama. API key olarak X-API-Key header veya Bearer JWT token kullanilir.",
+kscan/server.py:255|"""Application state — FastAPI app.state ile yonetilir."""
+kscan/server.py:274|"""FastAPI Depends ile ServiceRegistry enjeksiyonu (FAZ 4.1)."""
+kscan/server.py:531|description="JSON formatinda metrikler — dashboard entegrasyonu icin.",
+kscan/server.py:534|"""JSON formatinda metrikler — dashboard entegrasyonu icin."""
+kscan/server.py:550|description="BM25 + FAISS hibrit search. method: hybrid, vector veya bm25.",
+kscan/server.py:693|description="Search sonucu icin feedback (useful/not-useful). Ranker ogrenir.",
+kscan/server.py:714|description="Kod tabani report. Query: fmt (json veya markdown).",
+kscan/server.py:804|description="Orjinal kod ile suggested kod between validasyon.",
+kscan/server.py:831|description="Function icin tam gozdelendirilmis analysis konteksti. Path: func_name.",
+kscan/server.py:843|description="Cross-analyzer ile function analysis. Path: func_name.",
+kscan/server.py:854|description="En problemli functions cross-analyze ile. Query: top_n.",
+kscan/server.py:873|description="Custom rule chain ile function degerlendirme. Path: func_name.",
+kscan/server.py:1339|description="Proje dizinini FAISS + BM25 ile indexler. Body: path, incremental.",
+kscan/server.py:1429|description="A function veya 'all' icin refactoring suggestions. target=all tum projeyi scans.",
+kscan/server.py:1462|description="A function veya 'all' icin test sablonu uretir.",
+kscan/server.py:1576|return GenericResponse(success=False, message="psutil kurulu degil")
+kscan/server.py:1644|description="Kod tabani icin otomatik dokumantasyon uretir.",
+kscan/strictness.py:5|Her bulgu a 1-9 guven seviyesi alir; --strictness N ile yalniz >=N
+kscan/strictness.py:10|9  error + high risk (CVSS>=9 veya CWE etiketli)
+kscan/testgen.py:4|Her function icin:
+kscan/testgen.py:32|- Her public function icin en little 2 test
+kscan/testgen.py:64|"""Tek function icin test taslagi uret."""
+kscan/testgen.py:76|"""A dosyadaki tum functions icin test dosyasi."""
+kscan/testgen.py:108|"""Tum proje icin test files create."""
+kscan/testgen.py:145|"""Tek function icin test kodu uret."""
+kscan/testgen.py:179|# /, * veya empty degerleri skip (Python 3 positional-only / keyword-only isaretleri)
+kscan/testgen.py:230|# Parantez gruplarini koruyarak virgule gore bol (nested type hintler icin)
+kscan/testgen.py:332|# Test icinde cagrilan function adlarini bul
+kscan/validator.py:49|file_imports: Dosyanin import lines (missing import kontrolu icin).
+kscan/validator.py:51|# Import'lari suggested_code'a add (validator izole test ettigi icin)
+kscan/validator.py:87|"""Birden fazla suggestion toplu dogrula."""
+kscan/validator.py:96|"""AST parse ile syntax kontrolu."""
+kscan/validator.py:108|"""Suggested kodda orijinalden DAHA FAZLA bug var mi?"""
+kscan/vector_store.py:33|RTX 5090'da: GPU FAISS ~10x daha fast search.
+kscan/vector_store.py:55|"""FAISS index create (Flat veya IVF).
+kscan/vector_store.py:65|"faiss kurulu degil. Kurun: pip install faiss-gpu  (GPU icin)\n"
+kscan/vector_store.py:66|"veya: pip install faiss-cpu  (CPU fallback)"
+kscan/vector_store.py:120|Her biri: {file, chunk_idx, start_line, end_line,
+kscan/vector_store.py:191|"""FAISS index'i diska author (filelock ile)."""
+kscan/vector_store.py:195|logger.error("faiss kurulu degil, kaydedilemedi")
+kscan/vector_store.py:213|"""Metadata JSON'u diska author (filelock ile)."""
+kscan/vector_store.py:235|logger.error("faiss kurulu degil, could not be loaded")
+kscan/vector_store.py:248|logger.warning(f"FAISS dosyasi invalid veya empty: {ip} (vector katmani closed)")
+kscan/watch.py:54|logger.error("watchdog kurulu degil. pip install watchdog")
+kscan/watch.py:66|logger.info("Degisiklikleri bekliyor... (Ctrl+C ile durdurun)")
+kscan/web_routes.py:2|Web Routes — Tum kod analysis functions icin web arayuzu.
+kscan/xref.py:104|Her biri {file, function_name, start_line, ...} olan liste.
+kscan/xref.py:122|Her biri {file, imports, ...} olan liste.
+kscan/xref.py:134|"""Bu function veya cls_name nerede tanimlanmis?
+kscan/xref.py:137|name: Function veya cls_name name.

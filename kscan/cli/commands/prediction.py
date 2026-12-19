@@ -53,7 +53,7 @@ def register_subparsers(subparsers: Any) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Komut fonksiyonlari
+# Komut functions
 # ---------------------------------------------------------------------------
 
 
@@ -87,12 +87,12 @@ def cmd_predict(args: argparse.Namespace) -> int:
                 )
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def cmd_perf(args: argparse.Namespace) -> int:
-    """Performans optimizasyon onerileri."""
+    """Performans optimizasyon suggestions."""
     fmt = OutputFormatter()
     try:
 
@@ -107,17 +107,17 @@ def cmd_perf(args: argparse.Namespace) -> int:
 
             print(_json.dumps({"issues": issues, "total_ms": total}, indent=2, ensure_ascii=False))
         else:
-            fmt.console.print(f"\n[bold]⚡ Performans Raporu ({len(issues)} entry, {total:.2f}ms):[/bold]")
+            fmt.console.print(f"\n[bold]⚡ Performans Report ({len(issues)} entry, {total:.2f}ms):[/bold]")
             for i in issues[:20]:
                 fmt.console.print(f"  [dim]{i.get('name', '?')}[/dim] " f"— {i.get('duration_ms', '?')}ms")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def cmd_feature(args: argparse.Namespace) -> int:
-    """Fonksiyon analiz: complexity, coverage, bug risk."""
+    """Function analysis: complexity, coverage, bug risk."""
     fmt = OutputFormatter()
     try:
 
@@ -138,7 +138,7 @@ def cmd_feature(args: argparse.Namespace) -> int:
             print(_json.dumps(feats, indent=2, ensure_ascii=False))
         else:
             if isinstance(feats, list):
-                fmt.console.print(f"\n[bold]🔬 Fonksiyon Analizi ({len(feats)}):[/bold]")
+                fmt.console.print(f"\n[bold]🔬 Function Analysis ({len(feats)}):[/bold]")
                 for f in feats[:20]:
                     fmt.console.print(
                         f"  {f.get('name', '?')}: "
@@ -151,12 +151,12 @@ def cmd_feature(args: argparse.Namespace) -> int:
                 fmt.console.print(f"  {_json.dumps(feats, indent=2, ensure_ascii=False)}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
 def cmd_impact(args: argparse.Namespace) -> int:
-    """Etki alan analizi."""
+    """Etki field analysis."""
     fmt = OutputFormatter()
     try:
 
@@ -171,10 +171,10 @@ def cmd_impact(args: argparse.Namespace) -> int:
 
             print(_json.dumps(result, indent=2, ensure_ascii=False))
         else:
-            fmt.console.print(f"\n[bold]🌐 Etki Alan Analizi: {args.target}[/bold]")
+            fmt.console.print(f"\n[bold]🌐 Etki Field Analysis: {args.target}[/bold]")
             for fn in result.get("impacted_functions", []):
                 fmt.console.print(f"  → {fn.get('name', fn.get('file', '?'))}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1

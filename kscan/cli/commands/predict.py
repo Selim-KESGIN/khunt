@@ -28,7 +28,7 @@ def cmd_predict(args: "argparse.Namespace") -> int:
             fmt.console.print(f"    {level_icon.get(level, '•')} {level}: {cnt}")
         if args.top_n > 0:
             top = rp.top_risks(args.top_n)
-            fmt.console.print(f"\n[bold]Top {len(top)} Riskli Fonksiyon[/bold]")
+            fmt.console.print(f"\n[bold]Top {len(top)} Riskli Function[/bold]")
             for i, r in enumerate(top, 1):
                 icon = level_icon.get(r["risk_level"], "•")
                 fmt.console.print(

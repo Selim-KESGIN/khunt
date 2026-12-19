@@ -8,9 +8,9 @@ from .analysis import cmd_fullscan
 
 
 def cmd_quickscan(args: "argparse.Namespace") -> int:
-    """Tek komutla proje dizinini index'ler, tarar, MD rapor uretir.
+    """Tek komutla proje dizinini index'ler, scans, MD report uretir.
 
-    Kullanim: python cli.py quick-scan /path/to/project
+    Usage: python cli.py quick-scan /path/to/project
     """
     fmt = OutputFormatter()
     import time as _time
@@ -27,7 +27,7 @@ def cmd_quickscan(args: "argparse.Namespace") -> int:
     fmt.console.print("\n[bold cyan]╔══════════════════════════════════════════════════╗[/bold cyan]")
     fmt.console.print(f"[bold cyan]║   🚀 QUICK-SCAN: {project_name}[/bold cyan]")
     fmt.console.print("[bold cyan]╚══════════════════════════════════════════════════╝[/bold cyan]")
-    fmt.console.print(f"[dim]  Hedef: {target}[/dim]\n")
+    fmt.console.print(f"[dim]  Target: {target}[/dim]\n")
 
     # Step 1: Create/switch profile
     fmt.console.print("[1/3] 📁 Profil hazirlaniyor...", end=" ")
@@ -67,10 +67,10 @@ def cmd_quickscan(args: "argparse.Namespace") -> int:
     try:
         cmd_fullscan(args)
     except Exception as e:
-        fmt.console.print(f"[yellow]⚠ Full-scan hatasi: {e}[/yellow]")
+        fmt.console.print(f"[yellow]⚠ Full-scan error: {e}[/yellow]")
 
     # Markdown report
-    fmt.console.print("\n📝 Markdown raporu olusturuluyor...", end=" ")
+    fmt.console.print("\n📝 Markdown report olusturuluyor...", end=" ")
     try:
         from datetime import datetime as _dt
 

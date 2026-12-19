@@ -34,7 +34,7 @@ def cmd_watch(args: "argparse.Namespace") -> int:
         watch_main()
         return 0
     except ImportError as e:
-        fmt.print_error(f"watchdog yuklu degil: {e}")
+        fmt.print_error(f"watchdog is not installed: {e}")
         return 1
     except KeyboardInterrupt:
         return 0

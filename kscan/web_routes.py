@@ -1,5 +1,5 @@
 """
-Web Routes — Tum kod analiz fonksiyonlari icin web arayuzu.
+Web Routes — a web UI for all code-analysis functions.
 """
 
 import json as _json
@@ -217,7 +217,7 @@ async def web_reports(request: Request) -> HTMLResponse:
         from llm_client import LLMClient
 
         llm = LLMClient()
-        sc_status = "✅ LLM aktif" if llm.is_available else "❌ LLM kullanilamaz"
+        sc_status = "✅ LLM active" if llm.is_available else "❌ LLM kullanilamaz"
     except Exception:
         sc_status = "❌ LLM kullanilamaz"
     html = _render(
@@ -301,7 +301,7 @@ async def web_legal(request: Request) -> HTMLResponse:
         court_references=compliance.get("court_references", 0),
         pii_issues=compliance.get("pii_issues", 0),
         pii_errors=compliance.get("pii_errors", 0),
-        compliance_summary=compliance.get("summary", "Veri yok"),
+        compliance_summary=compliance.get("summary", "No data"),
         total_findings=len(findings),
         meta_target="Metadata",
         findings=findings[:30],
@@ -475,13 +475,13 @@ async def web_testgen(request: Request, target: str = "") -> HTMLResponse:
                             with open(saved[name]) as f:
                                 tests[name] = f.read()[:2000]
                         except Exception:
-                            tests[name] = f"<dosya okunamadi: {saved[name]}>"
+                            tests[name] = f"<file okunamadi: {saved[name]}>"
             else:
                 code = tg.generate(target)
                 if "not found" not in code:
                     tests[target] = code[:3000]
                 else:
-                    error = f"Fonksiyon bulunamadi: {target}"
+                    error = f"Function bulunamadi: {target}"
         except Exception as e:
             error = str(e)[:200]
     html = _render("testgen.html", page="testgen", target=target, tests=tests, error=error)
@@ -651,7 +651,7 @@ async def web_advisor(request: Request) -> HTMLResponse:
         bugs_data = _svc().bug_scanner.summary()
         critical_bugs = [b for b in bugs_data.get("top_bugs", []) if b.get("severity") == "error"][:30]
     except Exception as e:
-        advice = f"Advisor yuklenemedi: {e}"
+        advice = f"Advisor could not be loaded: {e}"
     html = _render("advisor.html", page="advisor", advice=advice, critical_bugs=critical_bugs)
     return HTMLResponse(html)
 

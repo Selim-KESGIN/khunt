@@ -21,9 +21,7 @@ def _data_home() -> Path:
     else:
         here = Path(__file__).resolve().parent
         if "site-packages" in str(here) or "dist-packages" in str(here):
-            base = Path(
-                os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")
-            )
+            base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
             path = base / "kscan"
         else:
             path = here.parent

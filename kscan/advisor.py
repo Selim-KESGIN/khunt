@@ -1,8 +1,8 @@
 """
 Proactive Intelligence Advisor — Gunluk kod tabani brifingi.
-Tum analiz modullerini birlestirir, aksiyon alinabilir rapor uretir.
+Tum analysis modullerini combines, aksiyon alinabilir report uretir.
 
-Rapor bolumleri:
+Report bolumleri:
   - Executive Summary (tek cumle)
   - Health Score + Trend
   - Critical Issues (error-level bugs, high risks)
@@ -10,7 +10,7 @@ Rapor bolumleri:
   - Recommendations (sirali aksiyon listesi)
   - Positive Highlights
 
-Kullanim:
+Usage:
     advisor = ProactiveAdvisor()
     advisor.load("./data/code_metadata.json")
     report = advisor.briefing()
@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 class ProactiveAdvisor:
     """Proaktif kod tabani danismani.
 
-    Sabah brifingi gibi: "Iste bugun bilmeniz gerekenler."
+    Sabah brifingi like: "Iste bugun bilmeniz gerekenler."
     """
 
     def __init__(self) -> None:
@@ -43,7 +43,7 @@ class ProactiveAdvisor:
             self._loaded = True
             return True
         except Exception as e:
-            logger.error(f"Metadata yuklenemedi: {e}")
+            logger.error(f"Metadata could not be loaded: {e}")
             return False
 
     # ------------------------------------------------------------------
@@ -51,7 +51,7 @@ class ProactiveAdvisor:
     # ------------------------------------------------------------------
 
     def _collect_all(self) -> Dict[str, Any]:
-        """Tum analiz modullerinden veri topla."""
+        """Tum analysis modullerinden veri topla."""
         data = {
             "bugs": self._safe_import("bug_scanner", "BugScanner"),
             "review": self._safe_import("reviewer", "CodeReviewer"),
@@ -76,7 +76,7 @@ class ProactiveAdvisor:
         return results
 
     def _collect_result(self, key: str, instance: Any) -> Any:
-        """Modul tipine gore dogru metodu cagir."""
+        """Module tipine gore dogru metodu cagir."""
         handlers = {
             "bugs": lambda i: i.summary(),
             "review": lambda i: i.review_all(),
@@ -111,9 +111,9 @@ class ProactiveAdvisor:
     # ------------------------------------------------------------------
 
     def briefing(self) -> str:
-        """Tam brifing raporu."""
+        """Tam brifing report."""
         if not self._loaded:
-            return "Metadata yuklu degil."
+            return "Metadata not loaded."
 
         data = self._collect_all()
 
@@ -186,7 +186,7 @@ class ProactiveAdvisor:
         return "\n".join(lines)
 
     def quick_scan(self) -> Dict[str, Any]:
-        """Hizli JSON ozet (CI icin)."""
+        """Fast JSON summary (for CI)."""
         data = self._collect_all()
         bugs = data.get("bugs", {})
         review = data.get("review", {})

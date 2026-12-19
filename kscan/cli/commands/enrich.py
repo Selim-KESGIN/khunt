@@ -6,7 +6,7 @@ from output_formatter import OutputFormatter
 
 
 def cmd_enrich(args: "argparse.Namespace") -> int:
-    """Zenginlestirilmis kod baglami analizi."""
+    """Zenginlestirilmis kod baglami analysis."""
     fmt = OutputFormatter()
     try:
         from rag_engine import EnrichedContext
@@ -29,10 +29,10 @@ def cmd_enrich(args: "argparse.Namespace") -> int:
             fmt.console.print(f"  Complexity: {result.get('complexity', 0)}")
             fmt.console.print(f"  Score: {result.get('score', 0):.1f}/100")
             if result.get("issues"):
-                fmt.console.print("\n[bold]Sorunlar:[/bold]")
+                fmt.console.print("\n[bold]Problems:[/bold]")
                 for iss in result["issues"][:10]:
                     fmt.console.print(f"  • {iss.get('message', str(iss))[:100]}")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1

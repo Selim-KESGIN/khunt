@@ -1,16 +1,16 @@
 """
-AST-bazli kod parser — fonksiyon, sinif, metod sinirlarini kesin olarak tespit eder.
-Python: ast modulu (built-in)
+AST-bazli kod parser — function, cls_name, metod sinirlarini kesin olarak tespit eder.
+Python: ast module (built-in)
 Diger diller: regex fallback (CodeChunker'dan)
 
-Her chunk'a zengin metadata ekler:
-  - imports (kullanilan kutuphaneler)
+Her chunk'a zengin metadata adds:
+  - imports (used kutuphaneler)
   - function_signature (parametreler, return annotation)
   - docstring (varsa)
-  - dependencies (cagrilan fonksiyonlar)
+  - dependencies (cagrilan functions)
   - cyclomatic_complexity (basit tahmin)
 
-Kullanim:
+Usage:
     parser = CodeParser()
     chunks = parser.parse_file(Path("app.py"))
 """
@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 class CodeParser:
     """Dil-farkinda kod parser.
 
-    Python dosyalari icin gercek AST kullanir.
+    Uses real ASTs for Python files.
     Diger diller icin regex tabanli CodeChunker'a fallback yapar.
     """
 
@@ -41,20 +41,20 @@ class CodeParser:
     # ------------------------------------------------------------------
 
     def _parse_python(self, file_path: Path, source: str) -> List[Dict[str, Any]]:
-        """Python dosyasini AST ile parse et.
+        """Parse a Python file with the AST.
 
-        Her top-level fonksiyon, sinif ve metod ayri chunk olur.
+        Her top-level function, cls_name ve metod ayri chunk olur.
         """
         try:
             tree = ast.parse(source, filename=str(file_path))
         except SyntaxError as e:
-            logger.debug(f"Python syntax hatasi, regex fallback: {file_path} — {e}")
+            logger.debug(f"Python syntax error, regex fallback: {file_path} — {e}")
             return self._parse_regex(source, str(file_path), "python")
 
         lines = source.splitlines()
         chunks = []
 
-        # Imports topla (dosya bazinda)
+        # Imports topla (file bazinda)
         imports = self._extract_imports(tree)
 
         for node in ast.iter_child_nodes(tree):
@@ -69,7 +69,7 @@ class CodeParser:
             elif isinstance(node, ast.ClassDef):
                 chunks.extend(self._extract_class(node, lines, str(file_path), imports))
 
-        # Eger hic fonksiyon/sinif yoksa, sabit boyutlu chunking
+        # If there are no functions/classes, use fixed-size chunking
         if not chunks:
             chunks = self._parse_regex(source, str(file_path), "python")
 
@@ -82,11 +82,11 @@ class CodeParser:
         file_path: str,
         imports: List[str],
     ) -> Optional[Dict[str, Any]]:
-        """Tek bir fonksiyonu chunk olarak cikar."""
+        """Tek a function chunk olarak cikar."""
         start = node.lineno - 1
         end = node.end_lineno or node.lineno
 
-        # Cok buyuk fonksiyonu bol
+        # Many large function bol
         total = end - start
         if total > self.max_chunk * 2:
             return None  # _parse_regex fallback'te bolunecek
@@ -122,7 +122,7 @@ class CodeParser:
     ) -> List[Dict[str, Any]]:
         """Sinifi ve metodlarini chunk olarak cikar.
 
-        Sinifin kendisi bir chunk; her metod ayri chunk.
+        Sinifin kendisi a chunk; her metod ayri chunk.
         """
         chunks = []
         start = node.lineno - 1
@@ -178,7 +178,7 @@ class CodeParser:
         return imports
 
     def _extract_calls(self, node: ast.AST) -> List[str]:
-        """Fonksiyon icindeki tum cagrilarin isimlerini cikar."""
+        """Function icindeki tum cagrilarin isimlerini cikar."""
         calls: Set[str] = set()
         for child in ast.walk(node):
             if isinstance(child, ast.Call):
@@ -189,9 +189,9 @@ class CodeParser:
         return sorted(calls)[:20]  # max 20 (siralanmis: deterministik metadata)
 
     def _get_function_signature(self, node: Union[ast.FunctionDef, ast.AsyncFunctionDef], lines: List[str]) -> str:
-        """Fonksiyon imzasini (ilk satir) cikar."""
+        """Function imzasini (ilk line) cikar."""
         first = lines[node.lineno - 1].strip()
-        # Decorator varsa sonraki satiri al
+        # Decorator varsa next line al
         if first.startswith("@"):
             if node.lineno < len(lines):
                 first = lines[node.lineno].strip()
@@ -214,7 +214,7 @@ class CodeParser:
     # ------------------------------------------------------------------
 
     def _parse_regex(self, source: str, file_path: str, language: str) -> List[Dict[str, Any]]:
-        """Regex tabanli chunking (AST olmayan diller veya regex fallback icin)."""
+        """Regex-based chunking (for non-AST languages or as a regex fallback)."""
         lines = source.splitlines()
         chunks = []
 
@@ -237,7 +237,7 @@ class CodeParser:
         start_line = 1
 
         for idx, line in enumerate(lines, 1):
-            # Eger yapi baslangici ise ve min_chunk limiti asilmissa yeni chunk baslat
+            # If yapi baslangici ise ve min_chunk limiti asilmissa new chunk baslat
             if matcher.match(line) and len(current_chunk_lines) >= self.min_chunk:
                 text = "\n".join(current_chunk_lines).strip()
                 if text:
@@ -287,10 +287,10 @@ class CodeParser:
                 current_chunk_lines = []
                 start_line = idx + 1
 
-        # Kalan satirlari topla
+        # Kalan lines topla
         if current_chunk_lines:
             text = "\n".join(current_chunk_lines).strip()
-            if text and len(current_chunk_lines) >= 3:  # En az 3 satir olsun
+            if text and len(current_chunk_lines) >= 3:  # En little 3 line olsun
                 chunks.append(
                     {
                         "text": text,
@@ -316,7 +316,7 @@ class CodeParser:
     # ------------------------------------------------------------------
 
     def parse_file(self, file_path: Path) -> List[Dict[str, Any]]:
-        """Bir dosyayi parse et, chunk listesi dondur.
+        """A dosyayi parse et, chunk listesi dondur.
 
         Args:
             file_path: Kod dosyasi yolu.
@@ -331,7 +331,7 @@ class CodeParser:
             logger.warning(f"Dosya okunamadi: {file_path} — {e}")
             return []
 
-        # Bos dosya
+        # Empty file
         if not source.strip():
             return []
 
@@ -343,7 +343,7 @@ class CodeParser:
             return self._parse_regex(source, str(file_path), ext.lstrip("."))
 
     def compute_file_hash(self, file_path: Path) -> str:
-        """Dosyanin SHA-256 hash'ini hesapla (incremental index icin).
+        """Compute the SHA-256 hash of a file (for incremental indexing).
 
         Returns:
             64 karakter hex hash.

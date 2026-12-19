@@ -1,11 +1,11 @@
 """
 Smart Risk Scoring — Faz 2.3.
-Agirlikli + Bayesian yaklasimla birlestirilmis risk skoru.
+Weighted + Bayesian yaklasimla birlestirilmis risk score.
 
-AnalyzerContext + RuleChainEngine sonuclarini tek bir skorda birlestirir.
+AnalyzerContext + RuleChainEngine sonuclarini tek a in score combines.
 Gecmis veri varsa Bayesian guncelleme yapar.
 
-Kullanim:
+Usage:
     model = SmartRiskModel()
     model.load_history()
     score = model.evaluate(context_result, rule_findings)
@@ -26,11 +26,11 @@ class SmartRiskModel:
     """Agirliklandirilmis + Bayes risk modeli.
 
     Iki asamali skorlama:
-      1. Base risk = AnalyzerContext combined_risk (agirlikli analizor skoru)
-      2. Rule penalty = RuleChain findings (her triggered kural skor ekler)
-      3. Bayesian adjustment = gecmis veri varsa onceki skorla birlestir
+      1. Base risk = AnalyzerContext combined_risk (weighted analizor score)
+      2. Rule penalty = RuleChain findings (her triggered rule score adds)
+      3. Bayesian adjustment = gecmis veri varsa onceki with score combine
 
-    Final skor = base * 0.6 + rule_penalty * 0.3 + bayes * 0.1
+    Final score = base * 0.6 + rule_penalty * 0.3 + bayes * 0.1
     """
 
     # Rule severity penalty
@@ -75,7 +75,7 @@ class SmartRiskModel:
         context_result: Dict[str, Any],
         rule_findings: List[Dict[str, Any]],
     ) -> Dict[str, Any]:
-        """Tum faktorleri birlestirerek nihai risk skoru hesapla."""
+        """Tum faktorleri birlestirerek nihai risk score hesapla."""
 
         func_name = context_result.get("function", "unknown")
 
@@ -87,7 +87,7 @@ class SmartRiskModel:
         triggered_rules: list[Any] = []
         for finding in rule_findings:
             penalty = self.RULE_PENALTY.get(finding["severity"], 0.0)
-            # Ayni severity'de coklu kural: diminishing returns
+            # Same severity'de multiple rule: diminishing returns
             rule_penalty += penalty * (0.8 ** len(triggered_rules))
             triggered_rules.append(finding)
 
@@ -97,7 +97,7 @@ class SmartRiskModel:
         prior = self._bayes_priors.get(func_name)
         if prior and prior[1] >= 3:
             prior_mean, confidence = prior
-            # Bayes: yeni skor = (prior_mean * confidence + current * 1) / (confidence + 1)
+            # Bayes: new score = (prior_mean * confidence + current * 1) / (confidence + 1)
             current_combined = base_risk * 0.6 + rule_penalty * 0.3
             bayes_score = (prior_mean * confidence + current_combined) / (confidence + 1)
             bayes_weight = min(0.3, confidence / 10)  # max 30% weight for history

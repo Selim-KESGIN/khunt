@@ -1,6 +1,6 @@
 """
 Intelligent Code Reviewer — Otomatik kod inceleme motoru.
-Fonksiyon ve dosya bazinda derinlemesine analiz yapar.
+Function ve file bazinda derinlemesine analysis yapar.
 
 Kontroller:
   - Cyclomatic complexity (CC > 15: error, CC > 10: warning — sektor benchmark)
@@ -24,7 +24,7 @@ Esik Degerleri (Faz 2.2 — sektor benchmark: Google, Microsoft):
       nested_depth:           warning=3,  error=5
   }
 
-Kullanim:
+Usage:
     rev = CodeReviewer()
     rev.load("./data/code_metadata.json")
     report = rev.review_function("generate")
@@ -53,10 +53,10 @@ THRESHOLDS = {
 class CodeReviewer:
     """Akilli kod inceleme motoru.
 
-    Her fonksiyon ve dosya icin:
-      - 10+ kural tabanli kontrol
+    For each function and file:
+      - 10+ rule tabanli kontrol
       - Severity derecelendirmesi (error / warning / info)
-      - Aksiyon alinabilir oneriler
+      - Aksiyon alinabilir suggestions
       - Genel puanlama (0-100)
 
     Puanlama:
@@ -85,7 +85,7 @@ class CodeReviewer:
             with open(meta_path, "r", encoding="utf-8") as f:
                 self._chunks = json.load(f)
         except Exception as e:
-            logger.error(f"Metadata yuklenemedi: {e}")
+            logger.error(f"Metadata could not be loaded: {e}")
             return False
 
         self._by_function.clear()
@@ -127,7 +127,7 @@ class CodeReviewer:
     ]
 
     def review_function(self, func_name: str) -> Dict[str, Any]:
-        """Tek bir fonksiyonu detayli incele."""
+        """Tek a function detayli incele."""
         if not self._loaded:
             return {"error": "Metadata yuklu degil"}
         chunks = self._by_function.get(func_name, [])
@@ -169,7 +169,7 @@ class CodeReviewer:
     # ------------------------------------------------------------------
 
     def review_file(self, file_path: str) -> Dict[str, Any]:
-        """Bir dosyayi detayli incele."""
+        """A dosyayi detayli incele."""
         if not self._loaded:
             return {"error": "Metadata yuklu degil"}
 
@@ -193,7 +193,7 @@ class CodeReviewer:
             for imp in ch.get("imports", []):
                 imports.add(imp.split(".")[0])
 
-        # Her fonksiyonu review et
+        # Her function review et
         func_reviews = []
         issues = []
         for fn in functions:
@@ -221,7 +221,7 @@ class CodeReviewer:
                 _issue(
                     "warning",
                     "high_coupling_file",
-                    f"{unique_imports} farkli import — yuksek bagimlilik",
+                    f"{unique_imports} different import — high dependency",
                 )
             )
 
@@ -253,7 +253,7 @@ class CodeReviewer:
     # ------------------------------------------------------------------
 
     def review_all(self) -> Dict[str, Any]:
-        """Tum projeyi tara ve ozet rapor uret."""
+        """Tum projeyi tara ve summary report uret."""
         if not self._loaded:
             return {"error": "Metadata yuklu degil"}
 
@@ -276,7 +276,7 @@ class CodeReviewer:
                     iss["function"] = fn
                 all_issues.extend(r.get("issues", []))
 
-        # Ozet
+        # Summary
         func_scores.sort(key=lambda x: x[1])
         sev_counts: defaultdict[str, int] = defaultdict(int)
         for iss in all_issues:
@@ -312,7 +312,7 @@ class CodeReviewer:
     # ------------------------------------------------------------------
 
     def _generate_suggestions(self, issues: List[Dict[str, Any]], chunk: Dict[str, Any]) -> List[str]:
-        """Issue'lardan aksiyon alinabilir oneriler uret."""
+        """Issue'lardan aksiyon alinabilir suggestions uret."""
         suggestions = []
         rules = {iss["rule"] for iss in issues}
 
@@ -353,7 +353,7 @@ def _check_complexity(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
             _issue(
                 "error",
                 "complexity_critical",
-                f"CC={cc} >= {t['error']} — cok yuksek karmasiklik, bolunmeli",
+                f"CC={cc} >= {t['error']} — cok high karmasiklik, bolunmeli",
             )
         )
     elif cc >= t["warning"]:
@@ -361,7 +361,7 @@ def _check_complexity(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
             _issue(
                 "warning",
                 "complexity_high",
-                f"CC={cc} >= {t['warning']} — yuksek karmasiklik",
+                f"CC={cc} >= {t['warning']} — high karmasiklik",
             )
         )
     elif cc > 3:
@@ -394,7 +394,7 @@ def _check_cognitive_complexity(ch: Dict[str, Any], issues: List[Dict[str, Any]]
         if stripped == "" or stripped.startswith(("#", "return", "break", "continue", "raise", "pass")):
             current_depth = max(0, current_depth - 1)
 
-    # Sadece gercek boolean operatorlerini say (string/comment icindekileri atla)
+    # Only gercek boolean operatorlerini say (string/comment icindekileri skip)
     code_only = "\n".join(item.partition("#")[0] for item in text.split("\n"))
     bool_ops = len(re.findall(r"\b(and|or)\b", code_only))
     recursions = max(0, text.count(ch.get("function_name", "___") + "(") - 1)
@@ -414,7 +414,7 @@ def _check_cognitive_complexity(ch: Dict[str, Any], issues: List[Dict[str, Any]]
             _issue(
                 "warning",
                 "cognitive_high",
-                f"Cognitive CC={cognitive} >= {t['warning']} — yuksek bilissel yuk",
+                f"Cognitive CC={cognitive} >= {t['warning']} — high bilissel yuk",
             )
         )
 
@@ -422,9 +422,9 @@ def _check_cognitive_complexity(ch: Dict[str, Any], issues: List[Dict[str, Any]]
 def _check_docstring(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
     doc = (ch.get("docstring") or "").strip()
     if not doc and ch.get("chunk_type") != "__init__":
-        issues.append(_issue("warning", "missing_docstring", "Public fonksiyonda docstring yok"))
+        issues.append(_issue("warning", "missing_docstring", "Public in function docstring none"))
     elif doc and len(doc) < 10:
-        issues.append(_issue("info", "short_docstring", "Docstring cok kisa"))
+        issues.append(_issue("info", "short_docstring", "Docstring many short"))
 
 
 def _check_length(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
@@ -435,13 +435,13 @@ def _check_length(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
             _issue(
                 "error",
                 "too_long",
-                f"{lines} satir >= {t['error']} — cok uzun, bolunmeli",
+                f"{lines} line >= {t['error']} — cok uzun, bolunmeli",
             )
         )
     elif lines >= t["warning"]:
-        issues.append(_issue("warning", "long_function", f"{lines} satir >= {t['warning']} — uzun"))
+        issues.append(_issue("warning", "long_function", f"{lines} line >= {t['warning']} — long"))
     elif lines > 80:
-        issues.append(_issue("info", "moderate_length", f"{lines} satir"))
+        issues.append(_issue("info", "moderate_length", f"{lines} line"))
 
 
 def _check_params(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
@@ -469,7 +469,7 @@ def _check_params(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
 def _check_imports(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
     ic = len(ch.get("imports", []))
     if ic > 15:
-        issues.append(_issue("warning", "too_many_imports", f"{ic} import — yuksek bagimlilik"))
+        issues.append(_issue("warning", "too_many_imports", f"{ic} import — high dependency"))
 
 
 def _check_naming(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:

@@ -1,7 +1,7 @@
 """rules — Custom rule engine command (E6: kitaplik modu).
 
-Kaynak onceligi: built-in (5) + ./data/rules/ kitapligi (YAML/JSON)
-+ --load (dosya veya dizin). Tarama: dosya VEYA dizin.
+Source priority: built-in (5) + ./data/rules/ kitapligi (YAML/JSON)
++ --load (file or directory). Scan: a file OR a directory.
 """
 
 import argparse
@@ -15,7 +15,7 @@ _SEV_IKON = {"error": "🔴", "warning": "🟡", "info": "ℹ️"}
 
 
 def _load_engine(args: "argparse.Namespace") -> CustomRuleEngine:
-    """built-in + kitaplik (./data/rules) + --load (dosya/dizin)."""
+    """built-in + kitaplik (./data/rules) + --load (file/dizin)."""
     engine = CustomRuleEngine()
     engine.load_builtin()
     engine.load_dir("./data/rules")  # kitaplik yoksa 0 doner (sessiz)
@@ -25,14 +25,14 @@ def _load_engine(args: "argparse.Namespace") -> CustomRuleEngine:
             engine.load_dir(str(p))
         elif p.exists():
             if not engine.load_file(str(p)):
-                raise RuntimeError(f"Kural dosyasi yuklenemedi: {args.load}")
+                raise RuntimeError(f"Rule dosyasi could not be loaded: {args.load}")
         else:
-            raise RuntimeError(f"Kural dosyasi/dizini bulunamadi: {args.load}")
+            raise RuntimeError(f"Rule dosyasi/dizini bulunamadi: {args.load}")
     return engine
 
 
 def cmd_rules(args: "argparse.Namespace") -> int:
-    """Ozel YAML/JSON kural motoru (kitaplik + built-in)."""
+    """Ozel YAML/JSON rule motoru (kitaplik + built-in)."""
 
     fmt = OutputFormatter()
     try:
@@ -43,11 +43,11 @@ def cmd_rules(args: "argparse.Namespace") -> int:
 
     try:
         if args.load and not (args.list or args.scan):
-            fmt.print_success(f"Kurallar yuklendi (toplam: {len(engine._rules)})")
+            fmt.print_success(f"Rules yuklendi (toplam: {len(engine._rules)})")
             return 0
 
         if args.list:
-            fmt.console.print(f"\n[bold]📋 Kurallar ({len(engine._rules)}):[/bold]")
+            fmt.console.print(f"\n[bold]📋 Rules ({len(engine._rules)}):[/bold]")
             for r in engine._rules:
                 sev = _SEV_IKON.get(r.severity, "•")
                 desc = (r.message or r.rule_id)[:80]
@@ -55,45 +55,45 @@ def cmd_rules(args: "argparse.Namespace") -> int:
             return 0
 
         if args.scan:
-            hedef = validate_path(args.scan)
-            if hedef.is_dir():
-                dosyalar = sorted(hedef.rglob("*.py"))
-            elif hedef.exists():
-                dosyalar = [hedef]
+            target = validate_path(args.scan)
+            if target.is_dir():
+                files = sorted(target.rglob("*.py"))
+            elif target.exists():
+                files = [target]
             else:
-                # Inline kod metni (eski davranis)
+                # Inline kod metni (old davranis)
                 metin = args.scan
-                bulgular = engine.scan(metin, file_path="<inline>")
-                return _print_bulgular(fmt, bulgular, args)
-            bulgular = []
-            for dosya in dosyalar:
+                findings = engine.scan(metin, file_path="<inline>")
+                return _print_bulgular(fmt, findings, args)
+            findings = []
+            for file in files:
                 try:
-                    metin = dosya.read_text(encoding="utf-8", errors="replace")
+                    metin = file.read_text(encoding="utf-8", errors="replace")
                 except OSError as e:
-                    fmt.print_warning(f"okunamadi: {dosya} ({e})")
+                    fmt.print_warning(f"okunamadi: {file} ({e})")
                     continue
-                bulgular.extend(engine.scan(metin, file_path=str(dosya)))
-            return _print_bulgular(fmt, bulgular, args)
+                findings.extend(engine.scan(metin, file_path=str(file)))
+            return _print_bulgular(fmt, findings, args)
 
-        fmt.print_warning("Kullanim: rules --scan <dosya|dizin> | rules --list | rules --load <dosya|dizin>")
+        fmt.print_warning("Usage: rules --scan <file|dizin> | rules --list | rules --load <file|dizin>")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1
 
 
-def _print_bulgular(fmt: OutputFormatter, bulgular: list, args: "argparse.Namespace") -> int:
-    """Bulgulari goster (limit'li) + ozet; --json ise JSON dumper."""
+def _print_bulgular(fmt: OutputFormatter, findings: list, args: "argparse.Namespace") -> int:
+    """Bulgulari show (limit'li) + summary; --json ise JSON dumper."""
     if getattr(args, "json", False):
-        print(json.dumps(bulgular, indent=2, ensure_ascii=False))
+        print(json.dumps(findings, indent=2, ensure_ascii=False))
         return 0
-    fmt.console.print(f"\n[bold]🔍 Tarama: {len(bulgular)} ihlal[/bold]")
+    fmt.console.print(f"\n[bold]🔍 Scan: {len(findings)} ihlal[/bold]")
     limit = args.limit or 20
-    for v in bulgular[:limit]:
+    for v in findings[:limit]:
         sev = _SEV_IKON.get(v.get("severity", ""), "•")
         fmt.console.print(
             f"  {sev} [{v.get('rule_id', '?')}] {v.get('location', '?')} — " f"{str(v.get('message', ''))[:100]}"
         )
-    if len(bulgular) > limit:
-        fmt.console.print(f"  [dim]... +{len(bulgular) - limit} daha (limit {limit})[/dim]")
+    if len(findings) > limit:
+        fmt.console.print(f"  [dim]... +{len(findings) - limit} more (limit {limit})[/dim]")
     return 0

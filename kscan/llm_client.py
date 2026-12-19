@@ -1,6 +1,6 @@
 """
 vLLM / OpenAI-compatible LLM istemcisi.
-DeepSeek-Coder-V2-Lite-Instruct ile kod uretimi.
+Code generation with DeepSeek-Coder-V2-Lite-Instruct.
 
 the vLLM server runs in a separate process; this module
 OpenAI-compatible API uzerinden baglanir.
@@ -9,7 +9,7 @@ Retry + Circuit Breaker:
     - 3 deneme, backoff: 0.5s → 1s → 2s
     - 5 consecutive failures -> circuit open (30s cooldown)
 
-Kullanim:
+Usage:
     client = LLMClient()
     answer = client.generate(prompt, context_chunks)
 """
@@ -24,7 +24,7 @@ from exceptions import LLMConnectionError, LLMRateLimitError, PromptInjectionErr
 
 logger = logging.getLogger(__name__)
 
-# OpenAI client (vLLM ile uyumlu)
+# OpenAI client (vLLM-compatible)
 try:
     from openai import OpenAI
 
@@ -45,7 +45,7 @@ CIRCUIT_BREAKER_COOLDOWN = 30
 class LLMClient:
     """vLLM / OpenAI-compatible LLM istemcisi.
 
-    vLLM, OpenAI API ile birebir uyumlu bir HTTP API sunar.
+    vLLM serves an HTTP API fully compatible with the OpenAI API.
     Bu client, hem vLLM hem de OpenAI endpoint'leriyle calisir.
 
     Retry:
@@ -54,7 +54,7 @@ class LLMClient:
     Circuit Breaker:
         - 5 consecutive failures -> open (30s cooldown)
 
-    Kullanim:
+    Usage:
         client = LLMClient()
         answer = client.generate(
             "Bu kod ne yapiyor?",
@@ -86,14 +86,14 @@ class LLMClient:
         self._init_client()
 
     def _init_client(self, pool_max_connections: int = 10, pool_max_keepalive: int = 100) -> None:
-        """OpenAI client'i baslat (connection pooling ile).
+        """Start the OpenAI client (with connection pooling).
 
         Args:
             pool_max_connections: Maksimum bagli connection sayisi.
             pool_max_keepalive: Maksimum keepalive connection sayisi.
         """
         if not HAS_OPENAI:
-            logger.warning("openai paketi kurulu degil. pip install openai")
+            logger.warning("the openai package is not installed. pip install openai")
             return
         try:
             from httpx import Limits
@@ -111,7 +111,7 @@ class LLMClient:
             )
             self._available = True
             logger.info(
-                f"LLM client hazir: {self._llm_config.base_url} "
+                f"LLM client ready: {self._llm_config.base_url} "
                 f"(pool: {pool_max_connections} conn, {pool_max_keepalive} keepalive)"
             )
         except Exception as e:
@@ -119,7 +119,7 @@ class LLMClient:
 
     @staticmethod
     def _create_httpx_client(limits: Any) -> Any:
-        """HTTPX client olustur (connection pooling ile)."""
+        """Create an HTTPX client (with connection pooling)."""
         import httpx
 
         return httpx.Client(limits=limits)
@@ -131,7 +131,7 @@ class LLMClient:
 
     @property
     def circuit_state(self) -> str:
-        """Circuit Breaker durumu: closed, open, half_open."""
+        """Circuit Breaker state: closed, open, half_open."""
         return self._circuit_state
 
     def _check_circuit_breaker(self) -> None:
@@ -149,7 +149,7 @@ class LLMClient:
                 )
 
     def _record_success(self) -> None:
-        """Basarili islem kaydet — circuit breaker'i resetle."""
+        """Basarili operation kaydet — circuit breaker'i resetle."""
         self._consecutive_failures = 0
         if self._circuit_state == "half_open":
             self._circuit_state = "closed"
@@ -161,25 +161,25 @@ class LLMClient:
         if self._circuit_state == "half_open":
             self._circuit_state = "open"
             self._circuit_opened_at = time.time()
-            logger.warning("Circuit Breaker: half_open → open (yeni hata)")
+            logger.warning("Circuit Breaker: half_open → open (new error)")
         elif self._consecutive_failures >= CIRCUIT_BREAKER_THRESHOLD:
             self._circuit_state = "open"
             self._circuit_opened_at = time.time()
             logger.warning(f"Circuit Breaker: closed → open " f"({self._consecutive_failures} consecutive failures)")
 
     def _call_with_retry(self, func: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
-        """Retry + backoff ile fonksiyon cagir.
+        """Call a function with retry + backoff.
 
         Args:
-            func: Cagirilacak fonksiyon
+            func: Cagirilacak function
             *args: positional arguments
             **kwargs: keyword arguments
 
         Returns:
-            Fonksiyonun dondugu deger
+            Function dondugu value
 
         Raises:
-            Exception: Tum denemeler basarisiz olursa son hata
+            Exception: Tum denemeler basarisiz olursa son error
         """
         last_exc = None
         for attempt in range(1, RETRY_MAX_ATTEMPTS + 1):
@@ -200,9 +200,9 @@ class LLMClient:
                     time.sleep(delay)
         if last_exc:
             raise LLMConnectionError(
-                f"LLM baglantisi basarisiz ({RETRY_MAX_ATTEMPTS} deneme): {last_exc}"
+                f"LLM connection basarisiz ({RETRY_MAX_ATTEMPTS} deneme): {last_exc}"
             ) from last_exc
-        raise LLMConnectionError("LLM baglantisi basarisiz")
+        raise LLMConnectionError("LLM connection basarisiz")
 
     def _sanitize_input(self, query: str) -> str:
         """Kullanici sorgusunu prompt injection ve tehlikeli kod kaliplarindan arindirir."""
@@ -243,36 +243,36 @@ class LLMClient:
         language: Optional[str] = None,
         stream: bool = False,
     ) -> str:
-        """Kod sorusunu context ile birlikte LLM'e gonder.
+        """Send a code question together with its context to the LLM.
 
         Args:
-            query: Kullanicinin sorusu.
-            context: CodeRetriever.search() ciktisi.
+            query: Kullanicinin question.
+            context: CodeRetriever.search() output.
             language: Kod dili (opsiyonel, prompt'a eklenir).
-            stream: True ise streaming yanit.
+            stream: True ise streaming answer.
 
         Returns:
-            str: LLM yaniti.
+            str: LLM answer.
         """
         if not self._available:
             if os.getenv("LLM_DISABLED") == "1":
-                return "[LLM ASKIYADA] LLM_DISABLED=1 ayari ile askiya alindi."
+                return "[LLM SUSPENDED] suspended because LLM_DISABLED=1 is set."
             return (
-                "[LLM KULLANILAMIYOR] vLLM sunucusu yanit vermiyor.\n"
+                "[LLM KULLANILAMIYOR] vLLM sunucusu answer vermiyor.\n"
                 f"  URL: {self._llm_config.base_url}\n"
                 "Lutfen llama-server'in 8080 portunda calistigindan emin olun.\n"
-                "veya:\n"
+                "or:\n"
                 "  export LLM_BASE_URL=http://your-server:8080/v1"
             )
 
-        # Sorguyu temizle (Sanitization)
+        # Query temizle (Sanitization)
         try:
             clean_query = self._sanitize_input(query)
         except PromptInjectionError:
             logger.warning("Prompt injection engellendi")
             return "[GUVENLIK] Sorgunuz guvenlik nedeniyle reddedildi."
 
-        # Context birlestir
+        # Context combine
         context_text = self._build_context(context)
         language_note = f"\nThe code is primarily in {language}." if language else ""
 
@@ -293,12 +293,12 @@ class LLMClient:
         try:
             t0 = time.time()
 
-            # Reasoning modeller (MoE/DeepSeek-R1/Qwopus) icin:
+            # For reasoning models (MoE/DeepSeek-R1/Qwopus):
             # max_tokens hem reasoning hem content token'larini kapsar.
-            # Content'in bos kalmamasi icin 2x token ayir.
+            # Reserve 2x tokens so content does not end up empty.
             effective_max = max(self._llm_config.max_tokens, 4096)
 
-            # Retry + backoff ile LLM call
+            # LLM call with retry + backoff
             response = self._call_with_retry(
                 self._client.chat.completions.create,
                 model=self._llm_config.model_name,
@@ -315,31 +315,31 @@ class LLMClient:
             msg = response.choices[0].message
             answer = getattr(msg, "content", "") or ""
 
-            # Reasoning model: content bossa veya reasoning varsa,
-            # reasoning_content'i de cevaba ekle (dusunce zinciri)
+            # Reasoning model: if content is empty or reasoning exists,
+            # reasoning_content'i de cevaba add (thought chain)
             reasoning = getattr(msg, "reasoning_content", "") or ""
             if reasoning and (not answer or len(answer) < 50):
                 logger.info(
                     f"Reasoning model tespit edildi: " f"reasoning={len(reasoning)} chars, content={len(answer)} chars"
                 )
-                # Content bossa, reasoning'i yanit olarak kullan
+                # Content bossa, reasoning'i answer olarak kullan
                 if not answer.strip():
                     answer = reasoning.strip()
                 else:
                     answer = f"[Reasoning]\n{reasoning[:500]}\n\n[Answer]\n{answer}"
 
-            logger.info(f"LLM yanit: {len(answer)} chars, {elapsed:.1f}s")
+            logger.info(f"LLM answer: {len(answer)} chars, {elapsed:.1f}s")
             return answer
 
         except Exception as e:
-            logger.error(f"LLM hatasi: {e}")
-            return f"[LLM HATASI] {type(e).__name__}: {str(e)[:200]}"
+            logger.error(f"LLM error: {e}")
+            return f"[LLM Error] {type(e).__name__}: {str(e)[:200]}"
 
     def _build_context(self, chunks: List[Dict[str, Any]], max_chars: int = 200000) -> str:
-        """Chunk'lari LLM context window'a sigacak sekilde birlestir.
+        """Chunk'lari LLM context window'a sigacak sekilde combine.
 
         Args:
-            chunks: CodeRetriever.search() ciktisi.
+            chunks: CodeRetriever.search() output.
             max_chars: Yaklasik max karakter limiti (~2000 token).
 
         Returns:

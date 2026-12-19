@@ -25,12 +25,12 @@ def register_subparsers(subparsers: Any) -> None:
     p.add_argument("--no-llm", action="store_true")
     p.add_argument("--method", choices=["hybrid", "vector", "bm25"], default="hybrid")
 
-    # files (E5: dogal dilde dosya siralamasi)
+    # files (E5: in natural language file ranking)
     p = subparsers.add_parser(
         "files",
         help="Natural-language file ranking (BGE-M3; e.g. 'which files relate to this?')",
     )
-    p.add_argument("soru", help="Natural-language query (e.g. 'where is the retry logic?')")
+    p.add_argument("question", help="Natural-language query (e.g. 'where is the retry logic?')")
     p.add_argument("--top", type=int, default=10, help="Number of files to return")
     p.add_argument(
         "--min",
@@ -67,7 +67,7 @@ def register_subparsers(subparsers: Any) -> None:
 
 
 def cmd_search(args: argparse.Namespace) -> int:
-    """Kod tabaninda hibrit arama yapar."""
+    """Kod tabaninda hibrit search yapar."""
     fmt = OutputFormatter()
     engine = RAGEngine()
     try:

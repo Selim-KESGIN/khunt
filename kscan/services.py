@@ -2,9 +2,9 @@
 Code-RAG Pro — Service Registry.
 
 Singleton manager for all analysis services. Each service is created once
-olusturulup load edilir; sonraki isteklerde ayni instance kullanilir.
+olusturulup load edilir; next isteklerde same instance kullanilir.
 
-Kullanim:
+Usage:
     from services import get_services
     svcs = get_services()
     bugs = svcs.bug_scanner.summary()

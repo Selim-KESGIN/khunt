@@ -6,7 +6,7 @@ from output_formatter import OutputFormatter
 
 
 def cmd_owasp(args: "argparse.Namespace") -> int:
-    """OWASP Top 10 guvenlik taramasi yapar."""
+    """OWASP Top 10 guvenlik scan yapar."""
     fmt = OutputFormatter()
     try:
         from bug_scanner import BugScanner
@@ -33,7 +33,7 @@ def cmd_owasp(args: "argparse.Namespace") -> int:
             from collections import Counter
 
             cats = Counter(c.get("owasp_category", "?") for c in classified)
-            fmt.console.print(f"\n[bold]🛡️ OWASP Top 10 Analizi: {len(classified)} bug[/bold]")
+            fmt.console.print(f"\n[bold]🛡️ OWASP Top 10 Analysis: {len(classified)} bug[/bold]")
             fmt.console.print("\n[bold]Kategorilere gore:[/bold]")
             for cat, count in cats.most_common():
                 fmt.console.print(f"  {cat}: {count}")
@@ -47,5 +47,5 @@ def cmd_owasp(args: "argparse.Namespace") -> int:
                     )
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1

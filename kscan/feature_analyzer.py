@@ -1,13 +1,13 @@
 """
 Feature-Based Code Quality Analyzer — Faz 4.
-Projeyi feature'lara (auth, api, db vb) bolup her birinin saglik raporunu cikarir.
+Projeyi feature'lara (auth, api, db vb) bolup her birinin health raporunu cikarir.
 
 Feature tespiti:
-  1. Dizin yapisindan (auth/, api/, db/ gibi alt dizinler)
-  2. Dosya isminden (auth_*, *_api.py pattern'leri)
-  3. Import iliskilerinden (hangi moduller birbiriyle baglantili)
+  1. Dizin yapisindan (auth/, api/, db/ like alt dizinler)
+  2. Dosya from name (auth_*, *_api.py pattern'leri)
+  3. Import iliskilerinden (hangi modules birbiriyle baglantili)
 
-Kullanim:
+Usage:
     fa = FeatureAnalyzer()
     fa.load("./data/code_metadata.json")
     features = fa.detect_features()
@@ -23,7 +23,7 @@ from typing import Any, Dict, List, Set
 
 logger = logging.getLogger(__name__)
 
-# Feature pattern'leri: dizin/dosya adindaki anahtar kelimeler → feature adi
+# Feature pattern'leri: dizin/file adindaki key words → feature name
 FEATURE_KEYWORDS = {
     "auth": ["auth", "login", "token", "jwt", "oauth", "session"],
     "api": ["api", "server", "endpoint", "rest", "graphql", "http"],
@@ -39,7 +39,7 @@ FEATURE_KEYWORDS = {
 
 
 class FeatureAnalyzer:
-    """Feature bazinda kod kalitesi analizi."""
+    """Feature bazinda kod kalitesi analysis."""
 
     def __init__(self) -> None:
         self._chunks: List[Dict[str, Any]] = []
@@ -51,7 +51,7 @@ class FeatureAnalyzer:
             with open(meta_path, "r", encoding="utf-8") as f:
                 self._chunks = json.load(f)
         except Exception as e:
-            logger.error(f"Metadata yuklenemedi: {e}")
+            logger.error(f"Metadata could not be loaded: {e}")
             return False
         self._by_file.clear()
         for ch in self._chunks:
@@ -74,7 +74,7 @@ class FeatureAnalyzer:
         return dict(features)
 
     def feature_health(self, feature: str) -> Dict[str, Any]:
-        """Belirli bir feature'in saglik raporu."""
+        """Specific a feature'in health report."""
         features = self.detect_features()
         files = features.get(feature, [])
         if not files:
@@ -117,7 +117,7 @@ class FeatureAnalyzer:
         return results
 
     def cross_feature_deps(self) -> Dict[str, List[str]]:
-        """Feature'lar arasi bagimlilik analizi."""
+        """Feature'lar between dependency analysis."""
         features = self.detect_features()
         feature_files = {}
         for f, files in features.items():

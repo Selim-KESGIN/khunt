@@ -2,15 +2,15 @@
 Predictive Bug Risk Analyzer — Faz B.1.
 Bug olmadan once riskli bolgeleri tespit eder.
 
-Risk Faktorleri (6 agirlikli):
+Risk Faktorleri (6 weighted):
   1. Churn (0.25) — bu kod ne siklikte degisiyor?
   2. Complexity (0.20) — cyclomatic complexity
   3. Test Coverage (0.20) — test var mi?
-  4. Author Experience (0.10) — yazar kidemli mi?
-  5. Dependencies (0.15) — kac bagimlilik var?
+  4. Author Experience (0.10) — author senior mi?
+  5. Dependencies (0.15) — kac dependency var?
   6. Bug History (0.10) — gecmiste bug oldu mu?
 
-Kullanim:
+Usage:
     from predictor import RiskPredictor
     rp = RiskPredictor()
     rp.load("./data/code_metadata.json")
@@ -28,18 +28,18 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class RiskFeatures:
-    """Bir fonksiyonun risk faktorleri (0-1 arasi, 1 = yuksek risk)."""
+    """A function risk faktorleri (0-1 between, 1 = high risk)."""
 
     churn: float = 0.0
     complexity: float = 0.0
-    test_coverage: float = 0.0  # 1 = hic test yok
+    test_coverage: float = 0.0  # 0 = no tests at all
     author_exp: float = 0.0  # 1 = junior
     dependency_count: float = 0.0
     bug_history: float = 0.0  # 1 = gecmiste bug var
 
 
 class RiskPredictor:
-    """6 faktorlu agirlikli risk tahmin motoru."""
+    """6 faktorlu weighted risk tahmin motoru."""
 
     WEIGHTS = {
         "churn": 0.25,
@@ -66,7 +66,7 @@ class RiskPredictor:
             with open(meta_path, "r", encoding="utf-8") as f:
                 self._chunks = json.load(f)
         except Exception as e:
-            logger.error(f"Metadata yuklenemedi: {e}")
+            logger.error(f"Metadata could not be loaded: {e}")
             return False
         self._loaded = True
         return True
@@ -82,7 +82,7 @@ class RiskPredictor:
         return None
 
     def extract_features(self, func_name: str, fast: bool = False) -> RiskFeatures:
-        """Fonksiyon icin tum risk faktorlerini cikar (Faz 3.2: gercek git verisi)."""
+        """Extract all risk factors for a function (Phase 3.2: real git data)."""
         ch = self._get_chunk(func_name)
         if not ch:
             return RiskFeatures()
@@ -97,7 +97,7 @@ class RiskPredictor:
         has_test = any(test_fn in c.get("function_name", "") for c in self._chunks)
         test_coverage = 0.0 if has_test else 1.0
 
-        # Dependencies (0-1): 20+ bagimlilik = max risk
+        # Dependencies (0-1): 20+ dependency = max risk
         dependency_count = min(dep_count / 20.0, 1.0)
 
         # Faz 3.2: Gercek git verisiyle churn ve author
@@ -117,7 +117,7 @@ class RiskPredictor:
                 if change_count > 20:
                     churn_val = 1.0  # asiri churn
 
-                # Author experience: dosya yolundan hesapla
+                # Author experience: file yolundan hesapla
                 file_path = ch.get("file", "")
                 if file_path:
                     author_data = ga.get_author_experience(file_path)
@@ -126,7 +126,7 @@ class RiskPredictor:
             except Exception:
                 logger.debug("Git analytics not available, using default churn/author values")
 
-        # Bug history: mevcut tarama sonuclarindan
+        # Bug history: mevcut scan sonuclarindan
         try:
             from bug_scanner import BugHistory
 
@@ -150,7 +150,7 @@ class RiskPredictor:
     # ------------------------------------------------------------------
 
     def calculate_risk(self, features: RiskFeatures) -> float:
-        """Agirlikli risk skoru hesapla (0-1)."""
+        """Weighted risk score hesapla (0-1)."""
         score = (
             features.churn * self.WEIGHTS["churn"]
             + features.complexity * self.WEIGHTS["complexity"]
@@ -173,7 +173,7 @@ class RiskPredictor:
     # ------------------------------------------------------------------
 
     def predict_function(self, func_name: str, fast: bool = False) -> Dict[str, Any]:
-        """Tek fonksiyon icin risk tahmini."""
+        """Risk estimate for a single function."""
         ch = self._get_chunk(func_name)
         features = self.extract_features(func_name, fast=fast)
         score = self.calculate_risk(features)
@@ -224,15 +224,15 @@ class RiskPredictor:
         }
 
     def top_risks(self, top_n: int = 10, fast: bool = False) -> List[Dict[str, Any]]:
-        """En riskli fonksiyonlari sirala.
+        """En riskli functions sirala.
 
         Args:
             top_n: Donulecek sonuc sayisi.
-            fast: True ise git analizini atla (web icin hizli mod).
+            fast: if True, skip git analysis (fast mode for the web).
         """
         results = []
         seen = set()
-        # fast modda: tum fonksiyonlari degil, ilk 100'u tara
+        # in fast mode: scan only the first 100 functions, not all
         chunks = self._chunks[:100] if fast else self._chunks
         for ch in chunks:
             fn = ch.get("function_name", "")
@@ -244,7 +244,7 @@ class RiskPredictor:
         return results[:top_n]
 
     def summary(self, fast: bool = False) -> Dict[str, Any]:
-        """Proje genel risk ozeti."""
+        """Proje genel risk summary."""
         all_risks = []
         seen = set()
         chunks = self._chunks[:100] if fast else self._chunks
@@ -270,7 +270,7 @@ class RiskPredictor:
         if level == "critical":
             return f"Kritik risk. Hemen refaktor edilmeli. Faktorler: {', '.join(factors)}"
         elif level == "high":
-            return f"Yuksek risk. Ozellikle {', '.join(factors)} faktorleri iyilestirilmeli."
+            return f"High risk. Especially {', '.join(factors)} faktorleri iyilestirilmeli."
         elif level == "medium":
-            return "Orta risk. İlerleyen sprintlerde ele alinmali."
-        return "Dusuk risk. Mevcut haliyle devam edilebilir."
+            return "Medium risk. İlerleyen sprintlerde it alinmali."
+        return "Low risk. Mevcut haliyle devam edilebilir."

@@ -47,7 +47,7 @@ def register_subparsers(subparsers: Any) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Komut fonksiyonlari
+# Komut functions
 # ---------------------------------------------------------------------------
 
 
@@ -64,11 +64,11 @@ def cmd_profiles(args: argparse.Namespace) -> int:
 def _profile_list(fmt: OutputFormatter, pm: Any, args: Any) -> int:
     profiles = pm.list()
     if not profiles:
-        fmt.print_info("Henuz profil yok.")
+        fmt.print_info("Henuz profil none.")
         return 0
 
     table = Table(title="Projeler")
-    table.add_column("Aktif", style="green")
+    table.add_column("Active", style="green")
     table.add_column("Ad", style="cyan")
     table.add_column("Yol", style="white")
     table.add_column("Chunk", style="dim")
@@ -115,9 +115,9 @@ def _profile_current(fmt: OutputFormatter, pm: Any, args: Any) -> int:
     cur = pm.current
     if cur:
         meta = pm.get(cur)
-        fmt.print_info(f"Aktif: {cur} → {meta.get('project_path', '?')}")
+        fmt.print_info(f"Active: {cur} → {meta.get('project_path', '?')}")
     else:
-        fmt.print_info("Aktif profil yok.")
+        fmt.print_info("Active profil none.")
     return 0
 
 
@@ -131,7 +131,7 @@ _PROFILE_HANDLERS = {
 
 
 def cmd_brief(args: argparse.Namespace) -> int:
-    """Ozet kod aciklamasi."""
+    """Brief code explanation."""
     fmt = OutputFormatter()
 
     rev = CodeReviewer()
@@ -191,17 +191,17 @@ def cmd_brief(args: argparse.Namespace) -> int:
 
 
 def cmd_like(args: argparse.Namespace) -> int:
-    """Prompt duzeyinde geri bildirim."""
+    """Prompt duzeyinde feedback."""
     fmt = OutputFormatter()
     pe = PromptEngine()
     qh = QueryHistory()
     entry = qh.get(args.query_id)
     if not entry:
-        fmt.print_error(f"Sorgu #{args.query_id} bulunamadi")
+        fmt.print_error(f"Query #{args.query_id} bulunamadi")
         return 1
     prompt_id = entry.get("prompt_id")
     if not prompt_id:
-        fmt.print_error("Bu sorgu icin prompt_id yok")
+        fmt.print_error("no prompt_id for this query")
         return 1
     delta = 1 if args.action == "up" else -1
     pe.vote(prompt_id, delta)  # type: ignore[attr-defined]

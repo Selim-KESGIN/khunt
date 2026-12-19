@@ -1,14 +1,14 @@
 """
 Performance Optimizer — Faz 19.
-Paralel isleme, sonuc cache'leme, lazy loading, profiling.
+Paralel processing, sonuc cache'leme, lazy loading, profiling.
 
 Optimizasyonlar:
-  - ResultCache: Analiz sonuclarini TTL ile cache'ler
-  - ParallelRunner: Bagimsiz analizorleri paralel calistirir
-  - LazyImports: Agir modulleri ihtiyac aninda yukler
-  - PerfProfiler: Fonksiyon bazinda sure olcumu
+  - ResultCache: caches analysis results with a TTL
+  - ParallelRunner: Independent analizorleri paralel runs
+  - LazyImports: Agir modules ihtiyac aninda yukler
+  - PerfProfiler: Function bazinda sure olcumu
 
-Kullanim:
+Usage:
     cache = ResultCache(ttl_seconds=300)
     with Profiler(\"indexing\"):
         engine.index(path)
@@ -32,10 +32,10 @@ logger = logging.getLogger(__name__)
 
 
 class ResultCache:
-    """TTL tabanli analiz sonuc cache'i.
+    """TTL tabanli analysis sonuc cache'i.
 
-    Ayni fonksiyonun tekrar analizini onler.
-    Bellek kullanimi: max_size ile sinirli (LRU eviction).
+    Same function tekrar analizini onler.
+    Memory usage: bounded by max_size (LRU eviction).
     """
 
     def __init__(self, ttl_seconds: int = 300, max_size: int = 500) -> None:
@@ -100,11 +100,11 @@ def get_cache() -> ResultCache:
 
 
 class ParallelRunner:
-    """Bagimsiz analizorleri thread pool ile paralel calistirir.
+    """Run independent analyzers in parallel with a thread pool.
 
-    Islem sirasi:
-      1. Bagimsiz analizorler (bug scan, review, patterns) → paralel
-      2. Bagimli analizorler (predict, risk) → sirali (onceki sonuclari kullanir)
+    Operation order:
+      1. Independent analizorler (bug scan, review, patterns) → paralel
+      2. Bagimli analizorler (predict, risk) → sirali (onceki sonuclari uses)
     """
 
     def __init__(self, max_workers: int = 4) -> None:
@@ -112,7 +112,7 @@ class ParallelRunner:
         self._cache = get_cache()
 
     def run_all(self, func_name: str) -> Dict[str, Any]:
-        """Tum bagimsiz analizorleri paralel calistir."""
+        """Tum independent analizorleri paralel run."""
         tasks = {
             "bug_scan": lambda: self._run_bug_scan(func_name),
             "review": lambda: self._run_review(func_name),
@@ -181,11 +181,11 @@ class ParallelRunner:
 
 
 class LazyLoader:
-    """Agir modulleri ihtiyac aninda yukleyen proxy.
+    """Agir modules ihtiyac aninda yukleyen proxy.
 
     Ornek:
         np = LazyLoader("numpy")
-        arr = np.array([1,2,3])  # numpy ilk kullanimda yuklenir
+        arr = np.array([1,2,3])  # numpy ilk in use loads
     """
 
     def __init__(self, module_name: str) -> None:
@@ -215,7 +215,7 @@ class ProfileEntry:
 class Profiler:
     """Basit fonksiyon profiler'i.
 
-    Kullanim:
+    Usage:
         profiler = Profiler()
         with profiler.measure("indexing"):
             engine.index(path)

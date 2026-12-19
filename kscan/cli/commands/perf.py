@@ -28,20 +28,20 @@ def cmd_perf(args: "argparse.Namespace") -> int:
 
         if args.parallel:
             runner = ParallelRunner(args.workers)
-            fmt.print_info(f"Paralel analiz ({args.workers} workers): {args.parallel}")
+            fmt.print_info(f"Paralel analysis ({args.workers} workers): {args.parallel}")
             import time as _time
 
             t0 = _time.time()
             results = runner.run_all(args.parallel)
             elapsed = (_time.time() - t0) * 1000
-            fmt.console.print(f"\n[bold]⚡ Paralel Analiz ({elapsed:.0f}ms)[/bold]")
+            fmt.console.print(f"\n[bold]⚡ Paralel Analysis ({elapsed:.0f}ms)[/bold]")
             for analyzer, result in results.items():
                 status = "✅" if result and "error" not in str(result) else "❌"
                 fmt.console.print(f"  {status} {analyzer}")
             return 0
 
-        fmt.print_warning("Kullanim: perf --cache-stats | --clear-cache | --parallel <func>")
+        fmt.print_warning("Usage: perf --cache-stats | --clear-cache | --parallel <func>")
         return 0
     except ImportError as e:
-        fmt.print_error(f"Modul yuklenemedi: {e}")
+        fmt.print_error(f"Module could not be loaded: {e}")
         return 1

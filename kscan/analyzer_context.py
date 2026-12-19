@@ -1,18 +1,18 @@
 """
 Cross-Analyzer Context Pipeline — Faz 2.1.
-Tum analizorleri tek bir cati altinda birlestirir.
+Tum analizorleri tek a cati altinda combines.
 
-Her fonksiyon icin zengin context:
-  - Bug taramasi (BugScanner)
-  - Kod incelemesi (CodeReviewer)
+Rich context for each function:
+  - Bug scan (BugScanner)
+  - Code review (CodeReviewer)
   - Risk tahmini (RiskPredictor)
-  - Git analizi (GitAnalytics)
+  - Git analysis (GitAnalytics)
   - Test coverage (TestCoverage)
   - Cross-reference (CrossReference)
-  - Hotspot skoru (Insights)
+  - Hotspot score (Insights)
   - Complexity trendi (TrendAnalyzer)
 
-Kullanim:
+Usage:
     ctx = AnalyzerContext()
     ctx.load()
     result = ctx.analyze("generate")
@@ -29,9 +29,9 @@ logger = logging.getLogger(__name__)
 
 
 def _worker_analyze_function(meta_path: str, project_path: str, skip: List[str], func_name: str) -> Dict[str, Any]:
-    """Calisan surec gorevi: tek fonksiyonu 5 analizorle tarar.
+    """Running process task: tek function 5 analizorle scans.
 
-    Metadata calisan surec tarafindan diskten okunur (worker basina 1 kere).
+    Metadata running process tarafindan diskten okunur (worker basina 1 kere).
     Module seviyesinde tanimli olmasi ProcessPoolExecutor tarafindan pickle
     edilebilmesi icindir (bound method/obje yerine saf argumanlar gecilir).
     """
@@ -43,22 +43,22 @@ def _worker_analyze_function(meta_path: str, project_path: str, skip: List[str],
 
 @dataclass
 class AnalyzerResult:
-    """Tek bir analizorun sonucu."""
+    """Tek a analizorun sonucu."""
 
     analyzer: str
-    score: float  # 0-1 arasi (1 = kotu/problemli)
+    score: float  # 0-1 between (1 = bad/problemli)
     details: Dict[str, Any] = field(default_factory=dict)
     recommendations: List[str] = field(default_factory=list)
 
 
 class AnalyzerContext:
-    """Tum analizorleri birlestirir, zenginlestirilmis baglam ve risk skoru uretir.
+    """Tum analizorleri combines, zenginlestirilmis baglam ve risk score uretir.
 
-    Agirliklar:
+    Weights:
       - Bug scanner: 0.30 (guvenlik kritik)
       - Reviewer:    0.25 (kod kalitesi)
       - Predictor:   0.20 (risk tahmini)
-      - Git intel:   0.15 (degisim sikligi)
+      - Git intel:   0.15 (change sikligi)
       - Test coverage: 0.10 (test eksikligi)
     """
 
@@ -77,17 +77,17 @@ class AnalyzerContext:
         project_path: str = ".",
     ) -> None:
         self.meta_path = meta_path
-        self.project_path = project_path  # git_intel: repo HEDEF projede aranir (CWD degil)
+        self.project_path = project_path  # git_intel: repo is searched in the TARGET project (not CWD)
         self._loaded = False
         self._metadata: List[Dict[str, Any]] = []
         self._skip = self._validate_skip(skip or [])
 
     @staticmethod
     def _validate_skip(skip: List[str]) -> set:
-        """Atlanacak analizor adlari; bilinmeyen adlar uyarilarak yoksayilir."""
-        bilinmeyen = [s for s in skip if s not in AnalyzerContext.WEIGHTS]
-        for s in bilinmeyen:
-            logger.warning(f"skip: bilinmeyen analizor '{s}' (gecerli: {', '.join(AnalyzerContext.WEIGHTS)})")
+        """Atlanacak analizor adlari; unknown adlar uyarilarak yoksayilir."""
+        unknown = [s for s in skip if s not in AnalyzerContext.WEIGHTS]
+        for s in unknown:
+            logger.warning(f"skip: unknown analizor '{s}' (valid: {', '.join(AnalyzerContext.WEIGHTS)})")
         return {s for s in skip if s in AnalyzerContext.WEIGHTS}
 
     def load(self) -> bool:
@@ -95,7 +95,7 @@ class AnalyzerContext:
             with open(self.meta_path, "r", encoding="utf-8") as f:
                 self._metadata = json.load(f)
         except Exception as e:
-            logger.error(f"Metadata yuklenemedi: {e}")
+            logger.error(f"Metadata could not be loaded: {e}")
             return False
         self._loaded = True
         return True
@@ -245,21 +245,19 @@ class AnalyzerContext:
     # ------------------------------------------------------------------
 
     def analyze(self, func_name: str) -> Dict[str, Any]:
-        """Tek fonksiyon icin tum analizorleri calistir."""
+        """Run all analyzers for a single function."""
         if not self._loaded:
             return {"error": "Metadata yuklu degil"}
 
         chunk = self._find_chunk(func_name)
-        calistir: Dict[str, Any] = {
+        run: Dict[str, Any] = {
             "bug_scanner": self._run_bug_scanner,
             "reviewer": self._run_reviewer,
             "predictor": self._run_predictor,
             "git_intel": self._run_git_intel,
             "test_coverage": self._run_test_coverage,
         }
-        results: Dict[str, AnalyzerResult] = {
-            name: calistir[name](func_name) for name in calistir if name not in self._skip
-        }
+        results: Dict[str, AnalyzerResult] = {name: run[name](func_name) for name in run if name not in self._skip}
 
         combined = self._combined_risk(results)
 
@@ -282,10 +280,10 @@ class AnalyzerContext:
         }
 
     def _combined_risk(self, results: Dict[str, AnalyzerResult]) -> Dict[str, Any]:
-        """Agirlikli risk skoru hesapla.
+        """Weighted risk score hesapla.
 
-        Skip'li calismada agirliklar aktif analizorler uzerine normalize edilir;
-        skor her zaman 0-1 araliginda kalir (hepsi aktifken 1.0'a bolunur = eski davranis).
+        Skip'li calismada weights active analizorler uzerine normalize edilir;
+        score her zaman 0-1 araliginda kalir (hepsi while active 1.0'a bolunur = old davranis).
         """
         weighted = 0.0
         total_w = 0.0
@@ -323,11 +321,11 @@ class AnalyzerContext:
         }
 
     def analyze_all(self, top_n: int = 20, parallel: bool = True) -> List[Dict[str, Any]]:
-        """En riskli fonksiyonlari tara.
+        """En riskli functions tara.
 
-        parallel=True (varsayilan): her cekirdege 1 fonksiyon gorevi; bosalan
-        cekirdege siradaki gorev dinamik atanir (ProcessPoolExecutor kuyrugu).
-        parallel=False: eski seri davranis.
+        parallel=True (varsayilan): her cekirdege 1 function task; bosalan
+        cekirdege in order task dinamik assigned (ProcessPoolExecutor kuyrugu).
+        parallel=False: old seri davranis.
         """
         if not self._loaded:
             return []
@@ -363,7 +361,7 @@ class AnalyzerContext:
                     try:
                         r = fut.result()
                     except Exception as e:
-                        logger.warning(f"Paralel analiz hatasi ({fn}): {e}")
+                        logger.warning(f"Paralel analysis error ({fn}): {e}")
                         continue
                     if isinstance(r, dict) and "error" not in r:
                         results.append(r)
@@ -377,7 +375,7 @@ class AnalyzerContext:
         return results[:top_n]
 
     def summary(self) -> Dict[str, Any]:
-        """Proje geneli cross-analyzer ozet."""
+        """Proje geneli cross-analyzer summary."""
         all_results = self.analyze_all(top_n=100)
 
         if not all_results:

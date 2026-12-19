@@ -1,29 +1,29 @@
 """
-Runtime Resource Behavior Analyzer — Yeni Modul.
-Buyuk veri operasyonlarinda bellek sicramalari ve akumulatif sizintilari
+Runtime Resource Behavior Analyzer — New Module.
+Large veri operasyonlarinda bellek sicramalari ve cumulative sizintilari
 calisma zamaninda yakalayan akilli denetci.
 
 Mimari Kararlar:
   1. Context Manager (primary) + Decorator (syntactic sugar) — ikisi de var
   2. Feature Toggle: RESOURCE_ANALYZER_ENABLED=true olmadan sifir overhead
-  3. Cikti: BugScanner uyumlu finding formati + JSON report + dashboard
+  3. Output: BugScanner uyumlu finding formati + JSON report + dashboard
 
 Uc dedektor:
-  1. Linear Accumulation Detector — her adimda RSS surekli artiyorsa leak var
+  1. Linear Accumulation Detector — her in step RSS surekli artiyorsa leak var
   2. Peak Memory Spike Detector — anlik RAM sicramasi (batch boyutu kaynakli)
   3. OS Page Cache Tracker — Linux page cache sismesi (OOM riski)
 
-Kullanim (Context Manager — onerilen):
+Usage (Context Manager — suggested):
     with ResourceAnalyzer(label=\"Phase1-Chunking\") as ra:
         process_huge_batch(data)
     findings = ra.findings  # BugScanner uyumlu
 
-Kullanim (Decorator):
+Usage (Decorator):
     @ResourceAnalyzer.monitor
     def process_huge_batch(data): ...
 
-Kullanim (Feature Toggle — production'da sifir overhead):
-    export RESOURCE_ANALYZER_ENABLED=true  # sadece test/benchmark'ta
+Usage (Feature Toggle — production'da sifir overhead):
+    export RESOURCE_ANALYZER_ENABLED=true  # only test/benchmark'ta
 
 Entegrasyon: Mevcut finding formati, domain plugin, dashboard API.
 """
@@ -40,7 +40,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
-# Feature Toggle: sadece TEST/benchmark ortaminda aktif
+# Feature Toggle: only TEST/benchmark ortaminda active
 _FEATURE_ENABLED = os.getenv("RESOURCE_ANALYZER_ENABLED", "").lower() in (
     "true",
     "1",
@@ -55,7 +55,7 @@ try:
 except ImportError:
     HAS_PSUTIL = False
     if _FEATURE_ENABLED:
-        logger.warning("psutil paketi kurulu degil. pip install psutil")
+        logger.warning("the psutil package is not installed. pip install psutil")
 
 # Dashboard/JSON report path
 REPORT_PATH = Path("./data/resource_reports")
@@ -63,19 +63,19 @@ REPORT_PATH = Path("./data/resource_reports")
 
 @dataclass
 class ResourceSnapshot:
-    """Tek bir zaman noktasindaki kaynak durumu."""
+    """Tek a zaman noktasindaki source state."""
 
     timestamp: float
-    rss_mb: float  # Python surec RSS (MB)
+    rss_mb: float  # Python process RSS (MB)
     vms_mb: float  # Virtual memory (MB)
-    cpu_percent: float  # Surec CPU %
+    cpu_percent: float  # Process CPU %
     os_cached_mb: float  # Linux page cache (MB)
-    os_available_mb: float  # Kullanilabilir RAM (MB)
+    os_available_mb: float  # Can be used RAM (MB)
     step_name: str = ""
 
 
 class ResourceAnalyzer:
-    """Calisma zamani kaynak davranisi analizoru.
+    """Calisma zamani source davranisi analizoru.
 
     Context manager, decorator ve manuel modda calisabilir.
     Tum finding'ler standart formatta (rule_id, severity, message, fix).
@@ -114,11 +114,11 @@ class ResourceAnalyzer:
         # Feature toggle: enabled degilse sifir overhead
         self._enabled = _FEATURE_ENABLED
         if not self._enabled:
-            logger.debug("ResourceAnalyzer devre disi. " "Aktif etmek icin: export RESOURCE_ANALYZER_ENABLED=true")
+            logger.debug("ResourceAnalyzer disabled. " "To enable: export RESOURCE_ANALYZER_ENABLED=true")
             return
 
         if not HAS_PSUTIL:
-            logger.warning("psutil yuklu degil — ResourceAnalyzer pasif")
+            logger.warning("psutil is not installed — ResourceAnalyzer inactive")
             self._enabled = False
             return
 
@@ -141,7 +141,7 @@ class ResourceAnalyzer:
         self.stop()
         self._evaluate()
 
-        # Dashboard entegrasyonu: JSON raporu diske yaz
+        # Dashboard entegrasyonu: JSON report diske yaz
         if self._save_report or os.getenv("RESOURCE_ANALYZER_SAVE", "").lower() in (
             "true",
             "1",
@@ -154,9 +154,9 @@ class ResourceAnalyzer:
 
     @classmethod
     def monitor(cls, func: Callable[..., Any]) -> Callable[..., Any]:
-        """Dekorator: fonksiyonu ResourceAnalyzer ile sarar.
+        """Decorator: wraps a function with the ResourceAnalyzer.
 
-        Finding'leri func._resource_findings alanina yazar.
+        Finding'leri func._resource_findings field author.
         """
 
         @wraps(func)
@@ -197,7 +197,7 @@ class ResourceAnalyzer:
         self._take_snapshot("stop")
 
     def step(self, step_name: str = "") -> None:
-        """Manuel ornekleme adimi (batch donguleri icin)."""
+        """Manual sampling step (for batch loops)."""
         self._take_snapshot(step_name)
 
     # ------------------------------------------------------------------
@@ -211,7 +211,7 @@ class ResourceAnalyzer:
             time.sleep(self.interval)
 
     def _take_snapshot(self, step_name: str = "") -> None:
-        """Anlik sistem durumunu kaydet."""
+        """Anlik sistem durumunu save."""
         try:
             mem = self._process.memory_info()
             cpu = self._process.cpu_percent(interval=0.05)
@@ -247,7 +247,7 @@ class ResourceAnalyzer:
     # ------------------------------------------------------------------
 
     def _evaluate(self) -> None:
-        """Tum dedektorleri calistir, finding'leri topla."""
+        """Tum dedektorleri run, finding'leri topla."""
         if len(self._snapshots) < 2:
             return
 
@@ -260,7 +260,7 @@ class ResourceAnalyzer:
     def _detect_linear_leak(self) -> None:
         """Dedektor 1: Dogrusal bellek sizintisi.
 
-        Ilk ve son RSS arasindaki fark > esik → akumulatif leak.
+        Ilk ve son RSS between difference > esik → cumulative leak.
         """
         first_rss = self._snapshots[0].rss_mb
         last_rss = self._snapshots[-1].rss_mb
@@ -276,7 +276,7 @@ class ResourceAnalyzer:
 
             consistency = increasing_steps / max(len(self._snapshots) - 1, 1)
 
-            if consistency > 0.7:  # %70'ten fazla adimda artis
+            if consistency > 0.7:  # %70'ten fazla in step artis
                 self._findings.append(
                     {
                         "rule_id": "RESOURCE-LINEAR-LEAK",
@@ -284,12 +284,12 @@ class ResourceAnalyzer:
                         "message": (
                             f"Dogrusal bellek sizintisi tespit edildi: "
                             f"{first_rss:.0f} MB → {last_rss:.0f} MB "
-                            f"(+{delta:.0f} MB, %{consistency*100:.0f} adimda artis)"
+                            f"(+{delta:.0f} MB, %{consistency*100:.0f} in step artis)"
                         ),
                         "fix": (
                             "Worker-level isolation kullanin: "
-                            "multiprocessing.Pool(maxtasksperchild=1) veya "
-                            "her batch sonunda subprocess ile temiz bellek alani"
+                            "use multiprocessing.Pool(maxtasksperchild=1) or "
+                            "a clean memory state via a subprocess at the end of each batch"
                         ),
                         "cwe": "CWE-404",
                         "location": "runtime",
@@ -312,7 +312,7 @@ class ResourceAnalyzer:
         threshold = self.thresholds["peak_spike_ratio"]
 
         if peak_ratio > threshold:
-            # Sicrama ani mi (kisa sureli yukselis)?
+            # Sicrama ani mi (short sureli yukselis)?
             _peak_idx = max(range(len(self._snapshots)), key=lambda i: self._snapshots[i].rss_mb)  # noqa: F841
             duration = self._snapshots[-1].timestamp - self._snapshots[0].timestamp
 
@@ -323,7 +323,7 @@ class ResourceAnalyzer:
                     "message": (
                         f"Tepe bellek sicramasi: {self._peak_rss:.0f} MB "
                         f"(sistem RAM'inin %{peak_ratio*100:.0f}'i) "
-                        f"— islem suresi: {duration:.1f}s"
+                        f"— operation suresi: {duration:.1f}s"
                     ),
                     "fix": (
                         "Batch boyutunu kucultun. Ornegin 5000 → 2000 dokuman. "
@@ -343,7 +343,7 @@ class ResourceAnalyzer:
     def _detect_cache_growth(self) -> None:
         """Dedektor 3: OS Page Cache takibi.
 
-        Islem sirasinda page cache'teki artis > esik → OOM riski.
+        Operation sirasinda page cache'teki artis > esik → OOM riski.
         """
         if not self._snapshots:
             return
@@ -364,7 +364,7 @@ class ResourceAnalyzer:
                     "message": (
                         f"Linux Page Cache tehlikeli seviyede buyuyor: "
                         f"+{delta:.0f} MB ({first_cache:.0f} → {last_cache:.0f} MB). "
-                        f"Kullanilabilir RAM: {available:.0f} / {total:.0f} MB"
+                        f"Can be used RAM: {available:.0f} / {total:.0f} MB"
                     ),
                     "fix": (
                         "Her batch sonunda sync && echo 1 > /proc/sys/vm/drop_caches. "
@@ -399,7 +399,7 @@ class ResourceAnalyzer:
                     "fix": (
                         "Paralel islemeyi gozden gecirin. "
                         "threading yerine multiprocessing, "
-                        "veya islemleri daha kucuk parcalara bolun."
+                        "or split the operations into smaller pieces."
                     ),
                     "cwe": "",
                     "location": "runtime",
@@ -416,11 +416,11 @@ class ResourceAnalyzer:
 
     @property
     def findings(self) -> List[Dict[str, Any]]:
-        """Tum bulgular (BugScanner uyumlu formatta)."""
+        """Tum findings (BugScanner uyumlu formatta)."""
         return list(self._findings)
 
     def report(self) -> Dict[str, Any]:
-        """Kapsamli kaynak raporu."""
+        """Kapsamli source report."""
         if not self._snapshots:
             return {"error": "No data collected"}
 
@@ -446,7 +446,7 @@ class ResourceAnalyzer:
         }
 
     def summary(self) -> str:
-        """Insan okunabilir ozet."""
+        """Insan okunabilir summary."""
         if not self._snapshots:
             return "Veri toplanamadi."
 
@@ -460,7 +460,7 @@ class ResourceAnalyzer:
             f"(Peak: {r['rss']['peak_mb']:.0f} MB, Δ: {r['rss']['delta_mb']:+.0f} MB)",
             f"  OS Cache: {r['os_cache']['start_mb']:.0f} → {r['os_cache']['end_mb']:.0f} MB",
             f"  CPU: Ort. %{r['cpu_avg_percent']:.1f}",
-            f"  Bulgu: {r['findings_count']} adet",
+            f"  Findings: {r['findings_count']}",
         ]
 
         for f_item in self._findings:
@@ -470,7 +470,7 @@ class ResourceAnalyzer:
         return "\n".join(lines)
 
     def save_report(self, path: Optional[str] = None) -> str:
-        """JSON raporu diske kaydet (Grafana/dashboard entegrasyonu)."""
+        """JSON report diske save (Grafana/dashboard entegrasyonu)."""
         report_path = Path(path) if path else REPORT_PATH
         report_path.mkdir(parents=True, exist_ok=True)
 

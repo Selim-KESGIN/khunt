@@ -43,7 +43,7 @@ def _handle_list(args: "argparse.Namespace", registry, fmt: OutputFormatter) -> 
 
 def _handle_enable(args: "argparse.Namespace", registry, fmt: OutputFormatter) -> int:
     if not args.plugin:
-        fmt.print_error("--plugin parametresi gerekli")
+        fmt.print_error("--plugin parametresi required")
         return 1
     ok = registry.enable(args.plugin)
     if ok:
@@ -55,7 +55,7 @@ def _handle_enable(args: "argparse.Namespace", registry, fmt: OutputFormatter) -
 
 def _handle_disable(args: "argparse.Namespace", registry, fmt: OutputFormatter) -> int:
     if not args.plugin:
-        fmt.print_error("--plugin parametresi gerekli")
+        fmt.print_error("--plugin parametresi required")
         return 1
     ok = registry.disable(args.plugin)
     if ok:
@@ -67,7 +67,7 @@ def _handle_disable(args: "argparse.Namespace", registry, fmt: OutputFormatter) 
 
 def _handle_scan(args: "argparse.Namespace", registry, fmt: OutputFormatter) -> int:
     if not args.plugin:
-        fmt.print_error("--plugin parametresi gerekli")
+        fmt.print_error("--plugin parametresi required")
         return 1
 
     plugins = registry.list_plugins()
@@ -89,7 +89,7 @@ def _handle_scan(args: "argparse.Namespace", registry, fmt: OutputFormatter) -> 
             return 1
 
         chunks = _json.loads(meta_path.read_text())
-        fmt.print_info(f"🔍 {args.plugin} plugin ile {len(chunks)} chunk analiz ediliyor...")
+        fmt.print_info(f"🔍 analyzing {len(chunks)} chunks with the {args.plugin} plugin...")
 
         result = registry.analyze_all(chunks)
         total = result.get("total_findings", 0)
@@ -101,7 +101,7 @@ def _handle_scan(args: "argparse.Namespace", registry, fmt: OutputFormatter) -> 
 
         fmt.console.print("\n[bold cyan]🔍 Domain Analysis Results[/bold cyan]")
         fmt.console.print(f"  [dim]Plugin:[/dim] [bold]{args.plugin}[/bold]")
-        fmt.console.print(f"  [dim]Toplam bulgu:[/dim] [bold]{total}[/bold]")
+        fmt.console.print(f"  [dim]Toplam finding:[/dim] [bold]{total}[/bold]")
 
         findings = result.get("findings", {}).get(args.plugin, [])
         if not findings:
@@ -111,7 +111,7 @@ def _handle_scan(args: "argparse.Namespace", registry, fmt: OutputFormatter) -> 
 
         t = Table()
         t.add_column("Ciddiyet")
-        t.add_column("Kural")
+        t.add_column("Rule")
         t.add_column("Mesaj")
         t.add_column("Konum")
         for f in findings[:30]:

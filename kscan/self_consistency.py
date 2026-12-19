@@ -1,14 +1,14 @@
 """
 Self-Consistency Refactoring Engine — Faz 3.1.
-Ayni koda birden fazla LLM onerisi alip konsensus bulur.
+Sends the same code to the LLM multiple times and finds a consensus.
 
 Mekanizma:
-  1. Ayni kodu n=3 kez LLM'e gonder (farkli temperature ile)
-  2. Onerileri string + AST similarity ile karsilastir
-  3. En cok one cikan degisikligi bul
-  4. Confidence skoru hesapla (< 0.7 ise kullaniciyi uyar)
+  1. Send the same code to the LLM n=3 times (with different temperatures)
+  2. Compare the suggestions by string + AST similarity
+  3. En many one emerging degisikligi bul
+  4. Confidence score hesapla (< 0.7 ise kullaniciyi uyar)
 
-Kullanim:
+Usage:
     from self_consistency import SelfConsistentRefactor
     scr = SelfConsistentRefactor(llm_client)
     result = scr.suggest_with_consistency(code, target_func)
@@ -22,23 +22,23 @@ logger = logging.getLogger(__name__)
 
 
 class SelfConsistentRefactor:
-    """Self-consistency ile guvenilir refaktoring onerileri."""
+    """Reliable refactoring suggestions via self-consistency."""
 
     def __init__(self, llm_client: Any) -> None:
         self.llm = llm_client
         self.n_votes = 3
 
     def suggest_with_consistency(self, code: str, target_name: str, n_votes: int = 3) -> Dict[str, Any]:
-        """Self-consistency ile refaktoring onerisi uret.
+        """Produce a refactoring suggestion via self-consistency.
 
         Args:
             code: Refaktor edilecek kod.
-            target_name: Fonksiyon adi.
-            n_votes: Kac farkli oneri alinacak (varsayilan 3).
+            target_name: Function name.
+            n_votes: Kac different suggestion alinacak (varsayilan 3).
 
         Returns:
             {
-                consensus: str (en cok one cikan kod),
+                consensus: str (en many one emerging kod),
                 confidence: float (0-1),
                 suggestions: [...],
                 warning: str (varsa),
@@ -82,7 +82,7 @@ class SelfConsistentRefactor:
                 sim = self._string_similarity(suggestions[i], suggestions[j])
                 similarities.append((i, j, sim))
 
-        # En yuksek benzerlikli cifti bul
+        # En high benzerlikli cifti bul
         best = max(similarities, key=lambda x: x[2])
         consensus_idx = best[0]
         confidence = best[2]
@@ -116,5 +116,5 @@ class SelfConsistentRefactor:
 
     @staticmethod
     def _string_similarity(a: str, b: str) -> float:
-        """Iki string arasindaki benzerlik (0-1)."""
+        """Iki string between benzerlik (0-1)."""
         return SequenceMatcher(None, a, b).ratio()

@@ -32,7 +32,7 @@ def register_subparsers(subparsers: Any) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Komut fonksiyonlari
+# Komut functions
 # ---------------------------------------------------------------------------
 
 
@@ -47,7 +47,7 @@ def cmd_serve(args: argparse.Namespace) -> int:
         uvicorn.run("server:app", host=args.host, port=args.port, reload=args.reload)
         return 0
     except ImportError:
-        fmt.print_error("uvicorn yuklu degil: pip install uvicorn")
+        fmt.print_error("uvicorn is not installed: pip install uvicorn")
         return 1
     except Exception as e:
         fmt.print_error(f"Server baslatilamadi: {e}")
@@ -64,7 +64,7 @@ def cmd_watch(args: argparse.Namespace) -> int:
         watch_main()
         return 0
     except ImportError as e:
-        fmt.print_error(f"watchdog yuklu degil: {e}")
+        fmt.print_error(f"watchdog is not installed: {e}")
         return 1
     except KeyboardInterrupt:
         return 0

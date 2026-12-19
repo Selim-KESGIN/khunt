@@ -36,6 +36,6 @@ def cmd_testgen(args: "argparse.Namespace") -> int:
             return 1
         fmt.console.print(code)
     else:
-        fmt.print_error("--function, --file veya target belirtilmelidir.")
+        fmt.print_error("--function, --file or target must be given.")
         return 1
     return 0

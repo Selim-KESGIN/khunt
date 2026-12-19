@@ -17,11 +17,11 @@ def cmd_backup(args: "argparse.Namespace") -> int:
 
     fmt = OutputFormatter()
 
-    # Hedef yedekleme dizini
+    # Target yedekleme dizini
     output_dir = Path(args.output_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    # Kaynak dizin (proje dizini)
+    # Source dizin (proje dizini)
     source_dir = Path(args.source_dir).resolve()
     if not source_dir.exists() or not source_dir.is_dir():
         fmt.print_error(f"source directory not found: {source_dir}")

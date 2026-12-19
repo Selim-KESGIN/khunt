@@ -8,7 +8,7 @@ from rag_engine import RAGEngine
 
 
 def cmd_ask(args: argparse.Namespace) -> int:
-    """RAG tabanli soru-cevap: arama + LLM yaniti."""
+    """RAG tabanli question-answer: search + LLM answer."""
     fmt = OutputFormatter()
     engine = RAGEngine()
     try:

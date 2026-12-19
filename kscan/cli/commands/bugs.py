@@ -6,12 +6,12 @@ from output_formatter import OutputFormatter
 
 
 def cmd_bugs(args: "argparse.Namespace") -> int:
-    """Bug pattern taramasi yapar."""
+    """Bug pattern scan yapar."""
     fmt = OutputFormatter()
-    # `target` fonksiyon ADIDIR, yol degil; yanlis kullanimda sessiz 0 yerine
-    # CI'in gorebilecegi bir cikis kodu ver (exit-code denetimi, 19 Ara).
+    # `target` is a function NAME, not a path; instead of a silent 0 on misuse
+    # CI'in gorebilecegi a cikis kodu ver (exit-code denetimi, 19 Ara).
     if args.target and args.target.startswith("/"):
-        fmt.print_error("Hedef fonksiyon adi olmali, yol degil; tum proje icin: kscan bugs")
+        fmt.print_error("target must be a function name, not a path; for the whole project: kscan bugs")
         return 2
     from bug_scanner import BugScanner
 

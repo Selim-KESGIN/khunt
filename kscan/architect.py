@@ -8,13 +8,13 @@ Tespit edilen mimari desenler:
   - Pipeline: chain-of-responsibility data flow
   - Plugin: eklenti mimarisi
 
-Ciktilar:
+Outputs:
   - ASCII mimari diyagrami
   - Katman sorumluluk haritasi
-  - Bilesen bagimlilik matrisi
+  - Bilesen dependency matrisi
   - Graphviz DOT dosyasi
 
-Kullanim:
+Usage:
     arch = ArchitectureAnalyzer()
     arch.load("./data/code_metadata.json")
     print(arch.diagram())
@@ -106,7 +106,7 @@ LAYER_PATTERNS = {
 
 
 class ArchitectureAnalyzer:
-    """Kod mimarisi analiz ve gorsellestirme motoru."""
+    """Kod mimarisi analysis ve gorsellestirme motoru."""
 
     def __init__(self) -> None:
         self._chunks: List[Dict[str, Any]] = []
@@ -124,7 +124,7 @@ class ArchitectureAnalyzer:
             with open(meta_path, "r", encoding="utf-8") as f:
                 self._chunks = json.load(f)
         except Exception as e:
-            logger.error(f"Metadata yuklenemedi: {e}")
+            logger.error(f"Metadata could not be loaded: {e}")
             return False
 
         self._by_file.clear()
@@ -140,7 +140,7 @@ class ArchitectureAnalyzer:
         return True
 
     def _process_chunk(self, ch: Dict[str, Any]) -> None:
-        """Tek bir chunk'tan dosya bilgisi ve import'lari cikar."""
+        """Tek a chunk'tan file bilgisi ve import'lari cikar."""
         fpath = ch.get("file", "")
         if not fpath:
             return
@@ -155,7 +155,7 @@ class ArchitectureAnalyzer:
     # ------------------------------------------------------------------
 
     def _classify_layers(self) -> None:
-        """Her dosyayi bir katmana ata."""
+        """Her dosyayi a katmana ata."""
         flat = [(layer, pat) for layer, pats in LAYER_PATTERNS.items() for pat in pats]
         for fpath in self._by_file:
             fname = Path(fpath).stem.lower()
@@ -169,7 +169,7 @@ class ArchitectureAnalyzer:
                 self._layers[fpath] = "utility"  # varsayilan
 
     def layer_summary(self) -> Dict[str, Any]:
-        """Katman bazli ozet."""
+        """Katman bazli summary."""
         counts = Counter(self._layers.values())
         layer_files = defaultdict(list)
         for fp, layer in self._layers.items():
@@ -181,7 +181,7 @@ class ArchitectureAnalyzer:
         }
 
     def layer_coupling(self) -> Dict[str, Dict[str, int]]:
-        """Katmanlar arasi bagimlilik matrisi."""
+        """Katmanlar between dependency matrisi."""
         stem_to_layer = {Path(fp).stem: layer for fp, layer in self._layers.items()}
         matrix: Dict[str, Dict[str, int]] = defaultdict(lambda: defaultdict(int))
         for fpath, imports in self._file_imports.items():
@@ -216,7 +216,7 @@ class ArchitectureAnalyzer:
     # ------------------------------------------------------------------
 
     def diagram(self) -> str:
-        """ASCII mimari diyagrami olustur."""
+        """ASCII mimari diyagrami create."""
         layers = self.layer_summary()
         coupling = self.layer_coupling()
         arch_type = self.detect_architecture()
@@ -228,7 +228,7 @@ class ArchitectureAnalyzer:
             "",
         ]
 
-        # Her katman icin blok
+        # A block for each layer
         layer_order = [
             "presentation",
             "application",
@@ -264,7 +264,7 @@ class ArchitectureAnalyzer:
             lines.append(f"  │ {icon}{layer.upper():.<35} {count:>3} files │")
             lines.append(f"  └{'─'*42}┘")
 
-            # Ilk birkac dosya
+            # Ilk birkac file
             for f in files[:4]:
                 lines.append(f"     • {f}")
             if len(files) > 4:
@@ -272,7 +272,7 @@ class ArchitectureAnalyzer:
 
             prev = layer
 
-        # Bagimlilik matrisi
+        # Dependency matrisi
         lines.append("\n  Coupling Matrix:")
         layers_present = [item for item in layer_order if item in layers["layers"]]
         if len(layers_present) >= 2:
@@ -292,7 +292,7 @@ class ArchitectureAnalyzer:
     # ------------------------------------------------------------------
 
     def export_dot(self, path: str = "architecture.dot") -> str:
-        """Graphviz DOT dosyasi olustur."""
+        """Graphviz DOT dosyasi create."""
         layers = self.layer_summary()
         coupling = self.layer_coupling()
 
@@ -315,7 +315,7 @@ class ArchitectureAnalyzer:
             color = colors.get(layer, "#CCCCCC")
             lines.append(f'  "{layer}" [label="{layer}\\n({count} files)", ' f'fillcolor="{color}"];')
 
-        # Edge'ler (katmanlar arasi bagimlilik)
+        # Edge'ler (katmanlar between dependency)
         for src, targets in coupling.items():
             for dst, count in targets.items():
                 if src != dst and count > 0:
@@ -329,7 +329,7 @@ class ArchitectureAnalyzer:
         return path
 
     def export_neo4j(self, path: str = "architecture.cypher") -> str:
-        """Neo4j Cypher script olustur."""
+        """Neo4j Cypher script create."""
         lines = [
             "// Architecture Graph — Neo4j Cypher",
             "// Generated by Code-RAG Pro",

@@ -5,7 +5,7 @@ Scans compliance with AI coding standards; reports violations with IDs.
 AI Coding Standards (ai-coding-standards.md):
   CODING-001: code reduction        CODING-008: function length
   CODING-002: magic number          CODING-009: parameter count
-  CODING-003: Docstring eksik     CODING-010: Nesting depth
+  CODING-003: Docstring missing     CODING-010: Nesting depth
   CODING-004: missing type hint     CODING-011: file length
   CODING-005: circular import       CODING-012: bare except
   CODING-006: Placeholder kod     CODING-013: time.sleep async
@@ -62,7 +62,7 @@ class RuleDefinition:
 
 @dataclass
 class Violation:
-    """Tespit edilen kural ihlali."""
+    """Tespit edilen rule ihlali."""
 
     rule_id: str
     rule_name: str
@@ -174,7 +174,7 @@ def _parse_ast_safe(source: str, file_path: str = "<unknown>") -> Optional[ast.A
     try:
         return ast.parse(source)
     except SyntaxError as e:
-        logger.debug("AST parse hatasi %s: %s", file_path, e)
+        logger.debug("AST parse error %s: %s", file_path, e)
         return None
 
 
@@ -308,7 +308,7 @@ class _TypeHintVisitor(ast.NodeVisitor):
                 "CODING-004",
                 self.fname,
                 node.lineno,
-                f"{prefix}'{node.name}()' type hint eksik: {', '.join(missing)}",
+                f"{prefix}'{node.name}()' type hint missing: {', '.join(missing)}",
                 "add parameter and return type annotations.",
                 function=node.name,
             )
@@ -570,7 +570,7 @@ class AIStandardsChecker:
             for cycle in cycles:
                 self._add_circular_import_violation(cycle, violations)
         except Exception:
-            logger.debug("DependencyGraph yuklenemedi, circular import kontrolu atlandi")
+            logger.debug("DependencyGraph could not be loaded, circular import kontrolu skipped")
         return violations
 
     def _add_circular_import_violation(self, cycle: List[str], violations: List[Violation]) -> None:
@@ -1170,7 +1170,7 @@ class ReviewProtocolChecker:
 
 
 class _ConfigFieldCollector:
-    """Config sinifindan alan isimlerini toplayan AST visitor."""
+    """Config sinifindan field isimlerini toplayan AST visitor."""
 
     @staticmethod
     def collect(class_node: ast.ClassDef) -> Set[str]:
@@ -1326,7 +1326,7 @@ class DeviationChecker:
                 severity="WARN",
                 file=str(py_file),
                 line=index + 1,
-                message=f"DEVIATION eksik alan: {', '.join(missing)} (Kural: {rule_id})",
+                message=f"DEVIATION missing field: {', '.join(missing)} (Rule: {rule_id})",
                 suggestion="add the Reason, Alternative and Approval fields.",
             )
         )
@@ -1566,7 +1566,7 @@ class SecurityChecker:
 class StandardsChecker:
     """Aggregate all coding-rules compliance checks.
 
-    Kullanim:
+    Usage:
         checker = StandardsChecker()
         violations = checker.check_all()
         summary = checker.summary()

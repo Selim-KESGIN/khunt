@@ -24,7 +24,7 @@ def main(argv=None) -> int:
 
     from output_formatter import OutputFormatter
 
-    OutputFormatter().print_error(f"Bilinmeyen komut: {args.command}")
+    OutputFormatter().print_error(f"Unknown komut: {args.command}")
     return 1
 
 

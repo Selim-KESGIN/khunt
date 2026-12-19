@@ -28,5 +28,5 @@ def cmd_docs(args: "argparse.Namespace") -> int:
         md = dg.file_doc(args.target)
         fmt.console.print(md)
     else:
-        fmt.print_warning("Kullanim: docs generate|function|file <target>")
+        fmt.print_warning("Usage: docs generate|function|file <target>")
     return 0

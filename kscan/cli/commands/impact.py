@@ -6,7 +6,7 @@ from output_formatter import OutputFormatter
 
 
 def cmd_impact(args: "argparse.Namespace") -> int:
-    """Degisiklik etki analizi."""
+    """Degisiklik impact analysis."""
     fmt = OutputFormatter()
     from impact import ImpactAnalyzer
 

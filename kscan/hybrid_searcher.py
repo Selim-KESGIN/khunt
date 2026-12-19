@@ -1,16 +1,16 @@
 """
-Hibrit Arama Motoru — BM25 + Vector + RRF Fusion.
+Hibrit Search Motoru — BM25 + Vector + RRF Fusion.
 
-BM25 keyword aramasi ile FAISS vektor aramasini Reciprocal Rank
-Fusion (RRF) ile birlestirir.
+Combines BM25 keyword search and FAISS vector search via Reciprocal Rank
+Fusion (RRF).
 
 Pipeline:
-    1. Sorgu → BM25 search → top 50 aday
-    2. Sorgu → BGE-M3 encode → FAISS cosine → top 50 aday
+    1. Query → BM25 search → top 50 candidate
+    2. Query → BGE-M3 encode → FAISS cosine → top 50 candidate
     3. RRF: score = Σ 1/(k + rank_i), k=60
     4. RRF skoruna gore sirala → top-k
 
-Kullanim:
+Usage:
     from bm25_index import BM25Index
     from vector_store import VectorStore
     from embedder import CodeEmbedder
@@ -32,12 +32,12 @@ logger = logging.getLogger(__name__)
 
 
 class HybridSearcher:
-    """BM25 + Vector hibrit arama.
+    """BM25 + Vector hibrit search.
 
-    RRF (Reciprocal Rank Fusion) ile iki siralamayi birlestirir.
+    Combines two rankings via RRF (Reciprocal Rank Fusion).
     k=60: standart RRF sabiti.
 
-    Kullanim:
+    Usage:
         searcher = HybridSearcher(bm25_index, vector_store, embedder)
         results = searcher.search("query text", top_k=10, method="hybrid")
         # method: "hybrid", "vector", "bm25"
@@ -62,10 +62,10 @@ class HybridSearcher:
         method: str = "hybrid",
         language_filter: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
-        """Hibrit arama.
+        """Hibrit search.
 
         Args:
-            query: Arama sorgusu.
+            query: Search query.
             top_k: Donulecek sonuc sayisi.
             method: "hybrid" | "vector" | "bm25".
             language_filter: Dile gore filtre.
@@ -83,7 +83,7 @@ class HybridSearcher:
             results = self._hybrid(query, top_k, language_filter)
 
         elapsed = (time.time() - t0) * 1000
-        logger.info(f"Hibrit arama: {len(results)} sonuc, {elapsed:.1f}ms [{method}]")
+        logger.info(f"Hibrit search: {len(results)} sonuc, {elapsed:.1f}ms [{method}]")
         gc.collect()
         return results
 
@@ -103,7 +103,7 @@ class HybridSearcher:
             qv = self.embedder.encode_query(query)
             vec_results = self.store.search(qv, top_k=candidate_k)
         except Exception as e:
-            logger.warning(f"Vector search hatasi, sadece BM25: {e}")
+            logger.warning(f"Vector search error, only BM25: {e}")
             vec_results = []
 
         # Vector sonuclara index ata (metadata uzerinden)
@@ -139,7 +139,7 @@ class HybridSearcher:
         # RRF skoruna gore sirala
         sorted_items = sorted(rrf_scores.items(), key=lambda x: x[1][0], reverse=True)
 
-        # Sonuclari olustur
+        # Sonuclari create
         results = []
         seen = set()
         for idx, (rrf, bm25_s, vec_s) in sorted_items:
@@ -168,7 +168,7 @@ class HybridSearcher:
         return results
 
     def _vector_only(self, query: str, top_k: int, lang_filter: Optional[str]) -> List[Dict[str, Any]]:
-        """Sadece vektor aramasi."""
+        """Only vector search."""
         try:
             qv = self.embedder.encode_query(query)
             results = self.store.search(qv, top_k=top_k * 3)
@@ -190,7 +190,7 @@ class HybridSearcher:
         return filtered
 
     def _bm25_only(self, query: str, top_k: int, lang_filter: Optional[str]) -> List[Dict[str, Any]]:
-        """Sadece BM25 aramasi."""
+        """Only BM25 search."""
         bm25_results = self.bm25.search(query, top_k=top_k * 3)
 
         results = []
@@ -220,7 +220,7 @@ class HybridSearcher:
     def _find_metadata_index(self, vec_result: Dict[str, Any]) -> int:
         """Vector store sonucunun BM25 metadata index'ini bul.
 
-        Dosya yolu + baslangic satiri eslesmesi ile.
+        By matching file path + start line.
         """
         file_path = vec_result.get("file", "")
         start = vec_result.get("start_line", 0)

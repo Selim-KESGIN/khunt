@@ -75,7 +75,7 @@ def _apply_single_suggestion(s, engine, fmt: OutputFormatter) -> bool:
         fmt.console.print(f"[green]✅ Uygulandi: {fn_name} in {target_file}[/green]")
         return True
     except Exception as e:
-        fmt.console.print(f"[red]❌ Hata ({target_file}): {e}[/red]")
+        fmt.console.print(f"[red]❌ Error ({target_file}): {e}[/red]")
         return False
 
 
@@ -85,7 +85,7 @@ def _get_suggestions_to_apply(args, suggestions, passed_count, fmt: OutputFormat
 
     validator = RefactoringValidator()
     if not args.validate:
-        fmt.print_warning("--apply icin --validate de gerekli. Once dogrulama yapiliyor...")
+        fmt.print_warning("--apply also requires --validate. Running validation first...")
         passed_suggestions = []
         for s in suggestions[:15]:
             vresult = validator.validate(s.before, s.after)
@@ -113,7 +113,7 @@ def _cmd_all(engine, target: str, args) -> list:
 
 
 def cmd_refactor(args: "argparse.Namespace") -> int:
-    """Refactoring onerileri."""
+    """Refactoring suggestions."""
     fmt = OutputFormatter()
     from refactor import RefactorEngine
 
@@ -166,10 +166,10 @@ def cmd_refactor(args: "argparse.Namespace") -> int:
     if args.apply:
         suggestions_to_apply = _get_suggestions_to_apply(args, suggestions, passed_count, fmt)
         if not suggestions_to_apply:
-            fmt.console.print("[yellow]Uygulanabilir oneri bulunamadi.[/yellow]")
+            fmt.console.print("[yellow]Uygulanabilir suggestion bulunamadi.[/yellow]")
             return 0
 
-        fmt.console.print(f"\n[bold]⚡ {len(suggestions_to_apply)} oneri uygulaniyor...[/bold]")
+        fmt.console.print(f"\n[bold]⚡ {len(suggestions_to_apply)} suggestion uygulaniyor...[/bold]")
         from self_perfect import create_project_backup
 
         backup_path = create_project_backup()
@@ -178,7 +178,7 @@ def cmd_refactor(args: "argparse.Namespace") -> int:
         applied = sum(1 for s, _ in suggestions_to_apply if _apply_single_suggestion(s, engine, fmt))
         skipped = len(suggestions_to_apply) - applied
 
-        fmt.console.print(f"\n[bold]Sonuc:[/bold] {applied} uygulandi, {skipped} atlandi")
+        fmt.console.print(f"\n[bold]Sonuc:[/bold] {applied} uygulandi, {skipped} skipped")
         if applied > 0:
             fmt.console.print("[yellow]⚠ Testleri calistirarak dogrulama yapmaniz onerilir.[/yellow]")
 

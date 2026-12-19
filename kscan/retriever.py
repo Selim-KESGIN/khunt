@@ -1,7 +1,7 @@
 """
-Kod Retrieval v2 — Hibrit (BM25 + Vector) arama.
+Kod Retrieval v2 — Hibrit (BM25 + Vector) search.
 
-Kullanim:
+Usage:
     retriever = CodeRetriever()
     retriever.load_index()
     results = retriever.search("auth middleware", method="hybrid")
@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 
 class LRUCache:
-    """Basit LRU cache — in-memory sorgu onbellegi.
+    """Basit LRU cache — in-memory query onbellegi.
 
     Args:
         maxsize: Maksimum eleman sayisi (varsayilan 128).
@@ -60,7 +60,7 @@ class LRUCache:
             self._cache.popitem(last=False)
 
     def clear(self) -> None:
-        """Cache'i tamamen temizle."""
+        """Cache'i completely temizle."""
         self._cache.clear()
         self._hits = 0
         self._misses = 0
@@ -78,7 +78,7 @@ class LRUCache:
 
 
 class CodeRetriever:
-    """Hibrit kod arama motoru."""
+    """Hibrit kod search motoru."""
 
     def __init__(
         self,
@@ -108,7 +108,7 @@ class CodeRetriever:
             self._redis_cache.ping()
             logger.info(f"Redis cache baslatildi: {url}")
         except ImportError:
-            logger.warning("redis paketi kurulu degil: pip install redis")
+            logger.warning("the redis package is not installed: pip install redis")
         except Exception as e:
             logger.warning(f"Redis baglanamadi: {e}")
 
@@ -141,11 +141,11 @@ class CodeRetriever:
     def load_index(self) -> bool:
         """Load the code index; build or restore BM25.
 
-        LLM'siz mod: BM25 vektor sayisindan bagimsiz yuklenir (0 vektor + N dokuman
-        gecerli bir durum; arama BM25-only devam eder).
+        LLM'siz mod: BM25 vector sayisindan independent loads (0 vector + N dokuman
+        valid a state; search BM25-only devam eder).
         """
-        _ = self.store.load()  # vektor katmani (BM25'den bagimsiz)
-        # BM25 vektor sayisindan bagimsiz yuklenir (LLM'siz mod: 0 vektor + N dokuman gecerli)
+        _ = self.store.load()  # vector katmani (BM25'den independent)
+        # BM25 vector sayisindan independent loads (LLM'siz mod: 0 vector + N dokuman valid)
         bm25_loaded = self._try_load_bm25()
         if not bm25_loaded:
             self._rebuild_bm25()
@@ -165,11 +165,11 @@ class CodeRetriever:
                 logger.info(f"BM25 index yuklendi: {bm25_path} ({self.bm25.doc_count} dokuman)")
                 return True
             except Exception as e:
-                logger.warning(f"BM25 yuklenemedi, yeniden olusturuluyor: {e}")
+                logger.warning(f"BM25 could not be loaded, again olusturuluyor: {e}")
         return False
 
     def save_bm25(self) -> None:
-        """BM25 index'i diska kaydet."""
+        """BM25 index'i diska save."""
         import os
 
         bm25_path = os.path.splitext(self.cfg.index.index_path)[0] + "_bm25.json"
@@ -180,13 +180,13 @@ class CodeRetriever:
             logger.warning(f"BM25 kaydedilemedi: {e}")
 
     def _rebuild_bm25(self) -> None:
-        """BM25 index'ini metadata JSON'dan yeniden olustur."""
+        """BM25 index'ini metadata JSON'dan again create."""
         import json
         import os
 
         meta_path = self.cfg.index.metadata_path
         if not os.path.exists(meta_path):
-            logger.debug(f"BM25 yeniden olusturulmedi: metadata dosyasi yok ({meta_path})")
+            logger.debug(f"BM25 again olusturulmedi: metadata dosyasi none ({meta_path})")
             return
         try:
             with open(meta_path, "r", encoding="utf-8") as f:
@@ -194,9 +194,9 @@ class CodeRetriever:
             self.bm25 = BM25Index()
             self.bm25.index(metadata)
             self.save_bm25()
-            logger.info(f"BM25 yeniden olusturuldu: {len(metadata)} dokuman")
+            logger.info(f"BM25 again olusturuldu: {len(metadata)} dokuman")
         except Exception as e:
-            logger.warning(f"BM25 yeniden olusturulamadi: {e}")
+            logger.warning(f"BM25 again olusturulamadi: {e}")
 
     def search(
         self,
@@ -208,7 +208,7 @@ class CodeRetriever:
         use_cache: bool = True,
     ) -> List[Dict[str, Any]]:
         """Hybrid code search: BM25 + vector + cache + enrichment."""
-        # LLM'siz mod: vektor store bos olsa da BM25 dokumani varsa arama devam eder
+        # LLM'siz mod: vector store empty olsa da BM25 dokumani varsa search devam eder
         if self.store.is_empty and self.bm25.doc_count == 0:
             return []
 
@@ -236,7 +236,7 @@ class CodeRetriever:
         if enrich and results:
             results = self._enrich_with_dependencies(results)
 
-        # Cache'e kaydet (L1 + L2)
+        # Cache'e save (L1 + L2)
         if use_cache:
             self._query_cache.put(cache_key, results)
             if self._redis_cache is not None:
@@ -253,12 +253,12 @@ class CodeRetriever:
         language_filter: Optional[str],
         enrich: bool,
     ) -> str:
-        """Sorgu cache anahtari olustur."""
+        """Query cache key create."""
         raw = f"{query}|{top_k}|{method}|{language_filter}|{enrich}"
         return hashlib.md5(raw.encode()).hexdigest()
 
     def clear_cache(self) -> None:
-        """Sorgu onbellegini temizle."""
+        """Query onbellegini temizle."""
         self._query_cache.clear()
 
     @property
@@ -267,7 +267,7 @@ class CodeRetriever:
         return self._query_cache.stats
 
     def _enrich_with_dependencies(self, chunks: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """Arama sonuclarina bagimlilik bilgisi ekle (Faz 1.2 RAG enrichment)."""
+        """Search sonuclarina dependency bilgisi add (Faz 1.2 RAG enrichment)."""
         try:
             from xref import CrossReference
 

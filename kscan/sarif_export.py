@@ -1,17 +1,17 @@
 """SARIF 2.1.0 disari — full-scan raporunu standart forma cevirir.
 
-GitHub Code Scanning, CI kapilari ve IDE entegrasyonlari icin.
-Kaynak deseni: loomscan --sarif (23-10-2026 karsilastirma).
+For GitHub Code Scanning, CI gates and IDE integrations.
+Source deseni: loomscan --sarif (23-10-2026 karsilastirma).
 
 Desteklenen analizorleri:
     bug_scanner, owasp_scanner  -> sonuc.bugs / sonuc.ornekler
-        {rule, severity, location: "dosya:satir", message, fix?, cwe?}
+        {rule, severity, location: "file:line", message, fix?, cwe?}
     standards_checker           -> sonuc.ornekler
         {rule, file, line, msg}
     legal_analyzer              -> sonuc.ornekler
         {rule_id, severity, message, location, suggestion?}
 
-Baska sekiller sessizce atlanir (hata degil — bilinen cekirdek korunur).
+Other shapes are silently skipped (not an error — the known core is preserved).
 """
 
 from __future__ import annotations
@@ -38,48 +38,48 @@ _SEVERITY_MAP = {
 
 
 def _split_location(loc: str) -> Tuple[str, int]:
-    """'/a/b.py:85' -> ('/a/b.py', 85); satir yoksa 0."""
+    """'/a/b.py:85' -> ('/a/b.py', 85); line yoksa 0."""
     if ":" in loc:
-        dosya, _, satir = loc.rpartition(":")
-        if satir.isdigit():
-            return dosya, int(satir)
+        file, _, line = loc.rpartition(":")
+        if line.isdigit():
+            return file, int(line)
     return loc, 0
 
 
 def _normalize_finding(ad: str, f: Dict[str, Any], base_uri: str) -> Optional[Dict[str, Any]]:
-    """Tek bulguyu SARIF result sekillerine normalize et."""
-    kural = f.get("rule") or f.get("rule_id") or ""
+    """Normalize a single finding into SARIF result shapes."""
+    rule = f.get("rule") or f.get("rule_id") or ""
     mesaj = f.get("message") or f.get("msg") or ""
     severity = str(f.get("severity", "")).lower()
 
     if "file" in f and f.get("file"):
-        dosya, satir = str(f["file"]), int(f.get("line") or 0)
+        file, line = str(f["file"]), int(f.get("line") or 0)
     else:
         loc = str(f.get("location", ""))
         if not loc:
             return None
-        dosya, satir = _split_location(loc)
+        file, line = _split_location(loc)
 
-    if not kural or not mesaj:
+    if not rule or not mesaj:
         return None
 
-    # Proje kokundeki (dosya seviyesi olmayan) bulgularda goreli URI bos kalir;
-    # o zaman mutlak URI kullanilir ve uriBaseId verilmez (SARIF: uri bos olamaz).
-    artifact: Dict[str, Any] = {"uri": dosya}
-    if base_uri and dosya.startswith(base_uri):
-        goreli = dosya[len(base_uri) :].lstrip("/")
-        if goreli:
-            artifact = {"uri": goreli, "uriBaseId": "ROOT"}
+    # Proje kokundeki (file seviyesi olmayan) bulgularda relative URI empty kalir;
+    # o zaman absolute URI kullanilir ve uriBaseId verilmez (SARIF: uri empty olamaz).
+    artifact: Dict[str, Any] = {"uri": file}
+    if base_uri and file.startswith(base_uri):
+        relative = file[len(base_uri) :].lstrip("/")
+        if relative:
+            artifact = {"uri": relative, "uriBaseId": "ROOT"}
 
     result: Dict[str, Any] = {
-        "ruleId": f"kscan.{kural}",
+        "ruleId": f"kscan.{rule}",
         "level": _SEVERITY_MAP.get(severity, "warning"),
         "message": {"text": f"[{ad}] {mesaj}"},
         "locations": [
             {
                 "physicalLocation": {
                     "artifactLocation": artifact,
-                    "region": {"startLine": max(satir, 1)},
+                    "region": {"startLine": max(line, 1)},
                 }
             }
         ],
@@ -94,24 +94,24 @@ def _normalize_finding(ad: str, f: Dict[str, Any], base_uri: str) -> Optional[Di
     return result
 
 
-def _extract_findings(rapor: Dict[str, Any], base_uri: str) -> List[Dict[str, Any]]:
-    """Raporun analizorlerinden bulgu listesi cikar."""
+def _extract_findings(report: Dict[str, Any], base_uri: str) -> List[Dict[str, Any]]:
+    """Report analizorlerinden finding listesi cikar."""
     results: List[Dict[str, Any]] = []
-    analizorler = rapor.get("analizorler", {})
+    analizorler = report.get("analizorler", {})
     if not isinstance(analizorler, dict):
         return results
 
     for ad, kayit in analizorler.items():
-        if not isinstance(kayit, dict) or kayit.get("durum") != "calisti":
+        if not isinstance(kayit, dict) or kayit.get("state") != "calisti":
             continue
         sonuc = kayit.get("sonuc")
         if not isinstance(sonuc, dict):
             continue
         havuz: List[Dict[str, Any]] = []
-        for anahtar in ("bugs", "ornekler", "findings", "bulgular"):
-            deger = sonuc.get(anahtar)
-            if isinstance(deger, list):
-                havuz = [x for x in deger if isinstance(x, dict)]
+        for key in ("bugs", "ornekler", "findings", "findings"):
+            value = sonuc.get(key)
+            if isinstance(value, list):
+                havuz = [x for x in value if isinstance(x, dict)]
                 if havuz:
                     break
         for f in havuz:
@@ -121,10 +121,10 @@ def _extract_findings(rapor: Dict[str, Any], base_uri: str) -> List[Dict[str, An
     return results
 
 
-def build_sarif(rapor: Dict[str, Any]) -> Dict[str, Any]:
-    """Full-scan raporundan SARIF 2.1.0 dokumani uretir."""
-    proje = str(rapor.get("proje", ""))
-    results = _extract_findings(rapor, proje)
+def build_sarif(report: Dict[str, Any]) -> Dict[str, Any]:
+    """Full-scan report SARIF 2.1.0 dokumani uretir."""
+    proje = str(report.get("proje", ""))
+    results = _extract_findings(report, proje)
 
     kural_kitapligi: Dict[str, Dict[str, Any]] = {}
     for r in results:
@@ -133,7 +133,7 @@ def build_sarif(rapor: Dict[str, Any]) -> Dict[str, Any]:
             kural_kitapligi[rid] = {
                 "id": rid,
                 "name": rid.split(".", 1)[1] if "." in rid else rid,
-                "shortDescription": {"text": f"kscan kurali: {rid}"},
+                "shortDescription": {"text": f"kscan rule: {rid}"},
                 "defaultConfiguration": {"level": "warning"},
             }
     rules = list(kural_kitapligi.values())
@@ -146,12 +146,12 @@ def build_sarif(rapor: Dict[str, Any]) -> Dict[str, Any]:
         "results": results,
     }
     if proje:
-        # Goreli URI kullanan bulgular uriBaseId=ROOT ile cozulur;
-        # proje kokundeki bulgular zaten mutlak URI tasiyormus (loop gerekmez).
+        # Findings use relative URIs resolved with uriBaseId=ROOT;
+        # proje kokundeki findings zaten absolute URI tasiyormus (loop gerekmez).
         run["originalUriBaseIds"] = {
             "ROOT": {
                 "uri": proje.replace("\\", "/") + "/",
-                "description": "Tarama hedefi proje kok dizini",
+                "description": "Scan target proje kok dizini",
             }
         }
 

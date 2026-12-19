@@ -21,7 +21,7 @@ def cmd_legal(args: "argparse.Namespace") -> int:
 
     analyzer = LegalAnalyzer()
 
-    # Hedef metni belirle
+    # Target metni belirle
     text = None
     target_desc = ""
 
@@ -41,7 +41,7 @@ def cmd_legal(args: "argparse.Namespace") -> int:
                 all_text += py_file.read_text(encoding="utf-8", errors="ignore") + "\n\n"
                 count += 1
             text = all_text
-            target_desc = f"{scan_path} ({count} dosya)"
+            target_desc = f"{scan_path} ({count} file)"
         else:
             fmt.print_error(f"file/directory not found: {args.scan}")
             return 1
@@ -79,7 +79,7 @@ def cmd_legal(args: "argparse.Namespace") -> int:
     fmt.print_info(f"🔍 legal/regulatory scan: {target_desc}")
 
     if args.compliance:
-        # Uyumluluk raporu
+        # Uyumluluk report
         result = analyzer.analyze_mevzuat_compliance(text)
 
         if args.json:
@@ -90,11 +90,11 @@ def cmd_legal(args: "argparse.Namespace") -> int:
         grade = result.get("grade", "?")
         sc_color = "green" if score >= 90 else "yellow" if score >= 70 else "orange" if score >= 50 else "red"
 
-        fmt.console.print("\n[bold cyan]🔒 KVKK/GDPR Uyumluluk Raporu[/bold cyan]")
+        fmt.console.print("\n[bold cyan]🔒 KVKK/GDPR Uyumluluk Report[/bold cyan]")
         fmt.console.print(f"{'─' * 60}")
-        fmt.console.print(f"  [dim]Hedef:[/dim] {target_desc}")
+        fmt.console.print(f"  [dim]Target:[/dim] {target_desc}")
         fmt.console.print(
-            f"  [dim]Uyumluluk skoru:[/dim] [bold {sc_color}]{score}/100[/bold] [dim](Not: {grade})[/dim]"
+            f"  [dim]Uyumluluk score:[/dim] [bold {sc_color}]{score}/100[/bold] [dim](Not: {grade})[/dim]"
         )
         fmt.console.print(f"  [dim]Regulatory citations:[/dim] {result.get('mevzuat_atif', 0)}")
         fmt.console.print(f"  [dim]Court references:[/dim] {result.get('court_references', 0)}")
@@ -106,7 +106,7 @@ def cmd_legal(args: "argparse.Namespace") -> int:
         fmt.console.print(f"\n[dim]{'─' * 60}[/dim]")
         return 0
 
-    # Normal analiz
+    # Normal analysis
     findings = analyzer.analyze(text, target_desc)
 
     if args.json:
@@ -121,7 +121,7 @@ def cmd_legal(args: "argparse.Namespace") -> int:
 
     t = Table(title=f"🔒 Legal/Regulatory Scan Results ({target_desc})")
     t.add_column("Ciddiyet", justify="center")
-    t.add_column("Kural")
+    t.add_column("Rule")
     t.add_column("Mesaj")
     t.add_column("Konum")
     t.add_column("Öneri")
@@ -147,7 +147,7 @@ def cmd_legal(args: "argparse.Namespace") -> int:
         sev_counts[s] = sev_counts.get(s, 0) + 1
 
     fmt.console.print(
-        f"\n[dim]Özet: {sum(sev_counts.values())} bulgu " + f"({sev_counts.get('error', 0)} hata, "
+        f"\n[dim]Özet: {sum(sev_counts.values())} finding " + f"({sev_counts.get('error', 0)} error, "
         f"{sev_counts.get('warning', 0)} warnings, "
         f"{sev_counts.get('info', 0)} bilgi)[/dim]"
     )

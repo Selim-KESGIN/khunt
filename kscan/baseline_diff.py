@@ -1,13 +1,13 @@
 """Baseline (referans) modu — onceki taramayla karsilastirir.
 
 Kullanici deneyimi (loomscan --baseline deseni, detekt ilhamli):
-    1) Bir kere tarama yapip `--save-baseline` ile referans kaydet
-    2) Sonraki taramalarda `--baseline` ile "yeni neler cikti?" sorusunu sor
+    1) Run a scan once and store the reference with `--save-baseline`
+    2) In later scans, ask "what is new?" with `--baseline`
 
-Karsilastirma anahtari: (ruleId, uri, satir) — satir kayarlari yeni bulgu
+Karsilastirma key: (ruleId, uri, line) — line kayarlari new finding
 olarak gorunur (v1; beklenen, dokumante).
 
-Girdi/icip cikti: SARIF 2.1.0 (build_sarif ciktisi) — standart format.
+Input/icip output: SARIF 2.1.0 (build_sarif output) — standart format.
 """
 
 from __future__ import annotations
@@ -16,42 +16,42 @@ from typing import Any, Dict, List, Set, Tuple
 
 
 def _keys(results: List[Dict[str, Any]]) -> Set[Tuple[str, str, int]]:
-    """SARIF results listesinden (ruleId, uri, satir) anahtar kumesi."""
+    """SARIF results listesinden (ruleId, uri, line) key kumesi."""
     kum: Set[Tuple[str, str, int]] = set()
     for r in results:
         try:
             loc = r["locations"][0]["physicalLocation"]
             uri = loc["artifactLocation"]["uri"]
-            satir = loc.get("region", {}).get("startLine", 0)
-            kum.add((r["ruleId"], uri, int(satir)))
+            line = loc.get("region", {}).get("startLine", 0)
+            kum.add((r["ruleId"], uri, int(line)))
         except (KeyError, IndexError, ValueError, TypeError):
             continue
     return kum
 
 
 def _kisa(r: Dict[str, Any]) -> Dict[str, Any]:
-    """Rapor icin kisa bulgu gorunumu."""
+    """Short finding display for the report."""
     try:
         loc = r["locations"][0]["physicalLocation"]
         return {
             "rule": r["ruleId"],
-            "dosya": loc["artifactLocation"]["uri"],
-            "satir": loc.get("region", {}).get("startLine", 0),
+            "file": loc["artifactLocation"]["uri"],
+            "line": loc.get("region", {}).get("startLine", 0),
             "mesaj": r["message"]["text"][:120],
         }
     except (KeyError, IndexError):
         return {"rule": r.get("ruleId", "?"), "mesaj": "konum cikarilamadi"}
 
 
-def diff_baselines(eski: List[Dict[str, Any]], yeni: List[Dict[str, Any]]) -> Dict[str, Any]:
+def diff_baselines(old: List[Dict[str, Any]], new: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Iki SARIF results listesini karsilastirir.
 
-    Doner: {yeni: [...], duzeltildi: [...], degisim_yok: int, ozet: str}
+    Doner: {new: [...], fixed: [...], unchanged: int, summary: str}
     """
-    eski_k = _keys(eski)
-    yeni_k = _keys(yeni)
+    eski_k = _keys(old)
+    yeni_k = _keys(new)
 
-    def anahtar(r: Dict[str, Any]) -> Tuple[str, str, int]:
+    def key(r: Dict[str, Any]) -> Tuple[str, str, int]:
         loc = r["locations"][0]["physicalLocation"]
         return (
             r["ruleId"],
@@ -59,14 +59,14 @@ def diff_baselines(eski: List[Dict[str, Any]], yeni: List[Dict[str, Any]]) -> Di
             loc.get("region", {}).get("startLine", 0),
         )
 
-    yeni_bulgu = [r for r in yeni if anahtar(r) not in eski_k]
-    duzeltildi = [r for r in eski if anahtar(r) not in yeni_k]
-    ayni = len(yeni_k & eski_k)
+    yeni_bulgu = [r for r in new if key(r) not in eski_k]
+    fixed = [r for r in old if key(r) not in yeni_k]
+    same = len(yeni_k & eski_k)
 
-    ozet = f"baseline: {len(yeni_bulgu)} yeni / {len(duzeltildi)} duzeltildi / {ayni} degisiz"
+    summary = f"baseline: {len(yeni_bulgu)} new / {len(fixed)} fixed / {same} degisiz"
     return {
-        "yeni": [_kisa(r) for r in yeni_bulgu],
-        "duzeltildi": [_kisa(r) for r in duzeltildi],
-        "degisim_yok": ayni,
-        "ozet": ozet,
+        "new": [_kisa(r) for r in yeni_bulgu],
+        "fixed": [_kisa(r) for r in fixed],
+        "unchanged": same,
+        "summary": summary,
     }

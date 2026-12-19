@@ -107,7 +107,7 @@ GIT_PRINT_HANDLERS = {
 }
 
 GIT_COMMANDS = {
-    "blame": lambda gi, args: (gi.blame(args.target) if args.target else {"error": "Fonksiyon adi gerekli"}),
+    "blame": lambda gi, args: (gi.blame(args.target) if args.target else {"error": "Fonksiyon adi required"}),
     "history": lambda gi, args: gi.history(args.target) if args.target else [],
     "changelog": lambda gi, args: gi.changelog(args.since),
     "churn": lambda gi, args: gi.churn(),
@@ -117,7 +117,7 @@ GIT_COMMANDS = {
 
 
 def cmd_git(args: "argparse.Namespace") -> int:
-    """Git analizi."""
+    """Git analysis."""
 
     fmt = OutputFormatter()
 
@@ -129,7 +129,7 @@ def cmd_git(args: "argparse.Namespace") -> int:
     cmd = args.git_command
     handler = GIT_COMMANDS.get(cmd)
     if not handler:
-        fmt.print_error(f"Bilinmeyen komut: {cmd}")
+        fmt.print_error(f"Unknown komut: {cmd}")
         return 1
     report = handler(gi, args)  # type: ignore[no-untyped-call]
     if args.json:

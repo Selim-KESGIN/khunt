@@ -1,13 +1,13 @@
 """
-Dependency Graph Engine — Rich Tree + networkx ile bagimlilik analizi.
-Import zincirleri, cagri zincirleri, sinif hiyerarsileri.
+Dependency Graph Engine — dependency analysis with Rich Tree + networkx.
+Import zincirleri, call zincirleri, cls_name hiyerarsileri.
 
-Kullanim:
+Usage:
     dg = DepGraph()
     dg.load("./data/code_metadata.json")
     dg.import_tree("openai")        # Kim openai'i import ediyor?
-    dg.call_chain("generate", 3)    # generate → ask → main zinciri
-    dg.most_imported(10)            # En cok import edilen moduller
+    dg.call_chain("generate", 3)    # generate → ask → main chain
+    dg.most_imported(10)            # En many import edilen modules
 """
 
 import json
@@ -20,12 +20,12 @@ logger = logging.getLogger(__name__)
 
 
 class DepGraph:
-    """Bagimlilik grafi analiz motoru.
+    """Dependency grafi analysis motoru.
 
     Tum chunk'lardaki imports ve dependencies verisini kullanarak
-    import agaci, cagri zinciri, baglanti analizi yapar.
+    import tree, call chain, connection analysis yapar.
 
-    Rich Tree ile ASCII gorunumu:
+    ASCII rendering with Rich Tree:
       openai
       ├── llm_client.py
       │   ├── _init_client()
@@ -36,9 +36,9 @@ class DepGraph:
 
     def __init__(self) -> None:
         self._chunks: List[Dict[str, Any]] = []
-        # module → [chunk, ...] (kim hangi modulu import ediyor)
+        # module → [chunk, ...] (kim hangi module import ediyor)
         self._importers: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
-        # func_name → [chunk, ...] (kim hangi fonksiyonu cagiriyor)
+        # func_name → [chunk, ...] (kim hangi function cagiriyor)
         self._callers: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
         # file → [chunk, ...]
         self._by_file: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
@@ -53,7 +53,7 @@ class DepGraph:
             with open(meta_path, "r", encoding="utf-8") as f:
                 self._chunks = json.load(f)
         except Exception as e:
-            logger.error(f"Metadata yuklenemedi: {e}")
+            logger.error(f"Metadata could not be loaded: {e}")
             return False
 
         self._importers.clear()
@@ -66,7 +66,7 @@ class DepGraph:
                 self._by_file[fpath].append(ch)
 
             for imp in ch.get("imports", []):
-                # Top-level module adi (openai, torch, numpy, ...)
+                # Top-level module name (openai, torch, numpy, ...)
                 top = imp.split(".")[0]
                 self._importers[top].append(ch)
 
@@ -86,7 +86,7 @@ class DepGraph:
     # ------------------------------------------------------------------
 
     def import_tree(self, module_name: str, max_depth: int = 3) -> Dict[str, Any]:
-        """Bu modulu import edenleri agac olarak goster.
+        """Bu module import edenleri tree olarak show.
 
         Returns:
             {module, files: [{file, functions: [...]}]}
@@ -110,7 +110,7 @@ class DepGraph:
         }
 
     def call_chain(self, func_name: str, max_depth: int = 3) -> Dict[str, Any]:
-        """Bir fonksiyonu cagiranlarin zincirini cikar.
+        """A function cagiranlarin zincirini cikar.
 
         Returns:
             Recursive {name, callers: [{name, file, callers: [...]}]}
@@ -136,7 +136,7 @@ class DepGraph:
         return chain
 
     def most_imported(self, top_n: int = 10) -> List[Dict[str, Any]]:
-        """En cok import edilen moduller."""
+        """En many import edilen modules."""
         ranked = sorted(self._importers.items(), key=lambda x: len(x[1]), reverse=True)
         return [
             {
@@ -148,7 +148,7 @@ class DepGraph:
         ]
 
     def most_called(self, top_n: int = 10) -> List[Dict[str, Any]]:
-        """En cok cagrilan fonksiyonlar."""
+        """En many cagrilan functions."""
         ranked = sorted(self._callers.items(), key=lambda x: len(x[1]), reverse=True)
         return [
             {
@@ -160,7 +160,7 @@ class DepGraph:
         ]
 
     def file_coupling(self, file_path: str) -> Dict[str, Any]:
-        """Bir dosyanin diger dosyalarla baglanti yogunlugu.
+        """A dosyanin other dosyalarla connection yogunlugu.
 
         Returns:
             {file, imports_from: [...], imported_by: [...], internal_calls: int}
@@ -172,13 +172,13 @@ class DepGraph:
         if not my_chunks:
             return {"file": file_path, "imports_from": [], "imported_by": []}
 
-        # Bu dosyanin import ettigi moduller
+        # Bu dosyanin import ettigi modules
         my_imports: Set[str] = set()
         for ch in my_chunks:
             for imp in ch.get("imports", []):
                 my_imports.add(imp.split(".")[0])
 
-        # Hangi dosyalar bu dosyayi kullaniyor?
+        # Hangi files bu dosyayi kullaniyor?
         my_file_name = Path(file_path).stem
         used_by: Set[str] = set()
         for ch in self._chunks:
@@ -189,7 +189,7 @@ class DepGraph:
                     used_by.add(ch.get("file", ""))
                     break
 
-        # Ic cagrilar (kendi fonksiyonlari arasinda)
+        # Ic cagrilar (kendi functions between)
         my_funcs = {ch.get("function_name", "") for ch in my_chunks if ch.get("function_name")}
         internal = sum(1 for ch in my_chunks for dep in ch.get("dependencies", []) if dep in my_funcs)
 
@@ -243,7 +243,7 @@ class DepGraph:
         return result
 
     def format_ranking(self, items: List[Dict[str, Any]], label_key: str) -> str:
-        """Siralama listesini formatla."""
+        """Ranking listesini formatla."""
         lines = []
         max_count = items[0]["count"] if items else 1
         for i, item in enumerate(items[:15], 1):

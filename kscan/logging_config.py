@@ -11,7 +11,7 @@ Usage:
     logger = logging.getLogger(__name__)
     logger.info("Mesaj")
 
-    # JSON format ile:
+    # With JSON format:
     setup_logging(level="INFO", json_format=True)
 """
 
@@ -31,7 +31,7 @@ _audit_logger: Optional[logging.Logger] = None
 
 
 class JSONFormatter(logging.Formatter):
-    """JSON format log handler — structured logging icin."""
+    """JSON-format log handler — for structured logging."""
 
     def format(self, record: logging.LogRecord) -> str:
         log_data: Dict[str, Any] = {
@@ -145,7 +145,7 @@ def audit_log(action: str, detail: str, source: Optional[str] = None) -> None:
     Args:
         action: operation type (auth_failure, auth_success, token_blacklist, config_change, etc.).
         detail: operation details.
-        source: Kaynak (IP adresi, endpoint, v.b.).
+        source: Source (IP adresi, endpoint, v.b.).
     """
     al = get_audit_logger()
     prefix = f"[{source}] " if source else ""

@@ -16,7 +16,7 @@ from typing import Any, Dict, List
 try:
     from pydantic import BaseModel, Field
 except ImportError:
-    raise ImportError("Pydantic kurulu degil: pip install pydantic")
+    raise ImportError("Pydantic is not installed: pip install pydantic")
 
 
 class CodeChunk(BaseModel):
@@ -84,7 +84,7 @@ def validate_metadata(path: str = "./data/code_metadata.json") -> List[CodeChunk
 
     Raises:
         FileNotFoundError: Dosya bulunamazsa.
-        pydantic.ValidationError: Veri validasyonunda hata olursa.
+        pydantic.ValidationError: Veri validasyonunda error olursa.
     """
     import json
 

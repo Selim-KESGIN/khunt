@@ -1,7 +1,7 @@
 """
 Multi-Project Profile Manager.
-Her proje icin ayri index, metadata ve config saklar.
-Projeler arasi gecis — tek komutla.
+Stores a separate index, metadata and config per project.
+Projeler between gecis — tek komutla.
 
 Profil dizin yapisi:
   data/profiles/
@@ -11,7 +11,7 @@ Profil dizin yapisi:
       file_hashes.json
       config.json
 
-Kullanim:
+Usage:
   profiles = ProfileManager()
   profiles.create("myproject", "/path/to/project")
   profiles.switch("myproject")
@@ -31,7 +31,7 @@ CURRENT_LINK = PROFILES_DIR / "_current"
 
 
 class ProfileManager:
-    """Proje profili yoneticisi.
+    """Proje profili manager.
 
     Her profil:
       - Kendi FAISS index'i
@@ -39,7 +39,7 @@ class ProfileManager:
       - Kendi file hash cache'i
       - Opsiyonel proje metadata'si
 
-    Aktif profil: data/profiles/_current symlink'i.
+    Active profil: data/profiles/_current symlink'i.
     """
 
     def __init__(self) -> None:
@@ -50,12 +50,12 @@ class ProfileManager:
     # ------------------------------------------------------------------
 
     def create(self, name: str, project_path: str, description: str = "") -> Dict[str, Any]:
-        """Yeni profil olustur.
+        """New profil create.
 
         Args:
-            name: Profil adi (benzersiz).
+            name: Profil name (benzersiz).
             project_path: Proje dizini.
-            description: Aciklama.
+            description: Description.
 
         Returns:
             Profil metadata'si.
@@ -88,7 +88,7 @@ class ProfileManager:
         if not profile_dir.exists():
             return False
         shutil.rmtree(profile_dir)
-        # Eger aktif profil buysa linki kaldir
+        # If active profil buysa linki kaldir
         if self.current == name:
             if CURRENT_LINK.exists():
                 CURRENT_LINK.unlink()
@@ -96,7 +96,7 @@ class ProfileManager:
         return True
 
     def switch(self, name: str) -> bool:
-        """Aktif profili degistir.
+        """Active profili degistir.
 
         data/ dizinindeki index ve metadata dosyalarini
         profilin kendi dosyalariyla degistirir.
@@ -106,12 +106,12 @@ class ProfileManager:
             logger.error(f"Profil bulunamadi: {name}")
             return False
 
-        # Once mevcut aktif profili kaydet
+        # Once mevcut active profili save
         old = self.current
         if old and old != name:
             self._save_current_to_profile(old)
 
-        # Yeni profilin dosyalarini data/ kokune kopyala
+        # New profilin dosyalarini data/ kokune kopyala
         data_dir = Path("./data")
         for fname in ["code_index.faiss", "code_metadata.json", "file_hashes.json"]:
             src = profile_dir / fname
@@ -119,7 +119,7 @@ class ProfileManager:
             if src.exists():
                 shutil.copy2(src, dst)
 
-        # Aktif linki guncelle
+        # Active linki guncelle
         if CURRENT_LINK.exists():
             CURRENT_LINK.unlink()
         try:
@@ -128,12 +128,12 @@ class ProfileManager:
             CURRENT_LINK.unlink()
             CURRENT_LINK.symlink_to(profile_dir)
 
-        logger.info(f"Profil degistirildi: {old or 'yok'} → {name}")
+        logger.info(f"Profil degistirildi: {old or 'none'} → {name}")
         return True
 
     @property
     def current(self) -> Optional[str]:
-        """Aktif profilin adi."""
+        """Active profilin name."""
         if CURRENT_LINK.exists() and CURRENT_LINK.is_symlink():
             return CURRENT_LINK.resolve().name
         return None
@@ -163,7 +163,7 @@ class ProfileManager:
     # ------------------------------------------------------------------
 
     def save_index(self, chunk_count: int, file_count: int) -> None:
-        """Index dosyalarini aktif profile kaydet."""
+        """Index dosyalarini active profile save."""
         current = self.current
         if not current:
             return
@@ -185,7 +185,7 @@ class ProfileManager:
         )
 
     def _save_current_to_profile(self, name: str) -> None:
-        """Aktif index dosyalarini profile kaydet."""
+        """Active index dosyalarini profile save."""
         if not name:
             return
         profile_dir = PROFILES_DIR / name
