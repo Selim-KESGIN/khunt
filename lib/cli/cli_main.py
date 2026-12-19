@@ -48,9 +48,18 @@ def build_parser() -> argparse.ArgumentParser:
         description="Code-RAG Pro — Akıllı Kod Analizi ve RAG Sistemi",
     )
     parser.add_argument("--profile", default=None, help="Proje profili")
-    parser.add_argument("--config", default=None, help="Config dosyasi")
+    parser.add_argument("--config", default=None, help="Config dosyasi (env/KEY=DEGER formati)")
     parser.add_argument("--verbose", "-v", action="store_true")
     parser.add_argument("--quiet", "-q", action="store_true")
+    try:
+        from cli import __version__ as _kscan_version
+    except Exception:
+        _kscan_version = "2.0.0"
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"kscan {_kscan_version}",
+    )
 
     subparsers = parser.add_subparsers(dest="command")
 
@@ -69,6 +78,11 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if getattr(args, "config", None):
+        from dotenv import load_dotenv
+
+        load_dotenv(args.config)
 
     if not args.command:
         parser.print_help()

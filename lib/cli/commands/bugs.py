@@ -8,6 +8,13 @@ from output_formatter import OutputFormatter
 def cmd_bugs(args: "argparse.Namespace") -> int:
     """Bug pattern taramasi yapar."""
     fmt = OutputFormatter()
+    # `target` fonksiyon ADIDIR, yol degil; yanlis kullanimda sessiz 0 yerine
+    # CI'in gorebilecegi bir cikis kodu ver (exit-code denetimi, 19 Ara).
+    if args.target and args.target.startswith("/"):
+        fmt.print_error(
+            "Hedef fonksiyon adi olmali, yol degil; tum proje icin: kscan bugs"
+        )
+        return 2
     from bug_scanner import BugScanner
 
     scanner = BugScanner()

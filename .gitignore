@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+backups/
+data/*
+!data/rules/
+!data/rules/**
+!data/profiles/
+!data/profiles/**

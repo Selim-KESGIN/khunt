@@ -654,6 +654,11 @@ def cmd_fullscan(args: argparse.Namespace) -> int:
     import os
 
     fmt = OutputFormatter()
+    from pathlib import Path
+
+    if getattr(args, "path", None) and not Path(args.path).exists():
+        fmt.print_error(f"Dizin bulunamadi: {args.path}")
+        return 2
     skip = _parse_skip(getattr(args, "skip", None))
     top_n = int(getattr(args, "top_n", 10))
     output = getattr(args, "output", None)
