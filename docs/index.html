@@ -56,15 +56,50 @@
 
 <section>
   <h2>Nedir?</h2>
-  <p><b>kscan</b>, kod kalite araçlarının (bug, OWASP, standart, kopya, etki analizi) LLM'siz bir arada çalışan hâlidir.
-  Aynı soruyu tekrar tekrar sormaz; AST ve veri akışı üzerinden <b>aynı kod → aynı sonuç</b> ilkesiyle çalışır.
-  Semantik anlama ihtiyaç duyarsan <code>KSCAN_LLM=1</code> ile bir LLM'e bağlanır — ama varsayılanı <b>yoktur</b>.</p>
+  <p>Kalite araçları genellikle iki tülden biridir: ya LLM'siz ve yüzeysel, ya da LLM'li ama
+  pahalı, yavaş ve <b>her koşumda farklı sonuç veren</b>. <b>kscan</b> bu ikisini ayırır:
+  26 deterministik analizör AST ve veri akışı üzerinde çalışır — <b>aynı kod, aynı sonuç</b> —
+  ve büyük dil modeli yalnız istediğinde, tek bayrakla (<code>KSCAN_LLM=1</code>) semantik
+  iş için devreye girer.</p>
+  <p>339 dosyalık proje <b>0,7 saniyede</b> indekslenir; kod değişmediğinde 26 analizörlük
+  tam tarama <b>0,5 saniye</b> sürer. CI'a SARIF 2.1.0 verirsiniz; baseline'la yalnız yeni
+  bulguları görürsünüz. LLM kapalıyken <b>veriniz makineden çıkmaz</b>.</p>
   <div class="grid">
     <div class="card"><h3>bugs · owasp · standards</h3><p>33 BugScanner kuralı, OWASP Top 10, 25 standart kuralı; CWE etiketli bulgular.</p></div>
     <div class="card"><h3>dataflow · cfg · xref</h3><p>Veri akışı, kontrol grafiği ve "bu fonksiyonu kim çağırıyor" haritaları.</p></div>
     <div class="card"><h3>clones · impact · risk</h3><p>Birebir/yapısal kopya tespiti, blast-radius ve ağırlıklı+Bayesian risk skoru.</p></div>
     <div class="card"><h3>architect · depgraph</h3><p>Katman ve mimari tespiti, import/çağrı grafiği, ölü kod ve kullanılmayan import.</p></div>
   </div>
+</section>
+
+<section>
+  <h2>Specs</h2>
+  <p><b>62 komut · 26 analizör · 87 kural · 4 çıktı biçimi.</b> Tamamı <code>kscan --help</code>'te açıklamalıdır.</p>
+  <details open><summary>Komutlar (62, kategorili)</summary>
+    <ul>
+      <li><b>İndeks &amp; arama:</b> index · stats · search · files · status · history · projects · profiles</li>
+      <li><b>Tarama &amp; kalite:</b> bugs · bug-scan · lint · owasp · standards · rules · validate · analyze · full-scan · quick-scan</li>
+      <li><b>Grafik &amp; etki:</b> graph · arch · architect · depgraph · xref · impact · dataflow · cfg · clones · patterns · insights · smart-risk · predict · perf · feature · trend · benchmark</li>
+      <li><b>Rapor &amp; belge:</b> report · brief · docs · autodoc · pdf-report · pro-report · dashboard · resource</li>
+      <li><b>RAG &amp; LLM:</b> ask · interpret · review · refactor · self-consistency · self-perfect · advisor · enrich · prompts · chain · domain · like</li>
+      <li><b>Git &amp; arayüz:</b> git · backup · serve (REST API) · watch · repl</li>
+    </ul>
+  </details>
+  <details><summary>Tam tarama analizörleri (26)</summary>
+    <p>Faz 1 (paralel): bug_scanner · owasp_scanner · standards_checker · custom_rules ·
+    clone_detector · patterns · architect · depgraph · insights · legal_analyzer · git_intel ·
+    feature_analyzer · benchmark/trend — Faz 2: 5 cross-risk analizör × top-N —
+    Faz 3 (hedef bazlı): dataflow · cfg_analyzer · xref · impact · testgen · smart_risk —
+    Faz 4 (LLM): ai_interpreter · self_consistency.</p>
+  </details>
+  <details><summary>Kural envanteri (87)</summary>
+    <p>BugScanner 33 (28 aktif, 12+ CWE) · Standartlar 25 · OWASP 10 sınıf ·
+    Özel YAML kuralları 15 starter (sınırsız genişler).</p>
+  </details>
+  <details><summary>Çıktı biçimleri</summary>
+    <p>Konsol (rich) · <code>--json</code> · <b>SARIF 2.1.0</b> · PDF · baseline diff ·
+    makine-dostu exit kodları (0 temiz / 1 hata / 2 geçersiz girdi).</p>
+  </details>
 </section>
 
 <section>
