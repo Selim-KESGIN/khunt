@@ -146,6 +146,8 @@ kscan/cli/commands/validate.py
 kscan/cli/commands/watch.py
 kscan/cli/commands/xref.py
 kscan/coding_rules/rules_schema.yaml
+kscan/rules/pytorch.yaml
+kscan/rules/starter.yaml
 kscan/scripts/scan_target.py
 tests/test_cli.py
 tests/test_i18n.py

@@ -149,15 +149,15 @@ class CustomRuleEngine:
             return False
 
     def load_dir(self, path: str) -> int:
-        """Dizindeki tum rule dosyalarini yukler (kitaplik).
+        """Load every rule file in a directory (the library).
 
-        *.yaml / *.yml / *.json; sirali (deterministik). Donus: loaded
-        number of rules. A broken file is moved past (recorded, the others
-        yuklenmeye devam eder).
+        *.yaml / *.yml / *.json; sorted (deterministic). Returns the number
+        of rules loaded. A broken file is moved past (recorded, the others
+        keep loading).
         """
         p = Path(path)
         if not p.is_dir():
-            logger.warning(f"Rule dizini bulunamadi: {path}")
+            logger.warning(f"rule directory not found: {path}")
             return 0
         toplam = 0
         for file in sorted(p.iterdir()):

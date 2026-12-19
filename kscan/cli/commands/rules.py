@@ -1,38 +1,46 @@
-"""rules — Custom rule engine command (E6: kitaplik modu).
+"""rules — Custom rule engine command (E6: library mode).
 
-Source priority: built-in (5) + ./data/rules/ kitapligi (YAML/JSON)
+Source priority: built-in (5) + ./data/rules/ library (YAML/JSON),
+falling back to the starter library shipped inside the package,
 + --load (file or directory). Scan: a file OR a directory.
 """
 
 import argparse
 import json
+from pathlib import Path
 
 from custom_rule_engine import CustomRuleEngine
 from exceptions import validate_path
 from output_formatter import OutputFormatter
 
-_SEV_IKON = {"error": "🔴", "warning": "🟡", "info": "ℹ️"}
+_SEV_ICON = {"error": "🔴", "warning": "🟡", "info": "ℹ️"}
 
 
 def _load_engine(args: "argparse.Namespace") -> CustomRuleEngine:
-    """built-in + kitaplik (./data/rules) + --load (file/dizin)."""
+    """built-in + library (./data/rules, else the packaged starter) + --load."""
     engine = CustomRuleEngine()
     engine.load_builtin()
-    engine.load_dir("./data/rules")  # returns 0 when the library is missing (silent)
+    user_lib = Path("./data/rules")
+    # the user library wins when present; otherwise fall back to the starter
+    # library shipped inside the package (no warning noise for installs)
+    if not user_lib.is_dir() or engine.load_dir(str(user_lib)) == 0:
+        import kscan
+
+        engine.load_dir(str(Path(kscan.__file__).parent / "rules"))
     if getattr(args, "load", None):
         p = validate_path(args.load)
         if p.is_dir():
             engine.load_dir(str(p))
         elif p.exists():
             if not engine.load_file(str(p)):
-                raise RuntimeError(f"Rule dosyasi could not be loaded: {args.load}")
+                raise RuntimeError(f"rule file could not be loaded: {args.load}")
         else:
-            raise RuntimeError(f"Rule dosyasi/dizini bulunamadi: {args.load}")
+            raise RuntimeError(f"rule file/directory not found: {args.load}")
     return engine
 
 
 def cmd_rules(args: "argparse.Namespace") -> int:
-    """Ozel YAML/JSON rule motoru (kitaplik + built-in)."""
+    """Custom YAML/JSON rule engine (library + built-in)."""
 
     fmt = OutputFormatter()
     try:
@@ -49,7 +57,7 @@ def cmd_rules(args: "argparse.Namespace") -> int:
         if args.list:
             fmt.console.print(f"\n[bold]📋 Rules ({len(engine._rules)}):[/bold]")
             for r in engine._rules:
-                sev = _SEV_IKON.get(r.severity, "•")
+                sev = _SEV_ICON.get(r.severity, "•")
                 desc = (r.message or r.rule_id)[:80]
                 fmt.console.print(f"  {sev} [cyan]{r.rule_id}[/cyan] ({r.rule_type}) — {desc}")
             return 0
@@ -75,7 +83,7 @@ def cmd_rules(args: "argparse.Namespace") -> int:
                 findings.extend(engine.scan(metin, file_path=str(file)))
             return _print_bulgular(fmt, findings, args)
 
-        fmt.print_warning("Usage: rules --scan <file|dizin> | rules --list | rules --load <file|dizin>")
+        fmt.print_warning("usage: rules --scan <file|dir> | rules --list | rules --load <file|dir>")
         return 0
     except ImportError as e:
         fmt.print_error(f"Module could not be loaded: {e}")
@@ -90,7 +98,7 @@ def _print_bulgular(fmt: OutputFormatter, findings: list, args: "argparse.Namesp
     fmt.console.print(f"\n[bold]🔍 Scan: {len(findings)} ihlal[/bold]")
     limit = args.limit or 20
     for v in findings[:limit]:
-        sev = _SEV_IKON.get(v.get("severity", ""), "•")
+        sev = _SEV_ICON.get(v.get("severity", ""), "•")
         fmt.console.print(
             f"  {sev} [{v.get('rule_id', '?')}] {v.get('location', '?')} — " f"{str(v.get('message', ''))[:100]}"
         )

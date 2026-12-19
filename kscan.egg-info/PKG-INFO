@@ -6,7 +6,7 @@ Author: Selim Keskin
 License: MIT
 Project-URL: Homepage, https://github.com/Selim-KESGIN/kscan
 Keywords: static-analysis,code-quality,sarif,ci,cli,linter,rag
-Classifier: Development Status :: 5 - Production/Stable
+Classifier: Development Status :: 4 - Beta
 Classifier: Environment :: Console
 Classifier: Intended Audience :: Developers
 Classifier: License :: OSI Approved :: MIT License
@@ -34,6 +34,8 @@ Requires-Dist: pydantic>=2.5
 Requires-Dist: scikit-learn>=1.4
 Provides-Extra: pdf
 Requires-Dist: reportlab>=4.0; extra == "pdf"
+Provides-Extra: watch
+Requires-Dist: watchdog>=3; extra == "watch"
 Provides-Extra: embeddings
 Requires-Dist: sentence-transformers>=5.6; extra == "embeddings"
 Requires-Dist: transformers>=4.40; extra == "embeddings"

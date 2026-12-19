@@ -20,3 +20,6 @@ torch>=2.1
 
 [pdf]
 reportlab>=4.0
+
+[watch]
+watchdog>=3
