@@ -24,6 +24,7 @@ kscan/dataflow.py
 kscan/depgraph.py
 kscan/domain_plugin.py
 kscan/embedder.py
+kscan/entry.py
 kscan/exceptions.py
 kscan/feature_analyzer.py
 kscan/file_ranker.py

@@ -48,7 +48,7 @@ embeddings = [
 ]
 
 [project.scripts]
-kscan = "kscan.cli.cli_main:main"
+kscan = "kscan.entry:main"
 
 [project.urls]
 Homepage = "https://github.com/Selim-KESGIN/kscan"
