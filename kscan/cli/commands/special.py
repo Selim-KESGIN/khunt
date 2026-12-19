@@ -75,6 +75,11 @@ def register_subparsers(subparsers: Any) -> None:
     p = subparsers.add_parser("self-perfect", help="Self-perfect: self-healing code")
     p.add_argument("--file", "-f", default=None)
     p.add_argument("--function", "-fn", default=None)
+    p.add_argument(
+        "--apply",
+        action="store_true",
+        help="Allow in-place file rewrites (without it the command only warns)",
+    )
 
     # self-consistency
     p = subparsers.add_parser("self-consistency", help="Self-consistency: LLM consistency check")

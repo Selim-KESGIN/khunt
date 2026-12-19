@@ -23,6 +23,12 @@ def register_subparsers(subparsers: Any) -> None:
     # watch
     p = subparsers.add_parser("watch", help="File watcher + automatic re-index")
     p.add_argument("path", nargs="?", default=".")
+    p.add_argument(
+        "--yes",
+        "-y",
+        action="store_true",
+        help="Skip the overwrite confirmation when an existing index is present",
+    )
 
 
 # ---------------------------------------------------------------------------

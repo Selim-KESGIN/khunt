@@ -10,6 +10,11 @@ def cmd_selfperfect(args: "argparse.Namespace") -> int:
     """AI destekli kendi kendini iyilestirme dongusu."""
 
     fmt = OutputFormatter()
+    # Safety gate: this loop REWRITES target files in place (19 Ara release
+    # review) — an explicit --apply is required to proceed.
+    if not getattr(args, "apply", False):
+        fmt.print_error("self-perfect rewrites the target files in place. " "Re-run with --apply to proceed.")
+        return 2
     try:
 
         fmt.print_info("🚀 AI Self-Healing Loop baslatiliyor...")
