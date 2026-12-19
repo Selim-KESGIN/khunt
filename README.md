@@ -1,5 +1,7 @@
 # kscan — LLM'siz kod istihbaratı
 
+🇹🇷 Türkçe · 🇬🇧 [English](README.en.md)
+
 **Tanıtım.** Kalite araçları genellikle iki tülden biridir: ya LLM'siz ve yüzeysel
 (desen eşleştirmesi), ya da LLM'li ama pahalı, yavaş ve **her koşumda farklı sonuç
 veren**. kscan bu ikisini ayırır: 26 deterministik analizör AST ve veri akışı üzerinde
