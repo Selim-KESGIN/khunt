@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>kscan — LLM'siz kod istihbaratı</title>
+<title>kscan — code intelligence without an LLM</title>
 <style>
   :root{
     --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3;
@@ -16,6 +16,8 @@
   .logo{font:700 56px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent)}
   .logo span{color:var(--dim)}
   .tag{margin-top:12px;font-size:20px;color:var(--dim)}
+  .lang{margin-top:8px;font-size:14px}
+  .lang a{color:var(--accent2);text-decoration:none}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:40px 0 0}
   .stat{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:16px;text-align:center}
   .stat b{display:block;font:700 28px/1 ui-monospace,monospace;color:var(--accent)}
@@ -36,6 +38,8 @@
   .note{background:var(--panel);border-left:3px solid var(--accent);padding:14px 16px;border-radius:0 8px 8px 0;margin:18px 0;font-size:15px}
   ul{margin:10px 0 10px 22px}
   li{margin:6px 0}
+  details{margin:10px 0}
+  summary{cursor:pointer;color:var(--accent);font-family:ui-monospace,monospace}
   footer{padding:36px 0;color:var(--dim);font-size:14px}
   @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.logo{font-size:40px}}
 </style>
@@ -45,125 +49,128 @@
 
 <header>
   <div class="logo">kscan<span> ▱▱▱</span></div>
-  <p class="tag">LLM'siz kod istihbaratı — bir Python kod tabanını deterministik olarak tarar.</p>
+  <p class="tag">Code intelligence without an LLM — deterministic scanning of a Python codebase.</p>
+  <p class="lang">🇬🇧 English · <a href="index.tr.html">🇹🇷 Türkçe</a></p>
   <div class="stats">
-    <div class="stat"><b>26</b><small>analizör</small></div>
-    <div class="stat"><b>56+</b><small>alt komut</small></div>
-    <div class="stat"><b>0,7 sn</b><small>index (339 dosya)</small></div>
-    <div class="stat"><b>0,5 sn</b><small>önbellekli tam tarama</small></div>
+    <div class="stat"><b>26</b><small>analyzers</small></div>
+    <div class="stat"><b>62</b><small>commands</small></div>
+    <div class="stat"><b>0.7 s</b><small>index (339 files)</small></div>
+    <div class="stat"><b>0.5 s</b><small>cached full scan</small></div>
   </div>
 </header>
 
 <section>
-  <h2>Nedir?</h2>
-  <p>Kalite araçları genellikle iki tülden biridir: ya LLM'siz ve yüzeysel, ya da LLM'li ama
-  pahalı, yavaş ve <b>her koşumda farklı sonuç veren</b>. <b>kscan</b> bu ikisini ayırır:
-  26 deterministik analizör AST ve veri akışı üzerinde çalışır — <b>aynı kod, aynı sonuç</b> —
-  ve büyük dil modeli yalnız istediğinde, tek bayrakla (<code>KSCAN_LLM=1</code>) semantik
-  iş için devreye girer.</p>
-  <p>339 dosyalık proje <b>0,7 saniyede</b> indekslenir; kod değişmediğinde 26 analizörlük
-  tam tarama <b>0,5 saniye</b> sürer. CI'a SARIF 2.1.0 verirsiniz; baseline'la yalnız yeni
-  bulguları görürsünüz. LLM kapalıyken <b>veriniz makineden çıkmaz</b>.</p>
+  <h2>What is it?</h2>
+  <p>Code-quality tools usually come in one of two flavors: either LLM-free and shallow
+  (pattern matching), or LLM-powered but expensive, slow and <b>different on every
+  run</b>. <b>kscan</b> separates the two: 26 deterministic analyzers work on the AST and
+  data flow — <b>same code, same findings</b> — and the large language model joins only
+  when you ask, behind a single flag (<code>KSCAN_LLM=1</code>), for semantic work.</p>
+  <p>A 339-file project is indexed in <b>0.7 seconds</b>; when the code is unchanged, a
+  full 26-analyzer scan takes <b>0.5 seconds</b>. Feed SARIF 2.1.0 to CI; see only new
+  findings against a baseline. With the LLM off, <b>your data never leaves the
+  machine</b>.</p>
   <div class="grid">
-    <div class="card"><h3>bugs · owasp · standards</h3><p>33 BugScanner kuralı, OWASP Top 10, 25 standart kuralı; CWE etiketli bulgular.</p></div>
-    <div class="card"><h3>dataflow · cfg · xref</h3><p>Veri akışı, kontrol grafiği ve "bu fonksiyonu kim çağırıyor" haritaları.</p></div>
-    <div class="card"><h3>clones · impact · risk</h3><p>Birebir/yapısal kopya tespiti, blast-radius ve ağırlıklı+Bayesian risk skoru.</p></div>
-    <div class="card"><h3>architect · depgraph</h3><p>Katman ve mimari tespiti, import/çağrı grafiği, ölü kod ve kullanılmayan import.</p></div>
+    <div class="card"><h3>bugs · owasp · standards</h3><p>33 BugScanner rules, OWASP Top 10, 25 standards rules; CWE-tagged findings.</p></div>
+    <div class="card"><h3>dataflow · cfg · xref</h3><p>Data-flow, control graphs and "who calls this function" maps.</p></div>
+    <div class="card"><h3>clones · impact · risk</h3><p>Exact/structural clone detection, blast-radius, weighted+Bayesian risk score.</p></div>
+    <div class="card"><h3>architect · depgraph</h3><p>Layer and architecture detection, import/call graph, dead code and unused imports.</p></div>
   </div>
 </section>
 
 <section>
   <h2>Specs</h2>
-  <p><b>62 komut · 26 analizör · 87 kural · 4 çıktı biçimi.</b> Tamamı <code>kscan --help</code>'te açıklamalıdır.</p>
-  <details open><summary>Komutlar (62, kategorili)</summary>
+  <p><b>62 commands · 26 analyzers · 87 rules · 4 output formats.</b> All documented in <code>kscan --help</code>.</p>
+  <details open><summary>Commands (62, categorized)</summary>
     <ul>
-      <li><b>İndeks &amp; arama:</b> index · stats · search · files · status · history · projects · profiles</li>
-      <li><b>Tarama &amp; kalite:</b> bugs · bug-scan · lint · owasp · standards · rules · validate · analyze · full-scan · quick-scan</li>
-      <li><b>Grafik &amp; etki:</b> graph · arch · architect · depgraph · xref · impact · dataflow · cfg · clones · patterns · insights · smart-risk · predict · perf · feature · trend · benchmark</li>
-      <li><b>Rapor &amp; belge:</b> report · brief · docs · autodoc · pdf-report · pro-report · dashboard · resource</li>
+      <li><b>Index &amp; search:</b> index · stats · search · files · status · history · projects · profiles</li>
+      <li><b>Scanning &amp; quality:</b> bugs · bug-scan · lint · owasp · standards · rules · validate · analyze · full-scan · quick-scan</li>
+      <li><b>Graph &amp; impact:</b> graph · arch · architect · depgraph · xref · impact · dataflow · cfg · clones · patterns · insights · smart-risk · predict · perf · feature · trend · benchmark</li>
+      <li><b>Reports &amp; docs:</b> report · brief · docs · autodoc · pdf-report · pro-report · dashboard · resource</li>
       <li><b>RAG &amp; LLM:</b> ask · interpret · review · refactor · self-consistency · self-perfect · advisor · enrich · prompts · chain · domain · like</li>
-      <li><b>Git &amp; arayüz:</b> git · backup · serve (REST API) · watch · repl</li>
+      <li><b>Git &amp; interfaces:</b> git · backup · serve (REST API) · watch · repl</li>
     </ul>
   </details>
-  <details><summary>Tam tarama analizörleri (26)</summary>
-    <p>Faz 1 (paralel): bug_scanner · owasp_scanner · standards_checker · custom_rules ·
+  <details><summary>Full-scan analyzers (26)</summary>
+    <p>Phase 1 (parallel): bug_scanner · owasp_scanner · standards_checker · custom_rules ·
     clone_detector · patterns · architect · depgraph · insights · legal_analyzer · git_intel ·
-    feature_analyzer · benchmark/trend — Faz 2: 5 cross-risk analizör × top-N —
-    Faz 3 (hedef bazlı): dataflow · cfg_analyzer · xref · impact · testgen · smart_risk —
-    Faz 4 (LLM): ai_interpreter · self_consistency.</p>
+    feature_analyzer · benchmark/trend — Phase 2: 5 cross-risk analyzers × top-N functions —
+    Phase 3 (target-based): dataflow · cfg_analyzer · xref · impact · testgen · smart_risk —
+    Phase 4 (LLM): ai_interpreter · self_consistency.</p>
   </details>
-  <details><summary>Kural envanteri (87)</summary>
-    <p>BugScanner 33 (28 aktif, 12+ CWE) · Standartlar 25 · OWASP 10 sınıf ·
-    Özel YAML kuralları 15 starter (sınırsız genişler).</p>
+  <details><summary>Rule inventory (87)</summary>
+    <p>BugScanner 33 (28 active, 12+ CWE) · Standards 25 · OWASP 10 classes ·
+    Custom YAML rules 15 starter (unlimited extension).</p>
   </details>
-  <details><summary>Çıktı biçimleri</summary>
-    <p>Konsol (rich) · <code>--json</code> · <b>SARIF 2.1.0</b> · PDF · baseline diff ·
-    makine-dostu exit kodları (0 temiz / 1 hata / 2 geçersiz girdi).</p>
+  <details><summary>Output formats</summary>
+    <p>Console (rich) · <code>--json</code> · <b>SARIF 2.1.0</b> · PDF · baseline diff ·
+    machine-friendly exit codes (0 clean / 1 error / 2 invalid input).</p>
   </details>
 </section>
 
 <section>
-  <h2>Hızlı başlangıç</h2>
-  <pre>kscan index /abs/proje            # index kur (0,7 sn)
-kscan bugs /abs/proje             # bug taraması
-kscan full-scan /abs/proje        # 26 analizör, paralel (9-16 sn)
-kscan search "retry mantigi"      # BM25 arama
-kscan rules --list                # kural kitapligi
-kscan status                      # sistem durumu</pre>
-  <p>Hedef yollar mutlak verilir. Kod değişmedikçe ikinci tarama <b>0,5 sn</b> (içerik-hash önbelleği).</p>
+  <h2>Quick start</h2>
+  <pre>kscan index /abs/project          # build index (0.7 s)
+kscan bugs                        # bug summary (whole project)
+kscan full-scan /abs/project      # 26 analyzers, parallel (9-16 s)
+kscan search "retry logic"        # BM25 search
+kscan rules --list                # rule library
+kscan status                      # system status</pre>
+  <p>Target paths are absolute. Unless the code changed, the second scan takes <b>0.5 s</b> (content-hash cache).</p>
 </section>
 
 <section>
-  <h2>CI / IDE entegrasyonu</h2>
-  <pre>kscan full-scan /abs/proje --sarif           # SARIF 2.1.0 → GitHub Code Scanning
-kscan full-scan /abs/proje --save-baseline   # referans kaydet
-kscan full-scan /abs/proje --baseline        # yalniz YENI sorunlari vurgula
-kscan full-scan /abs/proje --strictness 8    # yalniz guven 8-9 arasi bulgular
-kscan full-scan /abs/proje --base HEAD~1     # diff modu: yalniz degisen .py</pre>
+  <h2>CI / IDE integration</h2>
+  <pre>kscan full-scan /abs/project --sarif           # SARIF 2.1.0 → GitHub Code Scanning
+kscan full-scan /abs/project --save-baseline   # store a reference
+kscan full-scan /abs/project --baseline        # only NEW findings
+kscan full-scan /abs/project --strictness 8    # confidence 8-9 only
+kscan full-scan /abs/project --base HEAD~1     # diff mode: changed .py only</pre>
 </section>
 
 <section>
-  <h2>LLM politikası</h2>
-  <div class="note">LLM varsayılan olarak <b>KAPALI</b>. Tarama LLM'siz, hızlı ve deterministiktir;
-  LLM yalnız istek üzerine (<code>KSCAN_LLM=1</code>) ve yalnız semantik işlerde çalışır.</div>
-  <pre>KSCAN_LLM=1 kscan ask "hata yönetimi nerede?"   # RAG sorusu
-KSCAN_LLM=1 kscan files "retry mantigi"         # dogal dilde dosya siralamasi</pre>
-  <p>Sunucu adresi <code>LLM_BASE_URL</code> ile verilir (varsayılan <code>http://localhost:8080/v1</code>).</p>
+  <h2>LLM policy</h2>
+  <div class="note">The LLM is <b>off</b> by default. Scanning is LLM-free, fast and deterministic;
+  the LLM is used only on request (<code>KSCAN_LLM=1</code>) and only for semantic tasks.
+  With the LLM off, your data never leaves the machine.</div>
+  <pre>KSCAN_LLM=1 kscan ask "where is error handling?"   # RAG question
+KSCAN_LLM=1 kscan files "retry logic"              # natural-language file ranking</pre>
+  <p>Server address comes from <code>LLM_BASE_URL</code> (default <code>http://localhost:8080/v1</code>).</p>
 </section>
 
 <section>
-  <h2>Kurallar koddur, veri olarak yazılır</h2>
-  <p>Yeni kural eklemek için kod değiştirmene gerek yok — <code>data/rules/*.yaml</code> yeter:</p>
+  <h2>Rules are data, not code</h2>
+  <p>Adding a rule does not require a code change — <code>data/rules/*.yaml</code> is enough:</p>
   <pre>- id: "MY-RULE-001"
   severity: "warning"
   type: "regex"
   pattern: "eval\\("
-  message: "eval() kullanimi"</pre>
+  message: "eval() usage"</pre>
 </section>
 
 <section>
-  <h2>Performans (RTX 5090, 28 çekirdek — ölçülmüş)</h2>
+  <h2>Performance (RTX 5090, 28 cores — measured)</h2>
   <table>
-    <tr><th>İşlem</th><th>Süre</th></tr>
-    <tr><td><code>index</code> — 339 dosya / 2776 chunk</td><td>0,7 sn</td></tr>
-    <tr><td><code>full-scan</code> — 26 analizör, paralel</td><td>9-16 sn</td></tr>
-    <tr><td><code>full-scan</code> — kod değişmedi (önbellek)</td><td>0,5 sn</td></tr>
-    <tr><td><code>search</code> — BM25-only</td><td>~2 sn</td></tr>
+    <tr><th>Operation</th><th>Time</th></tr>
+    <tr><td><code>index</code> — 339 files / 2776 chunks</td><td>0.7 s</td></tr>
+    <tr><td><code>full-scan</code> — 26 analyzers, parallel</td><td>9-16 s</td></tr>
+    <tr><td><code>full-scan</code> — code unchanged (cache)</td><td>0.5 s</td></tr>
+    <tr><td><code>search</code> — BM25-only</td><td>~2 s</td></tr>
   </table>
 </section>
 
 <section>
-  <h2>Bilinen sınırlar</h2>
+  <h2>Known limits</h2>
   <ul>
-    <li>Yalnız <b>Python</b> hedefler (index kapsamı <code>*.py</code>).</li>
-    <li><code>self-perfect</code> hedef dosyaları yeniden yazar; ayrı çalıştırılır.</li>
-    <li><code>git_intel</code> yalnız git depolarında; <code>trend</code> benchmark geçmişi ister.</li>
-    <li>LLM kapalıyken <code>ask</code> / <code>files</code> / <code>self-consistency</code> dürüst hata verir.</li>
+    <li>Targets <b>Python</b> only (index scope <code>*.py</code>).</li>
+    <li><code>self-perfect</code> rewrites target files; run it separately.</li>
+    <li><code>git_intel</code> only in git repositories; <code>trend</code> needs benchmark history.</li>
+    <li>With the LLM off, <code>ask</code> / <code>files</code> / <code>self-consistency</code> fail honestly.</li>
   </ul>
 </section>
 
 <footer>
-  Kaynak: code-rag-pro v9.1.0 kuratlı çekirdek · <b>Lisans: MIT</b> — © 2026 Selim Keskin · Düzeltme geçmişi: <code>docs/kscan_duzeltme_gecmisi.md</code>
+  Core: curated code-rag-pro v9.1.0 · <b>License: MIT</b> — © 2026 Selim Keskin · Changelog: <code>CHANGELOG.md</code>
 </footer>
 
 </div>

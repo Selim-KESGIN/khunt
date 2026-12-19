@@ -1,37 +1,36 @@
 # Changelog — kscan
 
-Format: Keep a Changelog · Sürümleme: SemVer
+Format: Keep a Changelog · Versioning: SemVer
 
 ## [2.0.0] — 2026-12-19
 
-### Değişti
-- **Ad:** `sonar` → **`kscan`** (proje, klasör, launcher, SARIF kural ön eki `kscan.*`,
-  `KSCAN_LLM`); tüm `sonar` izleri kod ve dokümandan temizlendi.
-- **Ayrı depo:** `/home/gm/_kscan` — tarihçe `git filter-branch` ile krag-v3'ten
-  taşındı (kaybolan commit yok).
-- **Lisans:** MIT, © 2026 Selim Keskin.
-- README yeniden yazıldı: tanıtım, Specs (62 komut / 26 analizör / 87 kural),
-  profiller, `serve`, gizlilik, tuzağalar.
-- `requirements.txt` eklendi (17 doğrudan bağımlılık, 3.13 venv sürümleri).
-- `docs/index.html` tanıtım sayfası (harici bağımsızlığı yok).
+### Changed
+- **Name:** `sonar` → **`kscan`** (project, folder, launcher, SARIF rule-ID prefix
+  `kscan.*`, `KSCAN_LLM`); every `sonar` trace removed from code and docs.
+- **Standalone repository:** `/home/gm/_kscan` — history carried over from krag-v3 via
+  `git filter-branch` (no commit lost).
+- **License:** MIT, © 2026 Selim Keskin.
+- README rewritten: intro, Specs (62 commands / 26 analyzers / 87 rules), profiles,
+  `serve`, privacy, traps. English is primary; Turkish kept in `README.tr.md`.
+- `requirements.txt` added (17 direct dependencies, 3.13 venv versions).
+- `docs/index.html` landing page (no external dependencies).
 
-### Düzeltildi
-- `--version` bayrağı (`__version__` CLI'ye bağlıydı ama bağlı değildi) → `kscan 2.0.0`.
-- Ölü `--config` bayrağı işlevlendirildi: `KEY=DEĞER` env dosyası olarak yüklenir.
-- Çıkış kodları: `bugs` yol-argümanı reddi ve `full-scan` olmayan yol → **exit 2**
-  (önceden sessiz 0 — CI'yı yanıltırdı).
-- `self_perfect` yedek dizini `KSCAN_BACKUP_DIR` ile taşınabilir.
+### Fixed
+- `--version` flag (`__version__` existed but was not wired to the CLI) → `kscan 2.0.0`.
+- Dead `--config` flag made functional: loads a `KEY=VALUE` env file.
+- Exit codes: `bugs` rejects a path argument and `full-scan` rejects a missing path →
+  **exit 2** (previously a silent 0 — misleading for CI).
+- `self_perfect` backup directory made portable via `KSCAN_BACKUP_DIR`.
 
-## [1.x] — 2026-10-22 / 10-24 (sonar dönemi, özet)
+## [1.x] — 2026-10-22 / 10-24 (sonar era, summary)
 
-- Araç evi: code-rag-pro v9.1.0 çekirdeği `lib/`'e kuratlı kopya; LLM politikası C1
-  (varsayılan kapalı).
-- **full-scan:** 26 analizör, 4 faz, ProcessPool ile paralel — 57,8 sn → 16,5 sn (3,5×).
-- **Sonuç önbelleği:** içerik-hash; kod değişmezse 0,7 sn (24×); deterministik index.
-- **Seri E:** SARIF 2.1.0 · baseline diff · strictness · diff modu (`--base`) ·
-  doğal dilde dosya sıralaması (`files`) · YAML kural kitaplığı (`rules`).
-- Ortam: sentence-transformers 5.6.1 (py3.14 circular-import onarısı), GitPython 3.2.1,
-  embedder BGE-M3 (yerel HF cache).
-- Düzeltmeler: `bug-scan --file` yok sayılıyordu; `xref` Faz 1'de 0 sonuç veriyordu;
-  owasp "0 bulgu"yu hata sayıyordu; metadata nondeterminizmi (`sorted`) giderildi.
-  Ayrıntı: `docs/kscan_duzeltme_gecmisi.md`.
+- Tool home: code-rag-pro v9.1.0 core copied into `lib/`; LLM policy C1 (off by default).
+- **full-scan:** 26 analyzers, 4 phases, parallel via ProcessPool — 57.8 s → 16.5 s (3.5×).
+- **Result cache:** content-hash keyed; 0.7 s when code unchanged (24×); deterministic index.
+- **Series E:** SARIF 2.1.0 · baseline diff · strictness · diff mode (`--base`) ·
+  natural-language file ranking (`files`) · YAML rule library (`rules`).
+- Environment: sentence-transformers 5.6.1 (py3.14 circular-import fix), GitPython 3.2.1,
+  embedder BGE-M3 (local HF cache).
+- Fixes: `bug-scan --file` value was ignored; `xref` ran in Phase 1 and returned 0
+  results; owasp reported "0 findings" as a failure; metadata nondeterminism resolved
+  via `sorted`. Details: `docs/kscan_duzeltme_gecmisi.md`.
