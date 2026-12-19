@@ -15,9 +15,7 @@ def cmd_perf(args: "argparse.Namespace") -> int:
             cache = get_cache()
             stats = cache.stats()
             fmt.console.print("\n[bold]📊 Result Cache Istatistikleri[/bold]")
-            fmt.console.print(
-                f"  Hit: {stats.get('hits', 0)} | Miss: {stats.get('misses', 0)}"
-            )
+            fmt.console.print(f"  Hit: {stats.get('hits', 0)} | Miss: {stats.get('misses', 0)}")
             fmt.console.print(f"  Hit rate: {stats.get('hit_rate', 0):.1%}")
             fmt.console.print(f"  Entry sayisi: {stats.get('size', 0)}")
             return 0
@@ -42,9 +40,7 @@ def cmd_perf(args: "argparse.Namespace") -> int:
                 fmt.console.print(f"  {status} {analyzer}")
             return 0
 
-        fmt.print_warning(
-            "Kullanim: perf --cache-stats | --clear-cache | --parallel <func>"
-        )
+        fmt.print_warning("Kullanim: perf --cache-stats | --clear-cache | --parallel <func>")
         return 0
     except ImportError as e:
         fmt.print_error(f"Modul yuklenemedi: {e}")

@@ -42,7 +42,7 @@ class RAGEngine:
         fmt: Optional[OutputFormatter] = None,
     ) -> None:
         """
-        RAGEngine instance oluşturur.
+        Create a RAGEngine instance.
 
         Args:
             indexer: CodeIndexer instance (None ise varsayilan olusturulur)
@@ -52,7 +52,7 @@ class RAGEngine:
             fmt: OutputFormatter instance (None ise varsayilan olusturulur)
 
         Attributes:
-            cfg: Yapılandırma objesi
+            cfg: configuration object
             indexer: CodeIndexer instance
             retriever: CodeRetriever instance
             llm: LLMClient instance
@@ -75,18 +75,18 @@ class RAGEngine:
 
     def index(self, path: str, incremental: bool = False, **kw: Any) -> Dict[str, Any]:
         """
-        Kod dizinini oluşturur veya günceller.
+        Build or update the code index.
 
         Args:
-            path: Dizine eklenecek kod dosyalarının yolu
-            incremental: Mevcut dizini güncellemek için True
+            path: path of the code files to add to the index
+            incremental: True to update the existing index
             **kw: CodeIndexer'a iletilen ek parametreler
 
         Returns:
-            Dizine işleme sonucu
+            Processing result for the directory
 
         Raises:
-            ValueError: Geçersiz path parametresi
+            ValueError: invalid path parameter
         """
         result = self.indexer.index(path, incremental=incremental, **kw)
         self.load_index()  # Ensure index is loaded
@@ -94,19 +94,19 @@ class RAGEngine:
 
     def load_index(self) -> bool:
         """
-        Mevcut dizini yükler.
+        Load the existing index.
 
         Returns:
-            Başarılı ise True, başarısız ise False
+            True on success, False on failure
         """
         return self.retriever.load_index()
 
     def stats(self) -> Dict[str, Any]:
         """
-        Dizin istatistiklerini döndürür.
+        Return index statistics.
 
         Returns:
-            Dizin metriklerini içeren Dict
+            Dict containing index metrics
         """
         return self.indexer.stats()
 
@@ -120,30 +120,28 @@ class RAGEngine:
         language: Optional[str] = None,
     ) -> Tuple[List[Any], str, float]:
         """
-        Kod parçacıklarını arar.
+        Search code snippets.
 
         Args:
             query: Arama sorgusu
-            top_k: Döndürülecek maksimum sonuç sayısı
-            method: Arama yöntemi (hybrid, vector, bm25)
+            top_k: maximum number of results to return
+            method: search method (hybrid, vector, bm25)
             language: Dil filtresi
 
         Returns:
             Tuple: (results, method_used, elapsed_ms)
-                - results: Bulunan kod parçacıkları
-                - method_used: Kullanılan arama yöntemi
-                - elapsed_ms: İşlem süresi (ms)
+                - results: found code pieces
+                - method_used: search method used
+                - elapsed_ms: operation duration (ms)
 
         Raises:
-            ValueError: Geçersiz method parametresi
+            ValueError: invalid method parameter
         """
         if not query:
             return [], method, 0.0
 
         t0 = time.time()
-        results = self.retriever.search(
-            query, top_k=top_k, method=method, language_filter=language
-        )
+        results = self.retriever.search(query, top_k=top_k, method=method, language_filter=language)
         elapsed = (time.time() - t0) * 1000
         self.history.save(
             query=query,
@@ -165,32 +163,32 @@ class RAGEngine:
         method: str = "hybrid",
     ) -> str:
         """
-        Sorguya RAG tabanlı yanıt üretir.
+        Answer a query using RAG.
 
         Args:
-            query: Kullanıcı sorgusu
-            top_k: Arama için maksimum sonuç sayısı
+            query: user query
+            top_k: maximum number of results for search
             language: Dil filtresi
-            use_llm: LLM kullanmak için True
-            method: Arama yöntemi
+            use_llm: True to use the LLM
+            method: search method
 
         Returns:
-            LLM veya formatlanmış sonuç içeren string
+            string containing the LLM output or the formatted result
 
         Raises:
-            ValueError: LLM kullanılamıyorsa ve use_llm=True ise
+            ValueError: when the LLM is unavailable and use_llm=True
         """
         if not query:
-            return "Sorgu boş olamaz."
+            return "query must not be empty."
 
         chunks, method_used, elapsed = self.search(query, top_k, method, language)
 
         if not chunks:
-            return "Index boş veya eşleşen kod bulunamadı.\nÖnce: python cli.py index /path/to/project"
+            return "index is empty or no matching code found.\nfirst: python cli.py index /path/to/project"
 
         if not use_llm or not self.llm.is_available:
             result = self.retriever.format_results(chunks)
-            result += f"\n\n[LLM devre dışı. LLM URL: {self.cfg.llm.base_url}]"
+            result += f"\n\n[LLM disabled. LLM URL: {self.cfg.llm.base_url}]"
             return result
 
         return self.llm.generate(query, chunks, language=language)
@@ -199,10 +197,10 @@ class RAGEngine:
 
     def close(self) -> None:
         """
-        Kaynakları temizler ve kapatır.
+        Clean up and close resources.
 
         Raises:
-            RuntimeError: Indexer kapatılamıyorsa
+            RuntimeError: when the indexer cannot be closed
         """
         self.indexer.close()
 
@@ -229,7 +227,7 @@ class EnrichedContext:
     """
 
     def __init__(self) -> None:
-        """EnrichedContext oluşturur."""
+        """Create an EnrichedContext."""
         self.cfg = get_config()
         self._initialized = True
 

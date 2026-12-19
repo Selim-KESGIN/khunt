@@ -12,6 +12,7 @@ def cmd_resource(args: "argparse.Namespace") -> int:
         import time
 
         import psutil
+
         from resource_analyzer import ResourceAnalyzer
 
         if args.snapshot:

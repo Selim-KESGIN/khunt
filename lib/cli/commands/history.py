@@ -1,10 +1,11 @@
 import argparse
 
+from rich.console import Console
+from rich.table import Table
+
 from output_formatter import OutputFormatter
 from query_history import QueryHistory
 from rag_engine import RAGEngine
-from rich.console import Console
-from rich.table import Table
 
 
 def cmd_history(args: argparse.Namespace) -> int:

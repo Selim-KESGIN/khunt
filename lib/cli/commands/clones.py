@@ -32,9 +32,7 @@ def cmd_clones(args: "argparse.Namespace") -> int:
 
             print(_json.dumps(clones, indent=2, ensure_ascii=False))
         else:
-            fmt.console.print(
-                f"\n[bold]🔍 Kod Klonlari ({args.type}): {len(clones)} adet[/bold]"
-            )
+            fmt.console.print(f"\n[bold]🔍 Kod Klonlari ({args.type}): {len(clones)} adet[/bold]")
             for c in clones[: args.limit or 15]:
                 sim = c.get("similarity", c.get("score", 0))
                 fmt.console.print(

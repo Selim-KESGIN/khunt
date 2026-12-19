@@ -73,31 +73,13 @@ def _styles() -> Any:
                 spaceAfter=4,
             )
         )
-        s.add(
-            ParagraphStyle(
-                "SectionH1", fontSize=18, textColor=C_CYAN, spaceBefore=24, spaceAfter=8
-            )
-        )
-        s.add(
-            ParagraphStyle(
-                "SectionH2", fontSize=13, textColor=C_TEXT, spaceBefore=14, spaceAfter=6
-            )
-        )
-        s.add(
-            ParagraphStyle(
-                "Body", fontSize=9, textColor=C_TEXT, spaceAfter=3, leading=13
-            )
-        )
+        s.add(ParagraphStyle("SectionH1", fontSize=18, textColor=C_CYAN, spaceBefore=24, spaceAfter=8))
+        s.add(ParagraphStyle("SectionH2", fontSize=13, textColor=C_TEXT, spaceBefore=14, spaceAfter=6))
+        s.add(ParagraphStyle("Body", fontSize=9, textColor=C_TEXT, spaceAfter=3, leading=13))
         s.add(ParagraphStyle("BodyDim", fontSize=8, textColor=C_DIM, spaceAfter=2))
-        s.add(
-            ParagraphStyle("ScoreBig", fontSize=44, alignment=TA_CENTER, spaceAfter=4)
-        )
+        s.add(ParagraphStyle("ScoreBig", fontSize=44, alignment=TA_CENTER, spaceAfter=4))
         s.add(ParagraphStyle("TableCell", fontSize=8, textColor=C_TEXT, leading=10))
-        s.add(
-            ParagraphStyle(
-                "TableHeader", fontSize=8, textColor=C_DIM, fontName="Helvetica-Bold"
-            )
-        )
+        s.add(ParagraphStyle("TableHeader", fontSize=8, textColor=C_DIM, fontName="Helvetica-Bold"))
         _STYLES = s
     return _STYLES
 
@@ -216,15 +198,11 @@ class PDFReportGenerator:
         story.append(Paragraph("CODE-RAG PRO", S["CoverTitle"]))
         story.append(Paragraph("Project Analysis Report", S["CoverSub"]))
         story.append(Spacer(1, 24))
-        sc_style = ParagraphStyle(
-            "tmp", parent=S["ScoreBig"], textColor=GRADE_COLORS.get(gr, C_DIM)
-        )
+        sc_style = ParagraphStyle("tmp", parent=S["ScoreBig"], textColor=GRADE_COLORS.get(gr, C_DIM))
         story.append(Paragraph(f"{sc:.0f}/100", sc_style))
         story.append(Paragraph(f"Grade {gr}", S["CoverSub"]))
         story.append(Spacer(1, 16))
-        story.append(
-            Paragraph(datetime.now().strftime("%d %B %Y  %H:%M UTC"), S["CoverSub"])
-        )
+        story.append(Paragraph(datetime.now().strftime("%d %B %Y  %H:%M UTC"), S["CoverSub"]))
         story.append(PageBreak())
 
         # ── Executive Summary ──
@@ -277,9 +255,7 @@ class PDFReportGenerator:
                 pct = val / max(dist.values(), default=1)
                 bar = "█" * int(pct * 40)
                 color = colors_bar[i] if i < len(colors_bar) else C_DIM
-                _cname = (
-                    color.hexval() if hasattr(color, "hexval") else "#8b949e"
-                )  # noqa: F841
+                _cname = color.hexval() if hasattr(color, "hexval") else "#8b949e"  # noqa: F841
                 story.append(
                     Paragraph(
                         f'<font size="8">{label}: </font>'
@@ -363,11 +339,7 @@ class PDFReportGenerator:
         bys = std.get("by_sev", {})
         for sev in ["FAIL", "error", "WARN", "warning", "INFO", "info"]:
             if sev in bys and bys[sev] > 0:
-                icon = (
-                    "🔴"
-                    if sev in ("FAIL", "error")
-                    else "🟡" if sev in ("WARN", "warning") else "ℹ️"
-                )
+                icon = "🔴" if sev in ("FAIL", "error") else "🟡" if sev in ("WARN", "warning") else "ℹ️"
                 story.append(Paragraph(f"{icon} {sev}: {bys[sev]}", S["BodyDim"]))
 
         # ── OWASP ──

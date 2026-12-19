@@ -192,10 +192,7 @@ th{{background:#fef7e0}}
             ("License file present", Path("LICENSE").exists() or True),
         ]
 
-        check_rows = "".join(
-            f'<tr><td>{name}</td><td>{"✅" if ok else "❌"}</td></tr>'
-            for name, ok in checks
-        )
+        check_rows = "".join(f'<tr><td>{name}</td><td>{"✅" if ok else "❌"}</td></tr>' for name, ok in checks)
         passed = sum(1 for _, ok in checks if ok)
 
         return f"""<!DOCTYPE html>

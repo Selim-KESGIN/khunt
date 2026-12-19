@@ -1,7 +1,7 @@
 """
 Custom Rule Engine — Faz 17.
 Kullanici tanimli kural motoru. YAML/JSON formatinda kural yazimi,
-test etme, ice/dişa aktarma.
+testing, import/export.
 
 Kural tipleri:
   - regex: duz regex eslesmesi
@@ -232,9 +232,7 @@ class CustomRuleEngine:
         "ast_pattern": lambda s, r, t, fp: s._eval_ast(r, t, fp),
     }
 
-    def _eval_regex(
-        self, rule: CustomRule, text: str, file_path: str
-    ) -> List[Dict[str, Any]]:
+    def _eval_regex(self, rule: CustomRule, text: str, file_path: str) -> List[Dict[str, Any]]:
         bulgular: List[Dict[str, Any]] = []
         try:
             for m in re.finditer(rule.pattern, text, re.MULTILINE):
@@ -257,9 +255,7 @@ class CustomRuleEngine:
             logger.debug(f"Invalid regex in rule {rule.rule_id}")
         return bulgular
 
-    def _eval_keyword(
-        self, rule: CustomRule, text: str, file_path: str
-    ) -> List[Dict[str, Any]]:
+    def _eval_keyword(self, rule: CustomRule, text: str, file_path: str) -> List[Dict[str, Any]]:
         bulgular: List[Dict[str, Any]] = []
         keywords = [k.strip() for k in rule.pattern.split(",") if k.strip()]
         text_lower = text.lower()
@@ -290,9 +286,7 @@ class CustomRuleEngine:
                 break
         return bulgular
 
-    def _eval_ast(
-        self, rule: CustomRule, text: str, file_path: str
-    ) -> List[Dict[str, Any]]:
+    def _eval_ast(self, rule: CustomRule, text: str, file_path: str) -> List[Dict[str, Any]]:
         bulgular: List[Dict[str, Any]] = []
         try:
             tree = ast_module.parse(text)
@@ -317,9 +311,7 @@ class CustomRuleEngine:
             pass
         return bulgular
 
-    def _eval_composite(
-        self, rule: CustomRule, text: str, file_path: str
-    ) -> List[Dict[str, Any]]:
+    def _eval_composite(self, rule: CustomRule, text: str, file_path: str) -> List[Dict[str, Any]]:
         sub_results: List[bool] = []
         for sr in rule.sub_rules:
             eval_fn = self._RULE_EVALUATORS.get(sr.rule_type)
@@ -353,9 +345,7 @@ class CustomRuleEngine:
 
         return fnmatch.fnmatch(filename, file_filter)
 
-    def test_rule(
-        self, rule_id: str, test_code: str, file_path: str = "test.py"
-    ) -> Dict[str, Any]:
+    def test_rule(self, rule_id: str, test_code: str, file_path: str = "test.py") -> Dict[str, Any]:
         """Tek bir kurali test et."""
         for rule in self._rules:
             if rule.rule_id == rule_id:

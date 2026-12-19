@@ -33,8 +33,6 @@ def cmd_smartrisk(args: "argparse.Namespace") -> int:
         f"Base: {score['base_risk']} | Rules: {score['rule_penalty']}"
     )
     if score.get("bayes_adjustment"):
-        fmt.console.print(
-            f"  Bayes: {score['bayes_adjustment']} (weight: {score['bayes_weight']})"
-        )
+        fmt.console.print(f"  Bayes: {score['bayes_adjustment']} (weight: {score['bayes_weight']})")
     fmt.console.print(f"  [dim]{score['summary']}[/dim]")
     return 0

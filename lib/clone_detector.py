@@ -157,9 +157,7 @@ class CloneDetector:
                 if name not in self.var_map:
                     self.var_map[name] = f"VAR_{self.counter}"
                     self.counter += 1
-                return ast_mod.copy_location(
-                    ast_mod.Name(id=self.var_map[name], ctx=node.ctx), node
-                )
+                return ast_mod.copy_location(ast_mod.Name(id=self.var_map[name], ctx=node.ctx), node)
 
         try:
             normalized = VarNormalizer().visit(tree)
@@ -203,14 +201,8 @@ class CloneDetector:
                     if self._hash_code(ch.get("text", "")) == h
                 )
                 # Eger normalizasyonsuz hash'ler farkliysa → Type 2
-                unique_hashes = set(
-                    self._hash_code(self._get_chunk_text(e)) for e in entries
-                )
-                clone_type = (
-                    "Type-2 (structural)"
-                    if len(unique_hashes) >= 2
-                    else "Type-1 (identical)"
-                )
+                unique_hashes = set(self._hash_code(self._get_chunk_text(e)) for e in entries)
+                clone_type = "Type-2 (structural)" if len(unique_hashes) >= 2 else "Type-1 (identical)"
 
                 clusters.append(
                     {
@@ -228,9 +220,7 @@ class CloneDetector:
     def _get_chunk_text(self, entry: Dict[str, Any]) -> str:
         """Metadata'dan bir entry'nin kod metnini bul."""
         for ch in self._chunks:
-            if ch.get("file") == entry.get("file") and ch.get(
-                "start_line"
-            ) == entry.get("start_line"):
+            if ch.get("file") == entry.get("file") and ch.get("start_line") == entry.get("start_line"):
                 return str(ch.get("text", ""))
         return ""
 
@@ -238,9 +228,7 @@ class CloneDetector:
     # Semantic similarity (embedding-based)
     # ------------------------------------------------------------------
 
-    def find_semantic_similar(
-        self, func_name: str, top_n: int = 5, threshold: float = 0.8
-    ) -> List[Dict[str, Any]]:
+    def find_semantic_similar(self, func_name: str, top_n: int = 5, threshold: float = 0.8) -> List[Dict[str, Any]]:
         """Embedding tabanli benzer fonksiyonlari bul.
 
         Cosine similarity > threshold olanlari dondurur.
@@ -298,10 +286,7 @@ class CloneDetector:
 
         other_text = ch.get("text", "")
         other_vec = embedder.encode_single(other_text)
-        sim = float(
-            np.dot(target_vec, other_vec)
-            / (np.linalg.norm(target_vec) * np.linalg.norm(other_vec) + 1e-8)
-        )
+        sim = float(np.dot(target_vec, other_vec) / (np.linalg.norm(target_vec) * np.linalg.norm(other_vec) + 1e-8))
         if sim < threshold:
             return None
         return {

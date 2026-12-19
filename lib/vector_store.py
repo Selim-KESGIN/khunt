@@ -49,7 +49,7 @@ class VectorStore:
     # FAISS Index Yonetimi
     # ------------------------------------------------------------------
 
-    _IVF_AUTO_THRESHOLD = 10_000  # Flat'ten IVF'ye otomatik gecis eşiği
+    _IVF_AUTO_THRESHOLD = 10_000  # automatic flat->IVF switch threshold
 
     def _create_index(self, dim: int, force_ivf: bool = False) -> None:
         """FAISS index olustur (Flat veya IVF).
@@ -72,9 +72,7 @@ class VectorStore:
             quantizer = faiss.IndexFlatIP(dim)
             self._index = faiss.IndexIVFFlat(quantizer, dim, self.cfg.ivf_nlist)
             self._index.nprobe = 10
-            logger.info(
-                f"FAISS IVF index olusturuldu: dim={dim}, nlist={self.cfg.ivf_nlist}"
-            )
+            logger.info(f"FAISS IVF index olusturuldu: dim={dim}, nlist={self.cfg.ivf_nlist}")
         else:
             self._index = faiss.IndexFlatIP(dim)
             logger.info(f"FAISS Flat index olusturuldu: dim={dim}")
@@ -90,20 +88,19 @@ class VectorStore:
             logger.info("FAISS CPU modunda (GPU bulunamadi)")
 
     def _should_switch_to_ivf(self) -> bool:
-        """Vektor sayisi IVF eşiğini aşmışsa True döner."""
+        """Return True when the vector count exceeds the IVF threshold."""
         if self._index is None:
             return False
         ntotal = self._index.ntotal
         if ntotal > self._IVF_AUTO_THRESHOLD:
             logger.info(
-                f"FAISS: {ntotal} vektor > {self._IVF_AUTO_THRESHOLD} eşiği, "
-                "IVF'ye geçiş önerilir"
+                f"FAISS: {ntotal} vectors > threshold {self._IVF_AUTO_THRESHOLD}, " "switching to IVF is recommended"
             )
             return True
         return False
 
     def upgrade_to_ivf(self, dim: int) -> None:
-        """Flat index'i IVF'ye dönüştür (rebuild gerekir).
+        """Convert the flat index to IVF (requires a rebuild).
 
         Args:
             dim: Vektor boyutu.
@@ -132,25 +129,17 @@ class VectorStore:
             self._create_index(vectors.shape[1])
 
         # IVF ise egit (ilk sefer)
-        if (
-            self._index is not None
-            and hasattr(self._index, "is_trained")
-            and not self._index.is_trained
-        ):
+        if self._index is not None and hasattr(self._index, "is_trained") and not self._index.is_trained:
             logger.info(f"FAISS IVF egitiliyor: {vectors.shape[0]} vektor")
             self._index.train(vectors)
 
         if self._index is not None:
             self._index.add(vectors)
         self._metadata.extend(metadatas)
-        logger.info(
-            f"Eklendi: {len(metadatas)} chunk (toplam={self._index.ntotal if self._index is not None else 0})"
-        )
+        logger.info(f"Eklendi: {len(metadatas)} chunk (toplam={self._index.ntotal if self._index is not None else 0})")
         return int(self._index.ntotal if self._index is not None else 0)
 
-    def search(
-        self, query_vector: np.ndarray, top_k: Optional[int] = None
-    ) -> List[Dict[str, Any]]:
+    def search(self, query_vector: np.ndarray, top_k: Optional[int] = None) -> List[Dict[str, Any]]:
         """En yakin vektorleri ara.
 
         Args:
@@ -185,9 +174,7 @@ class VectorStore:
     # Disk Kaliciligi
     # ------------------------------------------------------------------
 
-    def save(
-        self, index_path: Optional[str] = None, meta_path: Optional[str] = None
-    ) -> None:
+    def save(self, index_path: Optional[str] = None, meta_path: Optional[str] = None) -> None:
         """Index ve metadata'yi diske kaydet."""
         # FAISS index (vektor yoksa dosya yazilmasin: LLM'siz modda _index None kalir)
         if self._index is None:
@@ -213,16 +200,14 @@ class VectorStore:
         if self._use_gpu:
             cpu_index = faiss.index_gpu_to_cpu(self._index)  # type: ignore[arg-type]
 
-        # Dosya kilitleme ile güvenli yazma
+        # safe writes with file locking
         if filelock:
             lock_path = ip + ".lock"
             with filelock.FileLock(lock_path, timeout=30):
                 faiss.write_index(cpu_index, str(ip))  # type: ignore[arg-type]
         else:
             faiss.write_index(cpu_index, str(ip))  # type: ignore[arg-type]
-        logger.info(
-            f"FAISS index kaydedildi: {ip} ({self._index.ntotal if self._index is not None else 0} vektor)"
-        )
+        logger.info(f"FAISS index kaydedildi: {ip} ({self._index.ntotal if self._index is not None else 0} vektor)")
 
     def _save_metadata(self, meta_path: Optional[str] = None) -> None:
         """Metadata JSON'u diska yazar (filelock ile)."""
@@ -238,9 +223,7 @@ class VectorStore:
                 json.dump(self._metadata, f, indent=2, ensure_ascii=False)
         logger.info(f"Metadata kaydedildi: {mp} ({len(self._metadata)} kayit)")
 
-    def load(
-        self, index_path: Optional[str] = None, meta_path: Optional[str] = None
-    ) -> bool:
+    def load(self, index_path: Optional[str] = None, meta_path: Optional[str] = None) -> bool:
         """Index ve metadata'yi diskten yukle.
 
         Returns:
@@ -262,9 +245,7 @@ class VectorStore:
 
         self._index = faiss.read_index(str(ip))
         if self._index is None:
-            logger.warning(
-                f"FAISS dosyasi gecersiz veya bos: {ip} (vektor katmani kapali)"
-            )
+            logger.warning(f"FAISS dosyasi gecersiz veya bos: {ip} (vektor katmani kapali)")
             return False
         logger.info(f"FAISS index yuklendi: {ip} ({self._index.ntotal} vektor)")
 

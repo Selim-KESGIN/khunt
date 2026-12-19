@@ -145,9 +145,7 @@ class GitIntel:
         end: int,
     ) -> None:
         try:
-            diff = commit.diff(
-                commit.parents[0] if commit.parents else None, paths=rel_path
-            )
+            diff = commit.diff(commit.parents[0] if commit.parents else None, paths=rel_path)
             for d in diff:
                 self._process_single_diff(commits, commit, d, rel_path, start, end)
         except Exception as e:
@@ -194,9 +192,7 @@ class GitIntel:
     # Changelog
     # ------------------------------------------------------------------
 
-    def changelog(
-        self, since: str = "HEAD~10..HEAD", max_entries: int = 20
-    ) -> List[Dict[str, Any]]:
+    def changelog(self, since: str = "HEAD~10..HEAD", max_entries: int = 20) -> List[Dict[str, Any]]:
         """Iki commit/referans arasindaki degisiklikleri listele."""
         try:
             commits = list(self.repo.iter_commits(since, max_count=50))
@@ -213,9 +209,7 @@ class GitIntel:
 
         return self._build_changelog_result(changes, max_entries)
 
-    def _process_changelog_commit(
-        self, commit: Any, changes: Dict[str, dict[str, Any]]
-    ) -> None:
+    def _process_changelog_commit(self, commit: Any, changes: Dict[str, dict[str, Any]]) -> None:
         if not commit.parents:
             return
         try:
@@ -225,9 +219,7 @@ class GitIntel:
         except Exception as e:
             logger.debug(f"Changelog diff error: {e}", exc_info=True)
 
-    def _process_changelog_diff(
-        self, d: Any, commit: Any, changes: Dict[str, dict[str, Any]]
-    ) -> None:
+    def _process_changelog_diff(self, d: Any, commit: Any, changes: Dict[str, dict[str, Any]]) -> None:
         path = d.b_path or d.a_path
         if not path or not path.endswith((".py", ".js", ".ts", ".go", ".rs", ".java")):
             return
@@ -238,21 +230,13 @@ class GitIntel:
 
         if not d.diff:
             return
-        diff_text = (
-            d.diff.decode("utf-8", errors="replace")
-            if isinstance(d.diff, bytes)
-            else d.diff
-        )
+        diff_text = d.diff.decode("utf-8", errors="replace") if isinstance(d.diff, bytes) else d.diff
         ch["additions"] += diff_text.count("\n+") - diff_text.count("\n+++")
         ch["deletions"] += diff_text.count("\n-") - diff_text.count("\n---")
 
-    def _build_changelog_result(
-        self, changes: Dict[str, dict[str, Any]], max_entries: int
-    ) -> List[Dict[str, Any]]:
+    def _build_changelog_result(self, changes: Dict[str, dict[str, Any]], max_entries: int) -> List[Dict[str, Any]]:
         result = []
-        sorted_changes = sorted(
-            changes.items(), key=lambda x: x[1]["commits"], reverse=True
-        )
+        sorted_changes = sorted(changes.items(), key=lambda x: x[1]["commits"], reverse=True)
         for path, ch in sorted_changes:
             if len(result) >= max_entries:
                 break
@@ -282,9 +266,7 @@ class GitIntel:
         ranked = sorted(file_commits.items(), key=lambda x: x[1], reverse=True)
         return [{"file": path, "commits": count} for path, count in ranked[:top_n]]
 
-    def _collect_churn_from_commit(
-        self, commit: Any, file_commits: Dict[str, int]
-    ) -> None:
+    def _collect_churn_from_commit(self, commit: Any, file_commits: Dict[str, int]) -> None:
         if not commit.parents:
             return
         try:
@@ -296,9 +278,7 @@ class GitIntel:
         except Exception as e:
             logger.debug(f"Churn diff error: {e}", exc_info=True)
 
-    def risk_by_churn(
-        self, complexity_map: Optional[Dict[str, int]] = None
-    ) -> List[Dict[str, Any]]:
+    def risk_by_churn(self, complexity_map: Optional[Dict[str, int]] = None) -> List[Dict[str, Any]]:
         """Churn × complexity = risk skoru."""
         churn_data = {c["file"]: c["commits"] for c in self.churn(top_n=50)}
         risks = []
@@ -335,14 +315,10 @@ class GitIntel:
                 "deletions": s["deletions"],
                 "files_touched": len(s["files"]),
             }
-            for a, s in sorted(
-                stats.items(), key=lambda x: x[1]["commits"], reverse=True
-            )
+            for a, s in sorted(stats.items(), key=lambda x: x[1]["commits"], reverse=True)
         ]
 
-    def _collect_author_stats(
-        self, commit: Any, stats: Dict[str, dict[str, Any]]
-    ) -> None:
+    def _collect_author_stats(self, commit: Any, stats: Dict[str, dict[str, Any]]) -> None:
         author = commit.author.name
         if author is None:
             return
@@ -361,11 +337,7 @@ class GitIntel:
             author_stat["files"].add(d.b_path)
         if not d.diff:
             return
-        dt = (
-            d.diff.decode("utf-8", errors="replace")
-            if isinstance(d.diff, bytes)
-            else d.diff
-        )
+        dt = d.diff.decode("utf-8", errors="replace") if isinstance(d.diff, bytes) else d.diff
         author_stat["additions"] += max(0, dt.count("\n+") - 1)
         author_stat["deletions"] += max(0, dt.count("\n-") - 1)
 
@@ -373,9 +345,7 @@ class GitIntel:
     # Helpers
     # ------------------------------------------------------------------
 
-    def _find_function_file(
-        self, func_name: str, hint: Optional[str] = None
-    ) -> Optional[str]:
+    def _find_function_file(self, func_name: str, hint: Optional[str] = None) -> Optional[str]:
         """Fonksiyon adini dosyalarda ara."""
         if hint and (self.repo_root / hint).exists():
             return str(self.repo_root / hint)
@@ -411,9 +381,7 @@ class GitIntel:
                 return (start, end)
         return (1, 50)
 
-    def _find_function_end_line(
-        self, lines: List[str], start_idx: int, start_line: str
-    ) -> int:
+    def _find_function_end_line(self, lines: List[str], start_idx: int, start_line: str) -> int:
         base_indent = len(start_line) - len(start_line.lstrip())
         end = len(lines)
         for j in range(start_idx + 1, len(lines)):
@@ -455,9 +423,7 @@ class GitAnalytics:
     def __init__(self, repo_path: str = ".") -> None:
         import git
 
-        self.repo = git.Repo(
-            str(Path(repo_path).resolve()), search_parent_directories=True
-        )
+        self.repo = git.Repo(str(Path(repo_path).resolve()), search_parent_directories=True)
         self.repo_root = Path(self.repo.working_dir)
 
     def get_function_churn(self, function_name: str) -> Dict[str, Any]:
@@ -475,9 +441,7 @@ class GitAnalytics:
             commits = list(self.repo.iter_commits(paths=rel, max_count=50))
             return self._calculate_churn_metrics(commits)
         except Exception as e:
-            logger.debug(
-                f"Function churn error for '{function_name}': {e}", exc_info=True
-            )
+            logger.debug(f"Function churn error for '{function_name}': {e}", exc_info=True)
             return {
                 "change_count": 0,
                 "last_change_days": 999,
@@ -530,9 +494,7 @@ class GitAnalytics:
                 "experience_level": level,
             }
         except Exception as e:
-            logger.debug(
-                f"Author experience error for '{file_path}': {e}", exc_info=True
-            )
+            logger.debug(f"Author experience error for '{file_path}': {e}", exc_info=True)
             return {
                 "primary_author": "unknown",
                 "total_commits": 0,
@@ -549,9 +511,7 @@ class GitAnalytics:
 
     def _check_file_for_func(self, py_file: Path, func_name: str) -> bool:
         try:
-            return f"def {func_name}(" in py_file.read_text(
-                encoding="utf-8", errors="replace"
-            )
+            return f"def {func_name}(" in py_file.read_text(encoding="utf-8", errors="replace")
         except Exception as e:
             logger.debug(f"File search error for '{func_name}': {e}", exc_info=True)
             return False
@@ -571,10 +531,7 @@ class GitAnalytics:
                 "file": file_path,
                 "total_lines": len(line_authors),
                 "unique_authors": len(set(a["author"] for a in line_authors.values())),
-                "avg_age_days": round(
-                    sum(a["days_ago"] for a in line_authors.values())
-                    / max(len(line_authors), 1)
-                ),
+                "avg_age_days": round(sum(a["days_ago"] for a in line_authors.values()) / max(len(line_authors), 1)),
                 "line_details": line_authors,
             }
         except Exception as e:
@@ -595,9 +552,7 @@ class GitAnalytics:
                 current_line = int(line.split()[0])
         return line_authors
 
-    def _record_line_time(
-        self, line: str, author: str, line_num: int, target_dict: dict
-    ) -> None:
+    def _record_line_time(self, line: str, author: str, line_num: int, target_dict: dict) -> None:
         if line_num <= 0:
             return
         from datetime import datetime, timezone
@@ -678,9 +633,7 @@ class GitAnalytics:
                 "last_change_days": days,
                 "hotspot_score": hotspot,
                 "risk": (
-                    "critical"
-                    if hotspot > 100
-                    else "high" if hotspot > 50 else "medium" if hotspot > 20 else "low"
+                    "critical" if hotspot > 100 else "high" if hotspot > 50 else "medium" if hotspot > 20 else "low"
                 ),
             }
         )
@@ -699,12 +652,8 @@ class GitAnalytics:
             blame = self.get_line_blame(h["file"], h["function"])
             h["unique_authors"] = blame.get("unique_authors", 0)
             h["avg_age_days"] = blame.get("avg_age_days", 0)
-            instability = (
-                1.0 if h["change_count"] > 10 else 0.5 if h["change_count"] > 3 else 0.2
-            )
-            h["priority_score"] = round(
-                h["hotspot_score"] * h["unique_authors"] * instability * 0.1, 1
-            )
+            instability = 1.0 if h["change_count"] > 10 else 0.5 if h["change_count"] > 3 else 0.2
+            h["priority_score"] = round(h["hotspot_score"] * h["unique_authors"] * instability * 0.1, 1)
         except Exception as e:
             logger.debug(f"Refactor priority error: {e}", exc_info=True)
             h["priority_score"] = h["hotspot_score"]
@@ -732,9 +681,7 @@ class GitAnalytics:
             logger.warning(f"Co-change analysis error for '{function_name}': {e}")
             return {"error": "Git co-change analysis not available"}
 
-    def _collect_coupled_files(
-        self, commit: Any, rel_path: str, coupled_files: Dict[str, int]
-    ) -> None:
+    def _collect_coupled_files(self, commit: Any, rel_path: str, coupled_files: Dict[str, int]) -> None:
         parent = commit.parents[0] if commit.parents else None
         for diff_item in commit.diff(parent):
             if not diff_item.a_path:

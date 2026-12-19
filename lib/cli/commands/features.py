@@ -39,9 +39,7 @@ def cmd_features(args: "argparse.Namespace") -> int:
             fmt.console.print(f"  Dosya: {health.get('file_count', 0)}")
             fmt.console.print(f"  Fonksiyon: {health.get('function_count', 0)}")
             fmt.console.print(f"  Score: {health.get('health_score', 0):.1f}/100")
-            fmt.console.print(
-                f"  Ort. complexity: {health.get('avg_complexity', 0):.1f}"
-            )
+            fmt.console.print(f"  Ort. complexity: {health.get('avg_complexity', 0):.1f}")
             return 0
 
         if args.deps:
@@ -49,9 +47,7 @@ def cmd_features(args: "argparse.Namespace") -> int:
             fmt.console.print("\n[bold]🔗 Feature Bagimliliklari[/bold]")
             for feat, dep_list in deps.items():
                 if dep_list:
-                    fmt.console.print(
-                        f"  [cyan]{feat}[/cyan] → {', '.join(dep_list[:5])}"
-                    )
+                    fmt.console.print(f"  [cyan]{feat}[/cyan] → {', '.join(dep_list[:5])}")
             return 0
 
         # Default: list features

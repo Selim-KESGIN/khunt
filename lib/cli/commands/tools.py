@@ -1,4 +1,4 @@
-"""Code-RAG Pro — Araç komutlari (clones, dataflow, cfg, rules, owasp, resource, bug-scan)."""
+"""Code-RAG Pro — tool commands (clones, dataflow, cfg, rules, owasp, resource, bug-scan)."""
 
 import argparse
 import json as _json
@@ -20,7 +20,7 @@ from resource_analyzer import ResourceAnalyzer
 
 def register_subparsers(subparsers: Any) -> None:
     # clones
-    p = subparsers.add_parser("clones", help="Klon kod tespiti")
+    p = subparsers.add_parser("clones", help="Clone detection")
     p.add_argument("--min-lines", type=int, default=3)
     p.add_argument("--json", action="store_true")
     p.add_argument("--type", choices=["type1", "type2", "semantic"], default="type1")
@@ -28,69 +28,67 @@ def register_subparsers(subparsers: Any) -> None:
     p.add_argument("--limit", type=int, default=15)
 
     # dataflow
-    p = subparsers.add_parser("dataflow", help="Veri akis analizi")
-    p.add_argument("--file", "-f", default=None, help="Dosya yolu")
-    p.add_argument("--code", "-c", default=None, help="Kod metni")
+    p = subparsers.add_parser("dataflow", help="Data-flow analysis")
+    p.add_argument("--file", "-f", default=None, help="File path")
+    p.add_argument("--code", "-c", default=None, help="Code text")
     p.add_argument("--json", action="store_true")
 
     # cfg
-    p = subparsers.add_parser("cfg", help="Akilli CFG analizi")
-    p.add_argument("--file", "-f", default=None, help="Dosya yolu")
-    p.add_argument("--code", "-c", default=None, help="Kod metni")
+    p = subparsers.add_parser("cfg", help="Smart CFG analysis")
+    p.add_argument("--file", "-f", default=None, help="File path")
+    p.add_argument("--code", "-c", default=None, help="Code text")
     p.add_argument("--json", action="store_true")
 
     # rules
-    p = subparsers.add_parser("rules", help="Ozel kural motoru")
+    p = subparsers.add_parser("rules", help="Custom rule engine")
     p.add_argument("target", nargs="?", default=None)
     p.add_argument("--json", action="store_true")
-    p.add_argument("--load", "-l", default=None, help="Kural dosyasi yukle")
-    p.add_argument("--list", action="store_true", help="Kurallari listele")
-    p.add_argument("--scan", "-s", default=None, help="Dosya veya fonksiyon tara")
-    p.add_argument("--limit", type=int, default=20, help="Sonuc limiti")
+    p.add_argument("--load", "-l", default=None, help="Load rule file")
+    p.add_argument("--list", action="store_true", help="List rules")
+    p.add_argument("--scan", "-s", default=None, help="Scan file or function")
+    p.add_argument("--limit", type=int, default=20, help="Result limit")
 
     # owasp
-    p = subparsers.add_parser("owasp", help="OWASP güvenlik taraması")
+    p = subparsers.add_parser("owasp", help="OWASP security scan")
     p.add_argument("--file", "-f", default=None)
     p.add_argument("--json", action="store_true")
     p.add_argument("target", nargs="?", default=None)
 
     # resource
-    p = subparsers.add_parser("resource", help="Kaynak analizi")
+    p = subparsers.add_parser("resource", help="Source analysis")
     p.add_argument("--file", "-f", default=None)
     p.add_argument("--json", action="store_true")
     p.add_argument("--snapshot", action="store_true")
     p.add_argument("--monitor", type=float, default=0)
 
     # bug-scan
-    p = subparsers.add_parser("bug-scan", help="Bug taraması")
+    p = subparsers.add_parser("bug-scan", help="Bug scan")
     p.add_argument("--file", "-f", default=None)
     p.add_argument("--json", action="store_true")
 
     # lint
-    p = subparsers.add_parser("lint", help="Flake8 + Mypy denetleme")
-    p.add_argument("--file", default=None, help="Tek dosya denetle")
-    p.add_argument("--dir", default=None, help="Tek dizin denetle")
-    p.add_argument("--skip-flake8", action="store_true", help="Flake8 atla")
-    p.add_argument("--skip-mypy", action="store_true", help="Mypy atla")
-    p.add_argument("--fix", action="store_true", help="Otomatik düzelt (black + isort)")
+    p = subparsers.add_parser("lint", help="Flake8 + Mypy check")
+    p.add_argument("--file", default=None, help="Check a single file")
+    p.add_argument("--dir", default=None, help="Check a single directory")
+    p.add_argument("--skip-flake8", action="store_true", help="Skip Flake8")
+    p.add_argument("--skip-mypy", action="store_true", help="Skip Mypy")
+    p.add_argument("--fix", action="store_true", help="Auto-fix (black + isort)")
     p.add_argument("--strict", action="store_true", help="Mypy strict mode")
-    p.add_argument(
-        "--max-line-length", type=int, default=120, help="Maks satır uzunluğu"
-    )
-    p.add_argument("--exclude", default=None, help="Hariç tutulan dizin/dosyalar")
+    p.add_argument("--max-line-length", type=int, default=120, help="Max line length")
+    p.add_argument("--exclude", default=None, help="Excluded directories/files")
     p.add_argument("--json", action="store_true")
 
     # bugs
-    p = subparsers.add_parser("bugs", help="Bug taraması (kisa)")
-    p.add_argument("target", nargs="?", default=None, help="Fonksiyon veya 'all'")
+    p = subparsers.add_parser("bugs", help="Bug scan (short)")
+    p.add_argument("target", nargs="?", default=None, help="Function or 'all'")
     p.add_argument("--json", action="store_true")
 
     # dashboard
-    p = subparsers.add_parser("dashboard", help="Saglik paneli")
+    p = subparsers.add_parser("dashboard", help="Health dashboard")
     p.add_argument("--json", action="store_true")
 
     # arch
-    ap = subparsers.add_parser("arch", help="Mimari analiz")
+    ap = subparsers.add_parser("arch", help="Architecture analysis")
     asp = ap.add_subparsers(dest="action")
     asp.add_parser("diagram")
     asp.add_parser("layers")
@@ -100,33 +98,33 @@ def register_subparsers(subparsers: Any) -> None:
     cypher.add_argument("--output", default="arch")
 
     # graph
-    gp = subparsers.add_parser("graph", help="Bagimlilik grafigi")
+    gp = subparsers.add_parser("graph", help="Dependency graph")
     gsp = gp.add_subparsers(dest="graph_command")
     im = gsp.add_parser("imports")
-    im.add_argument("target", help="Modul veya dosya")
+    im.add_argument("target", help="Module or file")
     ca = gsp.add_parser("calls")
-    ca.add_argument("target", help="Fonksiyon")
+    ca.add_argument("target", help="Function")
     ca.add_argument("--depth", type=int, default=3)
     ti = gsp.add_parser("top_imports")
     ti.add_argument("--top_n", type=int, default=10)
     tc = gsp.add_parser("top_calls")
     tc.add_argument("--top_n", type=int, default=10)
     co = gsp.add_parser("coupling")
-    co.add_argument("target", help="Dosya veya modul")
+    co.add_argument("target", help="File or module")
 
     # interpret
-    p = subparsers.add_parser("interpret", help="AI yorumlayici")
+    p = subparsers.add_parser("interpret", help="AI interpreter")
     p.add_argument("--file", "-f", default=None)
     p.add_argument("--function", "-fn", default=None)
     p.add_argument("--json", action="store_true")
-    p.add_argument("--output", "-o", default=None, help="Rapor cikti dosyasi")
+    p.add_argument("--output", "-o", default=None, help="Report output file")
 
     # repl
-    p = subparsers.add_parser("repl", help="Interaktif shell")
+    p = subparsers.add_parser("repl", help="Interactive shell")
     p.add_argument("--file", "-f", default=None)
     p.add_argument("--function", "-fn", default=None)
     p.add_argument("--json", action="store_true")
-    p.add_argument("--exclude", default=None, help="Hariç tutulan dosyalar")
+    p.add_argument("--exclude", default=None, help="Excluded files")
 
 
 # ---------------------------------------------------------------------------
@@ -181,10 +179,7 @@ def cmd_dataflow(args: argparse.Namespace) -> int:
         else:
             fmt.console.print(f"\n[bold]📊 Dataflow: {args.target}[/bold]")
             for r in result.get("flows", result) if isinstance(result, dict) else result:  # type: ignore[attr-defined]
-                fmt.console.print(
-                    f"  → {r.get('source', '?')} → {r.get('sink', '?')} "
-                    f"(risk: {r.get('risk', '?')})"
-                )
+                fmt.console.print(f"  → {r.get('source', '?')} → {r.get('sink', '?')} " f"(risk: {r.get('risk', '?')})")
         return 0
     except ImportError as e:
         fmt.print_error(f"Modul yuklenemedi: {e}")
@@ -208,9 +203,7 @@ def cmd_cfg(args: argparse.Namespace) -> int:
             print(_json.dumps(result, indent=2, ensure_ascii=False))
         else:
             fmt.console.print(f"\n[bold]📊 CFG: {args.target}[/bold]")
-            fmt.console.print(
-                f"  Nodes: {result.get('nodes', '?')} | Edges: {result.get('edges', '?')}"
-            )
+            fmt.console.print(f"  Nodes: {result.get('nodes', '?')} | Edges: {result.get('edges', '?')}")
             for issue in result.get("issues", []):
                 fmt.console.print(f"  🟡 {issue}")
         return 0
@@ -236,12 +229,8 @@ def cmd_rules(args: argparse.Namespace) -> int:
             print(_json.dumps(result, indent=2, ensure_ascii=False))
         else:
             fmt.console.print(f"\n[bold]📐 Rules: {args.target}[/bold]")
-            for r in (
-                result.get("violations", result) if isinstance(result, dict) else result
-            ):
-                fmt.console.print(
-                    f"  🟡 [{r.get('rule_id', '?')}] {r.get('message', str(r))[:100]}"
-                )
+            for r in (result.get("violations", result) if isinstance(result, dict) else result):
+                fmt.console.print(f"  🟡 [{r.get('rule_id', '?')}] {r.get('message', str(r))[:100]}")
         return 0
     except ImportError as e:
         fmt.print_error(f"Modul yuklenemedi: {e}")
@@ -249,7 +238,7 @@ def cmd_rules(args: argparse.Namespace) -> int:
 
 
 def cmd_owasp(args: argparse.Namespace) -> int:
-    """OWASP güvenlik taraması."""
+    """OWASP security scan."""
     fmt = OutputFormatter()
     try:
 
@@ -265,9 +254,7 @@ def cmd_owasp(args: argparse.Namespace) -> int:
             print(_json.dumps(result, indent=2, ensure_ascii=False))
         else:
             fmt.console.print("\n[bold]🛡️ OWASP Security Scan[/bold]")
-            for r in (
-                result.get("findings", result) if isinstance(result, dict) else result
-            ):
+            for r in (result.get("findings", result) if isinstance(result, dict) else result):
                 fmt.console.print(
                     f"  🔴 {r.get('file', '?')}:{r.get('line', '?')} — "
                     f"{r.get('vulnerability', r.get('message', ''))[:80]}"
@@ -295,12 +282,8 @@ def cmd_resource(args: argparse.Namespace) -> int:
             print(_json.dumps(result, indent=2, ensure_ascii=False))
         else:
             fmt.console.print("\n[bold]📦 Resource Analysis[/bold]")
-            for r in (
-                result.get("issues", result) if isinstance(result, dict) else result
-            ):
-                fmt.console.print(
-                    f"  🟡 {r.get('file', '?')}: {r.get('issue', r.get('message', ''))[:80]}"
-                )
+            for r in (result.get("issues", result) if isinstance(result, dict) else result):
+                fmt.console.print(f"  🟡 {r.get('file', '?')}: {r.get('issue', r.get('message', ''))[:80]}")
         return 0
     except ImportError as e:
         fmt.print_error(f"Modul yuklenemedi: {e}")
@@ -308,7 +291,7 @@ def cmd_resource(args: argparse.Namespace) -> int:
 
 
 def cmd_bugscan(args: argparse.Namespace) -> int:
-    """Bug taraması."""
+    """Bug scan."""
     fmt = OutputFormatter()
     try:
 
@@ -321,8 +304,7 @@ def cmd_bugscan(args: argparse.Namespace) -> int:
         if args.file:
             if not bs.file_in_metadata(args.file):
                 fmt.print_error(
-                    f"Hedef dosya metadata'da bulunamadi: {args.file} "
-                    "(once 'kscan index <proje>' calistirin)"
+                    f"Hedef dosya metadata'da bulunamadi: {args.file} " "(once 'kscan index <proje>' calistirin)"
                 )
                 return 1
             result = bs.scan_file(args.file)
@@ -341,8 +323,7 @@ def cmd_bugscan(args: argparse.Namespace) -> int:
                 items = result
             for r in items:
                 fmt.console.print(
-                    f"  🐛 {r.get('location', r.get('file', '?'))} — "
-                    f"{r.get('message', r.get('bug_type', ''))[:80]}"
+                    f"  🐛 {r.get('location', r.get('file', '?'))} — " f"{r.get('message', r.get('bug_type', ''))[:80]}"
                 )
         return 0
     except ImportError as e:

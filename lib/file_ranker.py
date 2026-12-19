@@ -122,25 +122,17 @@ class FileRanker:
     @staticmethod
     def _hash(model: str, text: str) -> str:
         """(model|metin) hash'i — model degisince cache otomatik gecersiz."""
-        return hashlib.sha256(
-            f"{model}|{text[:EMBED_MAX_CHAR]}".encode("utf-8")
-        ).hexdigest()[:16]
+        return hashlib.sha256(f"{model}|{text[:EMBED_MAX_CHAR]}".encode("utf-8")).hexdigest()[:16]
 
     def _load_meta(self) -> None:
         if self._meta_loaded:
             return
         if not self.meta_path.exists():
-            raise FileNotFoundError(
-                f"Metadata yok: {self.meta_path} (once `kscan index <proje>` calistirin)"
-            )
+            raise FileNotFoundError(f"Metadata yok: {self.meta_path} (once `kscan index <proje>` calistirin)")
         veri = json.loads(self.meta_path.read_text(encoding="utf-8"))
         if not isinstance(veri, list):
-            raise ValueError(
-                f"Metadata beklenen tip list, bulunan: {type(veri).__name__}"
-            )
-        self._chunks = [
-            c for c in veri if isinstance(c, dict) and c.get("file") and c.get("text")
-        ]
+            raise ValueError(f"Metadata beklenen tip list, bulunan: {type(veri).__name__}")
+        self._chunks = [c for c in veri if isinstance(c, dict) and c.get("file") and c.get("text")]
         self._meta_loaded = True
 
     def _load_cache(self) -> None:
@@ -161,9 +153,7 @@ class FileRanker:
 
     def _save_cache(self) -> None:
         self.cache_dir.mkdir(parents=True, exist_ok=True)
-        self._keys_path.write_text(
-            json.dumps(self._cache_keys, ensure_ascii=False), encoding="utf-8"
-        )
+        self._keys_path.write_text(json.dumps(self._cache_keys, ensure_ascii=False), encoding="utf-8")
         if self._cache_vecs is not None and len(self._cache_keys) > 0:
             np.save(str(self._vecs_path), self._cache_vecs)
 
@@ -200,9 +190,7 @@ class FileRanker:
         # Kaynak secimi + (model|metin) anahtar uzayi
         model_tag, daemon = self._select_embed_model()
         self._embed_model = model_tag
-        self._chunk_keys = [
-            self._hash(model_tag, self._embed_text(c["text"])) for c in self._chunks
-        ]
+        self._chunk_keys = [self._hash(model_tag, self._embed_text(c["text"])) for c in self._chunks]
         self._load_cache()
 
         # Sorgu vektoru AYNI kaynaktan (ayni model = ayni uzay)
@@ -261,9 +249,7 @@ class FileRanker:
                     "skor": round(skor, 4),
                     "tutarlilik": round(tutarlilik, 4),
                     "en_iyi_parca": {
-                        "fonksiyon": parca.get("function_name")
-                        or parca.get("class_name")
-                        or "",
+                        "fonksiyon": parca.get("function_name") or parca.get("class_name") or "",
                         "baslangic_satir": int(parca.get("start_line") or 0),
                         "snippet": snippet[:SNIPPET_UZUNLUK],
                     },

@@ -10,16 +10,16 @@ def _cmd_help(arg: str, user_input: str, fmt: Any, engine: Any) -> bool:
     fmt.console.print("""[dim]Komutlar:[/dim]
   [cyan]search <sorgu>[/cyan]       - Kodda arama (hibrit)
   [cyan]ask <soru>[/cyan]           - RAG + LLM ile soru sorma
-  [cyan]bugs[/cyan]                  - Bug taraması
+  [cyan]bugs[/cyan]                  - Bug scan
   [cyan]review <fonksiyon>[/cyan]    - Kod incelemesi
   [cyan]predict[/cyan]               - Risk tahmini
-  [cyan]legal[/cyan]                 - Hukuk/mevzuat taraması
+  [cyan]legal[/cyan]                 - legal/regulatory scan
   [cyan]legal --compliance[/cyan]    - KVKK/GDPR uyumluluk
   [cyan]domain list[/cyan]           - Domain plugin'leri listele
   [cyan]domain scan <plugin>[/cyan]  - Domain plugin ile tarama
   [cyan]stats[/cyan]                 - İndeks istatistikleri
-  [cyan]help[/cyan]                  - Bu mesajı göster
-  [cyan]exit[/cyan] / [cyan]q[/cyan]             - Çıkış""")
+  [cyan]help[/cyan]                  - show this message
+  [cyan]exit[/cyan] / [cyan]q[/cyan]             - Quit""")
     return True
 
 
@@ -51,7 +51,7 @@ def _cmd_bugs(arg: str, user_input: str, fmt: Any, engine: Any) -> bool:
         if bugs:
             from rich.table import Table
 
-            t = Table(title="🐛 Bug Taraması")
+            t = Table(title="🐛 Bug Scan")
             t.add_column("Ciddiyet")
             t.add_column("Kural")
             t.add_column("Mesaj")
@@ -68,15 +68,15 @@ def _cmd_bugs(arg: str, user_input: str, fmt: Any, engine: Any) -> bool:
                 )
             fmt.console.print(t)
         else:
-            fmt.print_success("✅ Bug bulunamadı.")
+            fmt.print_success("✅ no bugs found.")
     except Exception as e:
-        fmt.print_error(f"Bug taraması hatası: {e}")
+        fmt.print_error(f"bug scan error: {e}")
     return True
 
 
 def _cmd_review(arg: str, user_input: str, fmt: Any, engine: Any) -> bool:
     if not arg:
-        fmt.print_error("Fonksiyon adı gerekli: review <fonksiyon>")
+        fmt.print_error("function name required: review <function>")
         return True
     try:
         from reviewer import CodeReviewer
@@ -86,7 +86,7 @@ def _cmd_review(arg: str, user_input: str, fmt: Any, engine: Any) -> bool:
         report = r.review_function(arg)
         fmt.print_review_report(report)  # type: ignore[attr-defined]
     except Exception as e:
-        fmt.print_error(f"Review hatası: {e}")
+        fmt.print_error(f"review error: {e}")
     return True
 
 
@@ -105,19 +105,13 @@ def _cmd_predict(arg: str, user_input: str, fmt: Any, engine: Any) -> bool:
                 risk_label = (
                     "🔴 Kritik"
                     if risk >= 0.8
-                    else (
-                        "🟠 Yüksek"
-                        if risk >= 0.6
-                        else "🟡 Orta" if risk >= 0.4 else "🟢 Düşük"
-                    )
+                    else ("🟠 High" if risk >= 0.6 else "🟡 Medium" if risk >= 0.4 else "🟢 Low")
                 )
-                fmt.console.print(
-                    f"  {i}. [bold]{func}[/bold] — {risk:.0%} {risk_label}"
-                )
+                fmt.console.print(f"  {i}. [bold]{func}[/bold] — {risk:.0%} {risk_label}")
         else:
-            fmt.print_info("Risk verisi bulunamadı.")
+            fmt.print_info("no risk data found.")
     except Exception as e:
-        fmt.print_error(f"Predict hatası: {e}")
+        fmt.print_error(f"predict error: {e}")
     return True
 
 
@@ -131,7 +125,7 @@ def _cmd_legal(arg: str, user_input: str, fmt: Any, engine: Any) -> bool:
 
         meta_path = Path(get_config().index.metadata_path)
         if not meta_path.exists():
-            fmt.print_error("Metadata bulunamadı.")
+            fmt.print_error("metadata not found.")
             return True
         chunks = _json.loads(meta_path.read_text())
         text = "\n\n".join(ch.get("text", "") for ch in chunks)
@@ -146,75 +140,63 @@ def _cmd_legal(arg: str, user_input: str, fmt: Any, engine: Any) -> bool:
         else:
             findings = analyzer.analyze(text, "repl")
             if findings:
-                fmt.console.print(
-                    f"\n[bold cyan]🔒 Legal Tarama ({len(findings)} bulgu)[/bold cyan]"
-                )
+                fmt.console.print(f"\n[bold cyan]🔒 Legal Tarama ({len(findings)} bulgu)[/bold cyan]")
                 for f in findings[:10]:
                     sev = f.get("severity", "info")
                     fmt.console.print(f"  [{sev}] {f.get('message', '')[:80]}")
             else:
-                fmt.print_success("✅ Legal bulgu bulunamadı.")
+                fmt.print_success("✅ no legal findings.")
     except Exception as e:
-        fmt.print_error(f"Legal hatası: {e}")
+        fmt.print_error(f"legal error: {e}")
     return True
 
 
-def _handle_domain_subcommands(
-    sub_cmd: str, sub_arg: str, fmt: Any, registry: Any
-) -> None:
+def _handle_domain_subcommands(sub_cmd: str, sub_arg: str, fmt: Any, registry: Any) -> None:
     if sub_cmd == "list":
         plugins = registry.list_plugins()
         if plugins:
             fmt.console.print("\n[bold cyan]🔌 Domain Plugins[/bold cyan]")
             for p in plugins:
                 status = "✅" if p["enabled"] else "❌"
-                fmt.console.print(
-                    f"  {status} [bold]{p['domain']}[/bold] — {p['name']}"
-                )
+                fmt.console.print(f"  {status} [bold]{p['domain']}[/bold] — {p['name']}")
         else:
-            fmt.print_info("Plugin bulunamadı.")
+            fmt.print_info("plugin not found.")
 
     elif sub_cmd == "scan":
         if not sub_arg:
-            fmt.print_error("Plugin adı gerekli: domain scan <plugin>")
+            fmt.print_error("plugin name required: domain scan <plugin>")
             return
         registry.enable(sub_arg)
         from config import get_config
 
         meta_path = Path(get_config().index.metadata_path)
         if not meta_path.exists():
-            fmt.print_error("Metadata bulunamadı.")
+            fmt.print_error("metadata not found.")
             return
         chunks = _json.loads(meta_path.read_text())
         result = registry.analyze_all(chunks)  # type: ignore[assignment]
         total = result.get("total_findings", 0)  # type: ignore[attr-defined]
-        fmt.console.print(
-            f"\n[bold cyan]🔍 {sub_arg} Tarama ({total} bulgu)[/bold cyan]"
-        )
+        fmt.console.print(f"\n[bold cyan]🔍 {sub_arg} Tarama ({total} bulgu)[/bold cyan]")
         findings = result.get("findings", {}).get(sub_arg, [])  # type: ignore[attr-defined]
         for f in findings[:10]:
-            fmt.console.print(
-                f"  [{f.get('severity', 'info')}] {f.get('message', '')[:80]}"
-            )
+            fmt.console.print(f"  [{f.get('severity', 'info')}] {f.get('message', '')[:80]}")
 
     elif sub_cmd == "enable":
         if not sub_arg:
-            fmt.print_error("Plugin adı gerekli: domain enable <plugin>")
+            fmt.print_error("plugin name required: domain enable <plugin>")
             return
         registry.enable(sub_arg)
-        fmt.print_success(f"✅ {sub_arg} etkinleştirildi.")
+        fmt.print_success(f"✅ {sub_arg} enabled.")
 
     elif sub_cmd == "disable":
         if not sub_arg:
-            fmt.print_error("Plugin adı gerekli: domain disable <plugin>")
+            fmt.print_error("plugin name required: domain disable <plugin>")
             return
         registry.disable(sub_arg)
-        fmt.print_success(f"✅ {sub_arg} devre dışı.")
+        fmt.print_success(f"✅ {sub_arg} disabled.")
 
     else:
-        fmt.print_info(
-            "domain komutları: list, scan <plugin>, enable <plugin>, disable <plugin>"
-        )
+        fmt.print_info("domain commands: list, scan <plugin>, enable <plugin>, disable <plugin>")
 
 
 def _cmd_domain(arg: str, user_input: str, fmt: Any, engine: Any) -> bool:
@@ -231,7 +213,7 @@ def _cmd_domain(arg: str, user_input: str, fmt: Any, engine: Any) -> bool:
         _handle_domain_subcommands(sub_cmd, sub_arg, fmt, registry)
 
     except Exception as e:
-        fmt.print_error(f"Domain hatası: {e}")
+        fmt.print_error(f"domain error: {e}")
     return True
 
 
@@ -240,7 +222,7 @@ def _cmd_stats(arg: str, user_input: str, fmt: Any, engine: Any) -> bool:
         result = engine.stats()  # type: ignore[assignment]
         fmt.print_index_stats(result)  # type: ignore[arg-type]
     except Exception as e:
-        fmt.print_error(f"Stats hatası: {e}")
+        fmt.print_error(f"stats error: {e}")
     return True
 
 
@@ -250,26 +232,18 @@ def cmd_repl(args: "argparse.Namespace") -> int:
 
     fmt = OutputFormatter()
 
-    fmt.console.print(
-        "\n[bold cyan]╔══════════════════════════════════════════════════╗[/bold cyan]"
-    )
+    fmt.console.print("\n[bold cyan]╔══════════════════════════════════════════════════╗[/bold cyan]")
     fmt.console.print("[bold cyan]║   🔍 Code-RAG Pro — Interaktif Shell[/bold cyan]")
-    fmt.console.print(
-        "[bold cyan]╚══════════════════════════════════════════════════╝[/bold cyan]"
-    )
-    fmt.console.print(
-        "[dim]  Komutlar: search, ask, bugs, review, predict, legal, domain, exit[/dim]"
-    )
-    fmt.console.print(
-        "[dim]  Örnek: search 'authentication' veya ask 'bu kod ne yapıyor?'[/dim]\n"
-    )
+    fmt.console.print("[bold cyan]╚══════════════════════════════════════════════════╝[/bold cyan]")
+    fmt.console.print("[dim]  Komutlar: search, ask, bugs, review, predict, legal, domain, exit[/dim]")
+    fmt.console.print("[dim]  Example: search 'authentication' or ask 'what does this code do?'[/dim]\n")
 
     try:
         from rag_engine import RAGEngine
 
         engine = RAGEngine()
     except Exception as e:
-        fmt.print_error(f"RAGEngine başlatılamadı: {e}")
+        fmt.print_error(f"could not start RAGEngine: {e}")
         return 1
 
     handlers: Dict[str, Callable[[str, str, Any, Any], bool]] = {
@@ -289,7 +263,7 @@ def cmd_repl(args: "argparse.Namespace") -> int:
             try:
                 user_input = input("[bold cyan]code-rag>[/bold cyan] ").strip()
             except (EOFError, KeyboardInterrupt):
-                fmt.console.print("\n[dim]Güle güle![/dim]")
+                fmt.console.print("\n[dim]Goodbye![/dim]")
                 break
 
             if not user_input:
@@ -300,14 +274,14 @@ def cmd_repl(args: "argparse.Namespace") -> int:
             arg = parts[1] if len(parts) > 1 else ""
 
             if cmd in ("exit", "quit", "q"):
-                fmt.console.print("[dim]Güle güle![/dim]")
+                fmt.console.print("[dim]Goodbye![/dim]")
                 break
 
             handler = handlers.get(cmd)
             if handler:
                 handler(arg, user_input, fmt, engine)
             else:
-                fmt.print_error(f"Bilinmeyen komut: {cmd}. 'help' yazın.")
+                fmt.print_error(f"unknown command: {cmd}. type 'help'.")
 
     finally:
         engine.close()

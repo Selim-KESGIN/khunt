@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 class BM25Index:
     """Basit BM25 implementasyonu (scikit-learn/rank_bm25 bagimsiz).
 
-    Okapi BM25 formulü:
+    Okapi BM25 formula:
         score(D, Q) = Σ IDF(qᵢ) * (f(qᵢ,D) * (k1+1)) / (f(qᵢ,D) + k1*(1-b + b*|D|/avgdl))
 
     Args:
@@ -79,10 +79,7 @@ class BM25Index:
         self._avgdl = total_len / max(self._N, 1)
         self._built = True
 
-        logger.info(
-            f"BM25 index: {self._N} dokuman, "
-            f"{len(self._doc_freq)} unique token, avgdl={self._avgdl:.1f}"
-        )
+        logger.info(f"BM25 index: {self._N} dokuman, " f"{len(self._doc_freq)} unique token, avgdl={self._avgdl:.1f}")
 
     def add(self, metadatas: List[Dict[str, Any]]) -> None:
         """Mevcut index'e yeni chunk'lar ekle (incremental)."""

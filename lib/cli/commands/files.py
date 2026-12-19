@@ -4,9 +4,10 @@ import argparse
 import json
 import os
 
-from output_formatter import OutputFormatter
 from rich import box
 from rich.table import Table
+
+from output_formatter import OutputFormatter
 
 
 def cmd_files(args: argparse.Namespace) -> int:
@@ -40,9 +41,7 @@ def cmd_files(args: argparse.Namespace) -> int:
     dosyalar = sonuc.get("dosyalar", [])
     ist = sonuc.get("istatistik", {})
     if not dosyalar:
-        fmt.print_error(
-            "Eslesme bulunamadi (metadata bos veya --min esigi yuksek olabilir)."
-        )
+        fmt.print_error("Eslesme bulunamadi (metadata bos veya --min esigi yuksek olabilir).")
         return 0
 
     # Sonuclardaki dosyalarin ortak koku (proje koku) baz alinir —

@@ -1,5 +1,5 @@
 """
-Kod Indexleme Modülü v2.
+Code indexing module v2.
 AST-bazli Python parser + regex fallback + incremental + BM25.
 
 Kullanim:
@@ -88,41 +88,33 @@ class CodeIndexer:
             self.store = VectorStore()
 
         hash_cache = self._load_hash_cache() if incremental else {}
-        logger.info(
-            f"Indexleme basladi: {root}" + (" [incremental]" if incremental else "")
-        )
+        logger.info(f"Indexleme basladi: {root}" + (" [incremental]" if incremental else ""))
         # sorted: rglob sirasi dosya sistemine bagli (scandir) — metadata JSON'unun
         # byte-deterministik kalmasi (cache anahtari) icin dosya listesi siralaniyor
         # (23-10 10:20 dogrulandi: sirasiz walk'ta hash run'lara gore degisti)
         all_files = sorted(self._walk_files(root, glob_pattern))
         logger.info(f"Bulunan dosya: {len(all_files)}")
 
-        files_to_index, files_skipped = self._filter_changed_files(
-            all_files, hash_cache, incremental
-        )
+        files_to_index, files_skipped = self._filter_changed_files(all_files, hash_cache, incremental)
 
         if parallel and len(files_to_index) > num_workers:
             files_processed, chunks_total = self._process_files_parallel(
                 files_to_index, batch_size, errors, num_workers
             )
         else:
-            files_processed, chunks_total = self._process_files_in_batches(
-                files_to_index, batch_size, errors
-            )
+            files_processed, chunks_total = self._process_files_in_batches(files_to_index, batch_size, errors)
 
-        # IVF auto-switch: vektor sayisi eşiği aşındıysa uyar
+        # IVF auto-switch: warn when the vector count crosses the threshold
         if chunks_total > 0 and self.store._should_switch_to_ivf():
             logger.warning(
-                f"Index {self.store.count} vektor aştı, IVF önerilir. "
-                "Config'de index_type=IVF yapın veya store.upgrade_to_ivf() çağırın."
+                f"index of {self.store.count} vectors exceeds the limit; IVF recommended. "
+                "set index_type=IVF in the config or call store.upgrade_to_ivf()."
             )
 
         if chunks_total > 0:
             self.store.save()
             self._persist_bm25_if_needed()
-            self._save_hash_cache(
-                {str(fp): self.parser.compute_file_hash(fp) for fp in all_files}
-            )
+            self._save_hash_cache({str(fp): self.parser.compute_file_hash(fp) for fp in all_files})
 
         elapsed = time.time() - t0
         return {
@@ -130,9 +122,7 @@ class CodeIndexer:
             "skipped": files_skipped,
             "chunks": chunks_total,
             "time_seconds": round(elapsed, 1),
-            "files_per_second": (
-                round(files_processed / elapsed, 1) if elapsed > 0 else 0
-            ),
+            "files_per_second": (round(files_processed / elapsed, 1) if elapsed > 0 else 0),
             "errors": len(errors),
         }
 
@@ -160,9 +150,7 @@ class CodeIndexer:
         metadatas = [self.bm25.get_metadata(i) for i in range(self.bm25.doc_count)]
         with open(meta_path, "w", encoding="utf-8") as f:
             json.dump(metadatas, f, ensure_ascii=False)
-        logger.info(
-            f"Metadata dolduruldu (BM25-only mod): {meta_path} ({len(metadatas)} chunk)"
-        )
+        logger.info(f"Metadata dolduruldu (BM25-only mod): {meta_path} ({len(metadatas)} chunk)")
 
     async def async_index(
         self,
@@ -229,9 +217,7 @@ class CodeIndexer:
                 continue
             files_to_index.append(fp)
         if incremental:
-            logger.info(
-                f"Incremental: {len(files_to_index)} degisen, {files_skipped} atlandi"
-            )
+            logger.info(f"Incremental: {len(files_to_index)} degisen, {files_skipped} atlandi")
         return files_to_index, files_skipped
 
     def _process_files_in_batches(
@@ -294,14 +280,10 @@ class CodeIndexer:
         chunk_batch: list[Dict[str, Any]] = []
         texts_batch: list[str] = []
 
-        logger.info(
-            f"  Paralel indexleme: {num_workers} isci ile {len(files_to_index)} dosya"
-        )
+        logger.info(f"  Paralel indexleme: {num_workers} isci ile {len(files_to_index)} dosya")
 
         with ProcessPoolExecutor(max_workers=num_workers) as executor:
-            futures = {
-                executor.submit(_parse_file, Path(fp)): fp for fp in files_to_index
-            }
+            futures = {executor.submit(_parse_file, Path(fp)): fp for fp in files_to_index}
 
             for i, future in enumerate(as_completed(futures)):
                 file_path = futures[future]
@@ -332,9 +314,7 @@ class CodeIndexer:
 
         return files_processed, chunks_total
 
-    def _embed_and_store(
-        self, texts: List[str], metadatas: List[Dict[str, Any]]
-    ) -> None:
+    def _embed_and_store(self, texts: List[str], metadatas: List[Dict[str, Any]]) -> None:
         # BM25 vektor katmanindan bagimsiz: her zaman doldurulur (LLM'siz mod da calisir).
         self.bm25.add(metadatas)
         try:
@@ -365,9 +345,7 @@ class CodeIndexer:
             with open(self.HASH_CACHE_PATH, "w") as f:
                 json.dump(cache, f, indent=2)
 
-    def _walk_files(
-        self, root: Path, glob_pattern: Optional[str] = None
-    ) -> Iterator[Path]:
+    def _walk_files(self, root: Path, glob_pattern: Optional[str] = None) -> Iterator[Path]:
         exclude = set(self.cfg.chunk.exclude_dirs)
         if glob_pattern:
             yield from root.rglob(glob_pattern)

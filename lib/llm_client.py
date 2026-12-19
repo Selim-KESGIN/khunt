@@ -2,12 +2,12 @@
 vLLM / OpenAI-compatible LLM istemcisi.
 DeepSeek-Coder-V2-Lite-Instruct ile kod uretimi.
 
-vLLM sunucusu ayri bir surecte calisir; bu modül
+the vLLM server runs in a separate process; this module
 OpenAI-compatible API uzerinden baglanir.
 
 Retry + Circuit Breaker:
     - 3 deneme, backoff: 0.5s → 1s → 2s
-    - 5 ardışık hata → circuit open (30s cooldown)
+    - 5 consecutive failures -> circuit open (30s cooldown)
 
 Kullanim:
     client = LLMClient()
@@ -52,7 +52,7 @@ class LLMClient:
         - 3 deneme, exponential backoff (0.5s → 1s → 2s)
 
     Circuit Breaker:
-        - 5 ardışık hata → open (30s cooldown)
+        - 5 consecutive failures -> open (30s cooldown)
 
     Kullanim:
         client = LLMClient()
@@ -85,9 +85,7 @@ class LLMClient:
             return
         self._init_client()
 
-    def _init_client(
-        self, pool_max_connections: int = 10, pool_max_keepalive: int = 100
-    ) -> None:
+    def _init_client(self, pool_max_connections: int = 10, pool_max_keepalive: int = 100) -> None:
         """OpenAI client'i baslat (connection pooling ile).
 
         Args:
@@ -143,14 +141,11 @@ class LLMClient:
                 self._circuit_state = "half_open"
                 logger.info("Circuit Breaker: open → half_open (cooldown bitti)")
             else:
-                remaining = CIRCUIT_BREAKER_COOLDOWN - (
-                    time.time() - self._circuit_opened_at
-                )
+                remaining = CIRCUIT_BREAKER_COOLDOWN - (time.time() - self._circuit_opened_at)
                 from exceptions import LLMConnectionError
 
                 raise LLMConnectionError(
-                    f"Circuit Breaker OPEN — LLM sunucusuna baglaniyor. "
-                    f"Beklenen sure: {remaining:.0f}s"
+                    f"Circuit Breaker OPEN — LLM sunucusuna baglaniyor. " f"Beklenen sure: {remaining:.0f}s"
                 )
 
     def _record_success(self) -> None:
@@ -161,7 +156,7 @@ class LLMClient:
             logger.info("Circuit Breaker: half_open → closed (basarili)")
 
     def _record_failure(self) -> None:
-        """Basarisiz islem kaydet — eşiği asarsa open yap."""
+        """Record a failed operation — open the circuit when the threshold is crossed."""
         self._consecutive_failures += 1
         if self._circuit_state == "half_open":
             self._circuit_state = "open"
@@ -170,20 +165,15 @@ class LLMClient:
         elif self._consecutive_failures >= CIRCUIT_BREAKER_THRESHOLD:
             self._circuit_state = "open"
             self._circuit_opened_at = time.time()
-            logger.warning(
-                f"Circuit Breaker: closed → open "
-                f"({self._consecutive_failures} ardışık hata)"
-            )
+            logger.warning(f"Circuit Breaker: closed → open " f"({self._consecutive_failures} consecutive failures)")
 
-    def _call_with_retry(
-        self, func: Callable[..., Any], *args: Any, **kwargs: Any
-    ) -> Any:
+    def _call_with_retry(self, func: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
         """Retry + backoff ile fonksiyon cagir.
 
         Args:
             func: Cagirilacak fonksiyon
-            *args: Pozisyonel argümanlar
-            **kwargs: Kelime argümanlari
+            *args: positional arguments
+            **kwargs: keyword arguments
 
         Returns:
             Fonksiyonun dondugu deger
@@ -204,8 +194,7 @@ class LLMClient:
                     raise LLMRateLimitError(f"Rate limit asildi: {e}")
                 delay = min(RETRY_BASE_DELAY * (2 ** (attempt - 1)), RETRY_MAX_DELAY)
                 logger.warning(
-                    f"LLM call attempt {attempt}/{RETRY_MAX_ATTEMPTS} failed: {e}. "
-                    f"Retrying in {delay:.1f}s..."
+                    f"LLM call attempt {attempt}/{RETRY_MAX_ATTEMPTS} failed: {e}. " f"Retrying in {delay:.1f}s..."
                 )
                 if attempt < RETRY_MAX_ATTEMPTS:
                     time.sleep(delay)
@@ -331,8 +320,7 @@ class LLMClient:
             reasoning = getattr(msg, "reasoning_content", "") or ""
             if reasoning and (not answer or len(answer) < 50):
                 logger.info(
-                    f"Reasoning model tespit edildi: "
-                    f"reasoning={len(reasoning)} chars, content={len(answer)} chars"
+                    f"Reasoning model tespit edildi: " f"reasoning={len(reasoning)} chars, content={len(answer)} chars"
                 )
                 # Content bossa, reasoning'i yanit olarak kullan
                 if not answer.strip():
@@ -347,9 +335,7 @@ class LLMClient:
             logger.error(f"LLM hatasi: {e}")
             return f"[LLM HATASI] {type(e).__name__}: {str(e)[:200]}"
 
-    def _build_context(
-        self, chunks: List[Dict[str, Any]], max_chars: int = 200000
-    ) -> str:
+    def _build_context(self, chunks: List[Dict[str, Any]], max_chars: int = 200000) -> str:
         """Chunk'lari LLM context window'a sigacak sekilde birlestir.
 
         Args:
@@ -377,9 +363,7 @@ class LLMClient:
             if len(text) > remaining:
                 text = text[:remaining] + "\n... (truncated)"
 
-            parts.append(
-                header + "```" + ch.get("language", "") + "\n" + text + "\n```\n"
-            )
+            parts.append(header + "```" + ch.get("language", "") + "\n" + text + "\n```\n")
             total += len(parts[-1])
 
         return "\n".join(parts)

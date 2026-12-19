@@ -1,13 +1,13 @@
 """
-Code-RAG Pro — Merkezi Logging Yapılandırması.
+Code-RAG Pro — central logging configuration.
 
-Her modül kendi logger'ını `logging.getLogger(__name__)` ile alır,
-root logger ise bu modül tarafından yapılandırılır.
+Each module gets its own logger via `logging.getLogger(__name__)`,
+the root logger is configured by this module.
 
-Kullanım:
+Usage:
     from logging_config import setup_logging
     setup_logging(level="INFO")
-    # Herhangi bir modülde:
+    # in any module:
     logger = logging.getLogger(__name__)
     logger.info("Mesaj")
 
@@ -69,12 +69,12 @@ def setup_logging(
     log_dir: str = "./logs",
     json_format: bool = False,
 ) -> None:
-    """Root logger'i yapılandırır.
+    """Configure the root logger.
 
     Args:
         level: Log seviyesi (DEBUG, INFO, WARNING, ERROR, CRITICAL).
-        log_file: Log dosyası yolu (None ise sadece stdout).
-        log_dir: Log dizini (dosya oluşturulacaksa).
+        log_file: log file path (stdout only when None).
+        log_dir: log directory (when a file is created).
         json_format: True ise JSON format log kullan.
     """
     global _DEFAULT_HANDLERS
@@ -82,14 +82,12 @@ def setup_logging(
     root = logging.getLogger()
     root.setLevel(getattr(logging, level.upper(), logging.INFO))
 
-    # Mevcut handler'ları temizle (tekrar yapılandırma için)
+    # clear existing handlers (for reconfiguration)
     if _DEFAULT_HANDLERS:
         root.handlers.clear()
 
     formatter: logging.Formatter = (
-        JSONFormatter(datefmt=_DATE_FORMAT)
-        if json_format
-        else logging.Formatter(_LOG_FORMAT, datefmt=_DATE_FORMAT)
+        JSONFormatter(datefmt=_DATE_FORMAT) if json_format else logging.Formatter(_LOG_FORMAT, datefmt=_DATE_FORMAT)
     )
 
     # Console handler
@@ -110,13 +108,13 @@ def setup_logging(
 
 
 def get_logger(name: Optional[str] = None) -> logging.Logger:
-    """Logger döner; root henüz yapılandırılmadıysa varsayılan yapılandırma uygular.
+    """Return a logger; apply default configuration if the root logger is not set up.
 
     Args:
-        name: Logger ismi (None ise __name__ kullanılır).
+        name: logger name (falls back to __name__ when None).
 
     Returns:
-        Yapılandırılmış logger.
+        Configured logger.
     """
     if not _DEFAULT_HANDLERS:
         setup_logging(level="INFO")
@@ -124,10 +122,10 @@ def get_logger(name: Optional[str] = None) -> logging.Logger:
 
 
 def get_audit_logger() -> logging.Logger:
-    """Audit logger döner — kritik işlemler için ayrı format kullanır.
+    """Return the audit logger — uses a separate format for critical operations.
 
     Returns:
-        Audit logger (seviye INFO, özel format).
+        Audit logger (INFO level, custom format).
     """
     global _audit_logger
     if _audit_logger is not None:
@@ -142,11 +140,11 @@ def get_audit_logger() -> logging.Logger:
 
 
 def audit_log(action: str, detail: str, source: Optional[str] = None) -> None:
-    """Kritik işlemi audit log'a yazar.
+    """Write a critical operation to the audit log.
 
     Args:
-        action: İşlem türü (auth_failure, auth_success, token_blacklist, config_change, v.b.).
-        detail: İşlem detayı.
+        action: operation type (auth_failure, auth_success, token_blacklist, config_change, etc.).
+        detail: operation details.
         source: Kaynak (IP adresi, endpoint, v.b.).
     """
     al = get_audit_logger()

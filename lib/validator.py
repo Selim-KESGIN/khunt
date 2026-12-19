@@ -40,9 +40,7 @@ class RefactoringValidator:
     # Public API
     # ------------------------------------------------------------------
 
-    def validate(
-        self, original_code: str, suggested_code: str, file_imports: str = ""
-    ) -> Dict[str, Any]:
+    def validate(self, original_code: str, suggested_code: str, file_imports: str = "") -> Dict[str, Any]:
         """Refaktoring onerisini tum kontrollerden gecir.
 
         Args:
@@ -118,9 +116,7 @@ class RefactoringValidator:
                 "function_name": "_original",
                 "language": "python",
             }
-            orig_bugs = len(
-                [b for b in bs._scan_chunk(orig_chunk) if b.get("severity") == "error"]
-            )
+            orig_bugs = len([b for b in bs._scan_chunk(orig_chunk) if b.get("severity") == "error"])
 
             # Onerilen kodu tara
             sugg_chunk = {
@@ -130,9 +126,7 @@ class RefactoringValidator:
                 "function_name": "_suggested",
                 "language": "python",
             }
-            sugg_bugs = len(
-                [b for b in bs._scan_chunk(sugg_chunk) if b.get("severity") == "error"]
-            )
+            sugg_bugs = len([b for b in bs._scan_chunk(sugg_chunk) if b.get("severity") == "error"])
 
             # Yeni bug sayisi orijinalden fazla olmamali
             return sugg_bugs <= orig_bugs

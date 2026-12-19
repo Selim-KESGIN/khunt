@@ -27,9 +27,7 @@ def cmd_chain(args: "argparse.Namespace") -> int:
     fmt.console.print(f"\n[bold]🔗 Rule Chain: {result['function']}()[/bold]")
     if findings:
         for f_item in findings:
-            sev_icon = {"critical": "🔴", "high": "🟡", "medium": "🟠"}.get(
-                f_item["severity"], "•"
-            )
+            sev_icon = {"critical": "🔴", "high": "🟡", "medium": "🟠"}.get(f_item["severity"], "•")
             fmt.console.print(f"  {sev_icon} [{f_item['rule_id']}] {f_item['message']}")
             fmt.console.print(f"    [dim]→ {f_item['recommendation'][:120]}[/dim]")
     else:

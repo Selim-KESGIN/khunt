@@ -1,5 +1,5 @@
 """
-Embedding modülü — kod vektörleştirme.
+Embedding module — code vectorization.
 BGE-M3 (varsayilan) veya herhangi bir sentence-transformers modeli.
 
 RTX 5090'da BGE-M3: ~3 GB VRAM, batch=32, ~200 kod parcasi/sn.
@@ -16,6 +16,7 @@ os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
 
 import numpy as np
 import torch
+
 from config import EmbedderConfig, get_config
 
 logger = logging.getLogger(__name__)
@@ -39,9 +40,9 @@ class CodeEmbedder:
     _loaded: bool = False
 
     def __new__(cls, config: Optional[EmbedderConfig] = None) -> "CodeEmbedder":
-        """Singleton pattern: Tüm modüller aynı embedder örneğini paylasir.
+        """Singleton pattern: all modules share the same embedder instance.
 
-        GPU'da BGE-M3 ~3 GB VRAM kapliyor — birden fazla örnek = OOM.
+        BGE-M3 on the GPU holds ~3 GB of VRAM — more than one instance = OOM.
         """
         if cls._instance is None:
             cls._instance = super().__new__(cls)
@@ -80,10 +81,7 @@ class CodeEmbedder:
             device=device,
         )
         self._loaded = True
-        logger.info(
-            f"Model yuklendi ({time.time()-t0:.1f}s) | "
-            f"device={device}, max_seq={self.cfg.max_seq_length}"
-        )
+        logger.info(f"Model yuklendi ({time.time()-t0:.1f}s) | " f"device={device}, max_seq={self.cfg.max_seq_length}")
 
     def encode_code(
         self,
@@ -114,10 +112,7 @@ class CodeEmbedder:
                 # encode(batch_size=0) ValueError atar (23-10 10:18 dogrulandi)
                 safe_batch = max(1, min(bs, int(free_mem * 32)))
                 if safe_batch < bs:
-                    logger.info(
-                        f"Adaptive batch: {bs} -> {safe_batch} "
-                        f"(free VRAM: {free_mem:.1f}GB)"
-                    )
+                    logger.info(f"Adaptive batch: {bs} -> {safe_batch} " f"(free VRAM: {free_mem:.1f}GB)")
                     bs = safe_batch
             except Exception as e:
                 logger.debug(f"Adaptive batch failed: {e}")

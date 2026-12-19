@@ -140,9 +140,7 @@ class DataFlowAnalyzer:
         self._sanitized_vars.clear()
         self._flows.clear()
 
-    def _walk(
-        self, node: ast.AST, scope: Set[str], parent: Optional[ast.AST] = None
-    ) -> None:
+    def _walk(self, node: ast.AST, scope: Set[str], parent: Optional[ast.AST] = None) -> None:
         """Rekursif AST yuruyusuyle degisken tanim ve kullanimlarini topla."""
 
         # Assignment: x = ...
@@ -172,18 +170,14 @@ class DataFlowAnalyzer:
         for child in ast.iter_child_nodes(node):
             self._walk(child, scope, node)
 
-    def _handle_assign_target(
-        self, target: ast.AST, value: Optional[ast.AST], lineno: int
-    ) -> None:
+    def _handle_assign_target(self, target: ast.AST, value: Optional[ast.AST], lineno: int) -> None:
         """Atama hedefini isle."""
         if not isinstance(target, ast.Name):
             return
         name = target.id
         is_tainted, is_sanitized = self._check_value_taint(value)
         source = self._infer_source(value)
-        vdef = VarDef(
-            name=name, line=lineno, source=source, sanitized=bool(is_sanitized)
-        )
+        vdef = VarDef(name=name, line=lineno, source=source, sanitized=bool(is_sanitized))
         self._defs[name].append(vdef)
         if is_tainted:
             self._taint_vars.add(name)
@@ -223,9 +217,7 @@ class DataFlowAnalyzer:
                 sanitized = var_name in self._sanitized_vars
                 self._add_taint_flow(var_name, node.lineno, sink_type, sanitized)
 
-    def _add_taint_flow(
-        self, var_name: str, sink_line: int, sink_type: str, sanitized: bool
-    ) -> None:
+    def _add_taint_flow(self, var_name: str, sink_line: int, sink_type: str, sanitized: bool) -> None:
         source_line = self._defs[var_name][-1].line if self._defs[var_name] else 0
         self._flows.append(
             TaintFlow(
@@ -291,7 +283,7 @@ class DataFlowAnalyzer:
         ]
 
     def find_unused_vars(self) -> List[Dict[str, Any]]:
-        """Tanımlanıp kullanılmayan degiskenleri bul."""
+        """Find variables that are defined but never used."""
         unused = []
         for name, defs in self._defs.items():
             if name.startswith("_"):
@@ -308,7 +300,7 @@ class DataFlowAnalyzer:
         return unused
 
     def find_use_before_def(self) -> List[Dict[str, Any]]:
-        """Tanımlanmadan once kullanilan degiskenleri bul."""
+        """Find variables used before definition."""
         issues = []
         for name, uses in self._uses.items():
             if name.startswith("_"):

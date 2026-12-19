@@ -11,15 +11,15 @@ from rag_engine import RAGEngine
 
 def register_subparsers(subparsers: Any) -> None:
     # search
-    p = subparsers.add_parser("search", help="Kod ara")
-    p.add_argument("query", help="Arama sorgusu")
+    p = subparsers.add_parser("search", help="Search code")
+    p.add_argument("query", help="Search query")
     p.add_argument("--top-k", type=int, default=10)
     p.add_argument("--method", choices=["hybrid", "vector", "bm25"], default="hybrid")
     p.add_argument("--language", default=None)
 
     # ask
-    p = subparsers.add_parser("ask", help="RAG soru-cevap")
-    p.add_argument("query", help="Soru")
+    p = subparsers.add_parser("ask", help="RAG question answering")
+    p.add_argument("query", help="Question")
     p.add_argument("--top-k", type=int, default=8)
     p.add_argument("--language", default=None)
     p.add_argument("--no-llm", action="store_true")
@@ -28,39 +28,39 @@ def register_subparsers(subparsers: Any) -> None:
     # files (E5: dogal dilde dosya siralamasi)
     p = subparsers.add_parser(
         "files",
-        help="Dogal dilde dosya siralamasi (BGE-M3; 'bu soruyla ilgili dosyalar?')",
+        help="Natural-language file ranking (BGE-M3; e.g. 'which files relate to this?')",
     )
-    p.add_argument("soru", help="Dogal dil sorgusu (orn. 'retry mantigi nerede?')")
-    p.add_argument("--top", type=int, default=10, help="Donuscek dosya sayisi")
+    p.add_argument("soru", help="Natural-language query (e.g. 'where is the retry logic?')")
+    p.add_argument("--top", type=int, default=10, help="Number of files to return")
     p.add_argument(
         "--min",
         dest="min_score",
         type=float,
         default=0.0,
-        help="Skor alt siniri (0.4+ = guclu)",
+        help="Score lower bound (0.4+ = strong)",
     )
     p.add_argument(
         "--meta",
         default=None,
-        help="Metadata yolu (varsayilan: ./data/code_metadata.json)",
+        help="Metadata path (default: ./data/code_metadata.json)",
     )
-    p.add_argument("--json", action="store_true", help="JSON cikti")
+    p.add_argument("--json", action="store_true", help="JSON output")
 
     # index
-    p = subparsers.add_parser("index", help="Kod dizinini olustur")
-    p.add_argument("path", help="Proje dizini")
+    p = subparsers.add_parser("index", help="Build the code index")
+    p.add_argument("path", help="Project directory")
     p.add_argument("--glob", default="**/*.py")
     p.add_argument("--batch-size", type=int, default=64)
     p.add_argument("--incremental", action="store_true")
 
     # stats
-    subparsers.add_parser("stats", help="Dizin istatistikleri")
+    subparsers.add_parser("stats", help="Index statistics")
 
     # status
-    subparsers.add_parser("status", help="Sistem durumu")
+    subparsers.add_parser("status", help="System status")
 
     # history
-    p = subparsers.add_parser("history", help="Sorgu gecmisi")
+    p = subparsers.add_parser("history", help="Query history")
     p.add_argument("--clear", action="store_true")
     p.add_argument("--replay", type=int, default=None)
     p.add_argument("--limit", type=int, default=20)

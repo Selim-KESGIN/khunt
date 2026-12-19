@@ -152,9 +152,7 @@ class DomainRegistry:
 
         return {
             "total_findings": total,
-            "by_domain": {
-                domain: len(findings) for domain, findings in all_findings.items()
-            },
+            "by_domain": {domain: len(findings) for domain, findings in all_findings.items()},
             "findings": all_findings,
         }
 
@@ -173,11 +171,7 @@ class DomainRegistry:
                 spec.loader.exec_module(mod)
 
                 for name, obj in inspect.getmembers(mod):
-                    if (
-                        inspect.isclass(obj)
-                        and issubclass(obj, DomainPlugin)
-                        and obj is not DomainPlugin
-                    ):
+                    if inspect.isclass(obj) and issubclass(obj, DomainPlugin) and obj is not DomainPlugin:
                         self.register(obj())
                         count += 1
             except Exception as e:

@@ -20,7 +20,7 @@ def cmd_index(args: argparse.Namespace) -> int:
         home = Path.home().resolve()
         target_path.relative_to(home)
     except ValueError:
-        fmt.print_error(f"Güvenlik: Dizin ev dizininiz disinda olamaz: {target_path}")
+        fmt.print_error(f"security: directory must stay inside your home: {target_path}")
         return 1
 
     engine = RAGEngine()

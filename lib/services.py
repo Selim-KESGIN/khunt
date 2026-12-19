@@ -1,7 +1,7 @@
 """
 Code-RAG Pro — Service Registry.
 
-Tum analiz servislerinin singleton yöneticisi. Her servis bir kez
+Singleton manager for all analysis services. Each service is created once
 olusturulup load edilir; sonraki isteklerde ayni instance kullanilir.
 
 Kullanim:
@@ -37,7 +37,7 @@ from xref import CrossReference
 
 
 class ServiceRegistry:
-    """Tum analiz servislerinin singleton yöneticisi."""
+    """Singleton manager for all analysis services."""
 
     def __init__(self) -> None:
         self._bug_scanner: Optional[BugScanner] = None

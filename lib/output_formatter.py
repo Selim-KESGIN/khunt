@@ -77,8 +77,7 @@ class OutputFormatter:
         if not results:
             self.console.print(
                 Panel(
-                    "[yellow]Sonuc bulunamadi.[/yellow]\n"
-                    "Farkli bir sorgu deneyin veya daha fazla kod indexleyin.",
+                    "[yellow]Sonuc bulunamadi.[/yellow]\n" "Farkli bir sorgu deneyin veya daha fazla kod indexleyin.",
                     title="Arama Sonucu",
                     border_style="yellow",
                 )

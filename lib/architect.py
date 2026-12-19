@@ -136,10 +136,7 @@ class ArchitectureAnalyzer:
 
         self._classify_layers()
         self._loaded = True
-        logger.info(
-            f"Architecture: {len(self._by_file)} files, "
-            f"{len(self._layers)} layered files"
-        )
+        logger.info(f"Architecture: {len(self._by_file)} files, " f"{len(self._layers)} layered files")
         return True
 
     def _process_chunk(self, ch: Dict[str, Any]) -> None:
@@ -316,19 +313,14 @@ class ArchitectureAnalyzer:
         # Node'lar (katmanlar)
         for layer, count in layers["layers"].items():
             color = colors.get(layer, "#CCCCCC")
-            lines.append(
-                f'  "{layer}" [label="{layer}\\n({count} files)", '
-                f'fillcolor="{color}"];'
-            )
+            lines.append(f'  "{layer}" [label="{layer}\\n({count} files)", ' f'fillcolor="{color}"];')
 
         # Edge'ler (katmanlar arasi bagimlilik)
         for src, targets in coupling.items():
             for dst, count in targets.items():
                 if src != dst and count > 0:
                     width = min(count, 5)
-                    lines.append(
-                        f'  "{src}" -> "{dst}" [label="{count}", ' f"penwidth={width}];"
-                    )
+                    lines.append(f'  "{src}" -> "{dst}" [label="{count}", ' f"penwidth={width}];")
 
         lines.append("}")
         content = "\n".join(lines)
@@ -363,9 +355,7 @@ class ArchitectureAnalyzer:
             src = Path(fpath).stem
             for imp in imports:
                 lines.append(
-                    f"MATCH (a:File {{name: '{src}'}}), "
-                    f"(b:File {{name: '{imp}'}}) "
-                    f"MERGE (a)-[:IMPORTS]->(b);"
+                    f"MATCH (a:File {{name: '{src}'}}), " f"(b:File {{name: '{imp}'}}) " f"MERGE (a)-[:IMPORTS]->(b);"
                 )
 
         content = "\n".join(lines)

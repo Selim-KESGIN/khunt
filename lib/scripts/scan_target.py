@@ -119,11 +119,7 @@ def _report(target: Path, results: dict[str, Any]) -> None:
         total_bugs += n
         print(f"  {name:20} bulgu: {n}")
         for d in r.get("detay", [])[:5]:
-            s = (
-                d
-                if isinstance(d, str)
-                else json.dumps(d, ensure_ascii=False, default=str)
-            )
+            s = d if isinstance(d, str) else json.dumps(d, ensure_ascii=False, default=str)
             print(f"        - {s[:120]}")
     print(f"=== TOPLAM: {total_bugs} bulgu (CWE + kod-stili birlestirilmis) ===")
 

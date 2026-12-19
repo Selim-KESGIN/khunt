@@ -28,7 +28,7 @@ from xref import CrossReference
 
 def register_subparsers(subparsers: Any) -> None:
     # xref
-    xp = subparsers.add_parser("xref", help="Cross-reference: karsili referans")
+    xp = subparsers.add_parser("xref", help="Cross-reference")
     xsp = xp.add_subparsers(dest="xref_command")
     xsp.add_parser("who_calls")
     xsp.add_parser("who_imports")
@@ -38,73 +38,65 @@ def register_subparsers(subparsers: Any) -> None:
     cg = xsp.add_parser("call_graph")
     cg.add_argument("--depth", type=int, default=2)
     for xs in xsp.choices.values():
-        xs.add_argument("target", help="Fonksiyon veya dosya")
+        xs.add_argument("target", help="Function or file")
 
     # depgraph
-    p = subparsers.add_parser("depgraph", help="Bagimlilik grafigi")
+    p = subparsers.add_parser("depgraph", help="Dependency graph")
     p.add_argument("--file", "-f", default=None)
     p.add_argument("--function", "-fn", default=None)
     p.add_argument("--max-depth", type=int, default=3)
     p.add_argument("--json", action="store_true")
 
     # legal
-    p = subparsers.add_parser("legal", help="Lisans/uyumluluk analizi")
+    p = subparsers.add_parser("legal", help="License/compliance analysis")
     p.add_argument("--file", "-f", default=None)
-    p.add_argument("--code", default=None, help="Inline kod metni")
-    p.add_argument("--scan", default=None, help="Dosya/dizin tara")
-    p.add_argument(
-        "--compliance", action="store_true", help="KVKK/GDPR uyumluluk raporu"
-    )
+    p.add_argument("--code", default=None, help="Inline code text")
+    p.add_argument("--scan", default=None, help="Scan file/directory")
+    p.add_argument("--compliance", action="store_true", help="KVKK/GDPR compliance report")
     p.add_argument("--json", action="store_true")
 
     # testgen
-    p = subparsers.add_parser("testgen", help="Test olusturucu")
-    p.add_argument("target", nargs="?", default=None, help="Fonksiyon veya 'all'")
+    p = subparsers.add_parser("testgen", help="Test generator")
+    p.add_argument("target", nargs="?", default=None, help="Function or 'all'")
     p.add_argument("--function", "-fn", default=None)
     p.add_argument("--file", "-f", default=None)
-    p.add_argument("--output", "-o", default=None, help="Cikti dizini")
+    p.add_argument("--output", "-o", default=None, help="Output directory")
 
     # refactor
-    p = subparsers.add_parser("refactor", help="Refactoring onerileri")
+    p = subparsers.add_parser("refactor", help="Refactoring suggestions")
     p.add_argument("--function", "-fn", default=None)
     p.add_argument("--file", "-f", default=None)
-    p.add_argument(
-        "--target", nargs="?", default=None, help="Hedef fonksiyon veya 'all'"
-    )
-    p.add_argument("--llm", action="store_true", help="LLM ile analiz")
-    p.add_argument("--validate", action="store_true", help="Dogrulama yap")
-    p.add_argument("--apply", action="store_true", help="Onerileri uygula")
+    p.add_argument("--target", nargs="?", default=None, help="Target function or 'all'")
+    p.add_argument("--llm", action="store_true", help="Analyze with LLM")
+    p.add_argument("--validate", action="store_true", help="Run validation")
+    p.add_argument("--apply", action="store_true", help="Apply suggestions")
 
     # self-perfect
-    p = subparsers.add_parser(
-        "self-perfect", help="Self-perfect: kod kendini iyilestirir"
-    )
+    p = subparsers.add_parser("self-perfect", help="Self-perfect: self-healing code")
     p.add_argument("--file", "-f", default=None)
     p.add_argument("--function", "-fn", default=None)
 
     # self-consistency
-    p = subparsers.add_parser(
-        "self-consistency", help="Self-consistency: LLM tutarlilik kontrolu"
-    )
-    p.add_argument("target", help="Hedef (fonksiyon veya file:path.py)")
+    p = subparsers.add_parser("self-consistency", help="Self-consistency: LLM consistency check")
+    p.add_argument("target", help="Target (function or file:path.py)")
     p.add_argument("--temperature", type=float, default=0.7)
-    p.add_argument("--votes", type=int, default=3, help="Oy sayisi (n_votes)")
+    p.add_argument("--votes", type=int, default=3, help="Number of votes (n_votes)")
     p.add_argument("--json", action="store_true")
 
     # architect
-    p = subparsers.add_parser("architect", help="Mimari oneriler")
+    p = subparsers.add_parser("architect", help="Architecture suggestions")
     p.add_argument("--file", "-f", default=None)
     p.add_argument("--function", "-fn", default=None)
     p.add_argument("--json", action="store_true")
 
     # advisor
-    p = subparsers.add_parser("advisor", help="Gelistirme onerileri")
+    p = subparsers.add_parser("advisor", help="Development suggestions")
     p.add_argument("--file", "-f", default=None)
 
     # benchmark
-    p = subparsers.add_parser("benchmark", help="Performans benchmark")
-    p.add_argument("--trend", action="store_true", help="Trend analizi goster")
-    p.add_argument("--path", default=None, help="Proje yolu")
+    p = subparsers.add_parser("benchmark", help="Performance benchmark")
+    p.add_argument("--trend", action="store_true", help="Show trend analysis")
+    p.add_argument("--path", default=None, help="Project path")
     p.add_argument("--json", action="store_true")
     p.add_argument("--iterations", type=int, default=10)
 
@@ -186,9 +178,7 @@ def cmd_legal(args: argparse.Namespace) -> int:
             print(_json.dumps(result, indent=2, ensure_ascii=False))
         else:
             fmt.console.print("\n[bold]⚖️  Lisans Analizi[/bold]")
-            for r in (
-                result.get("files", result) if isinstance(result, dict) else result
-            ):
+            for r in (result.get("files", result) if isinstance(result, dict) else result):
                 fmt.console.print(f"  {r.get('file', '?')}: {r.get('license', '?')}")
         return 0
     except ImportError as e:
@@ -245,9 +235,7 @@ def cmd_refactor(args: argparse.Namespace) -> int:
 
             print(_json.dumps(suggestions, indent=2, ensure_ascii=False))
         else:
-            fmt.console.print(
-                f"\n[bold]🔧 Refactoring Onerileri ({len(suggestions)}):[/bold]"
-            )
+            fmt.console.print(f"\n[bold]🔧 Refactoring Onerileri ({len(suggestions)}):[/bold]")
             for s in suggestions[:20]:
                 fmt.console.print(
                     f"  🟡 {s.get('file', '?')}:{s.get('line', '?')} — "
@@ -277,9 +265,7 @@ def cmd_self_perfect(args: argparse.Namespace) -> int:
             result = sp.review_all()
 
         fmt.console.print("\n[bold]✨ Self-Perfect Sonucu:[/bold]\n")
-        fmt.console.print(
-            f"  {_json.dumps(result, indent=2, ensure_ascii=False)[:1000]}"
-        )
+        fmt.console.print(f"  {_json.dumps(result, indent=2, ensure_ascii=False)[:1000]}")
         return 0
     except ImportError as e:
         fmt.print_error(f"Modul yuklenemedi: {e}")
@@ -292,17 +278,13 @@ def cmd_self_consistency(args: argparse.Namespace) -> int:
     try:
 
         sc = SelfConsistentRefactor(LLMClient())
-        result = sc.suggest_with_consistency(
-            args.target, target_name=args.target, n_votes=args.votes
-        )
+        result = sc.suggest_with_consistency(args.target, target_name=args.target, n_votes=args.votes)
 
         fmt.console.print(f"\n[bold]🔄 Self-Consistency: {args.target}[/bold]")
         fmt.console.print(f"  Consensus: {result.get('consensus', '?')}")
         fmt.console.print(f"  Confidence: {result.get('confidence', '?')}")
         for r in result.get("votes", result.get("responses", []))[:5]:
-            fmt.console.print(
-                f"    → {r.get('suggestion', r.get('answer', str(r)))[:120]}"
-            )
+            fmt.console.print(f"    → {r.get('suggestion', r.get('answer', str(r)))[:120]}")
         return 0
     except ImportError as e:
         fmt.print_error(f"Modul yuklenemedi: {e}")
@@ -333,9 +315,7 @@ def cmd_architect(args: argparse.Namespace) -> int:
         else:
             fmt.console.print("\n[bold]🏗️ Mimari Analiz[/bold]")
             if isinstance(result, dict):
-                fmt.console.print(
-                    f"  {_json.dumps(result, indent=2, ensure_ascii=False)[:1000]}"
-                )
+                fmt.console.print(f"  {_json.dumps(result, indent=2, ensure_ascii=False)[:1000]}")
             else:
                 fmt.console.print(f"  {result}")
         return 0
@@ -379,8 +359,7 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
             fmt.console.print("\n[bold]⏱️ Benchmark Sonuclari[/bold]")
             for name, r in result.items():
                 fmt.console.print(
-                    f"  {name}: {r.get('mean', '?')}ms (min: {r.get('min', '?')}, "
-                    f"max: {r.get('max', '?')})"
+                    f"  {name}: {r.get('mean', '?')}ms (min: {r.get('min', '?')}, " f"max: {r.get('max', '?')})"
                 )
         return 0
     except ImportError as e:

@@ -65,10 +65,7 @@ class PatternDetector:
                 self._by_class[cn].append(ch)
 
         self._loaded = True
-        logger.info(
-            f"PatternDetector: {len(self._chunks)} chunks, "
-            f"{len(self._by_class)} classes"
-        )
+        logger.info(f"PatternDetector: {len(self._chunks)} chunks, " f"{len(self._by_class)} classes")
         return True
 
     # ------------------------------------------------------------------
@@ -126,9 +123,7 @@ class PatternDetector:
         results = []
         for ch in self._chunks:
             fn = ch.get("function_name", "")
-            if not fn or not any(
-                fn.startswith(p) for p in ("create", "build", "make", "factory")
-            ):
+            if not fn or not any(fn.startswith(p) for p in ("create", "build", "make", "factory")):
                 continue
             text = ch.get("text", "")
             # Birden fazla class/sinif referansi var mi?
@@ -150,11 +145,7 @@ class PatternDetector:
         results = []
         for cn, chunks in self._by_class.items():
             # Abstract-like: __init__ olmayan veya abstract metod iceren
-            methods = [
-                c.get("function_name", "")
-                for c in chunks
-                if c.get("chunk_type") == "method"
-            ]
+            methods = [c.get("function_name", "") for c in chunks if c.get("chunk_type") == "method"]
             if len(methods) < 2:
                 continue
 
@@ -220,17 +211,14 @@ class PatternDetector:
             if chainable >= 3:
                 # build/finalize metodu var mi?
                 method_names = [c.get("function_name", "") for c in chunks]
-                has_build = any(
-                    "build" in m or "create" in m or m == "done" for m in method_names
-                )
+                has_build = any("build" in m or "create" in m or m == "done" for m in method_names)
                 results.append(
                     {
                         "pattern": "Builder",
                         "confidence": "high" if has_build else "medium",
                         "location": f"class {cn}",
                         "class": cn,
-                        "evidence": f"{chainable} chainable methods"
-                        + (" + build method" if has_build else ""),
+                        "evidence": f"{chainable} chainable methods" + (" + build method" if has_build else ""),
                     }
                 )
         return results
@@ -288,9 +276,7 @@ class PatternDetector:
             if chunks and self._is_test_file(chunks[0].get("file", "")):
                 continue
             methods = [c for c in chunks if c.get("chunk_type") == "method"]
-            total_lines = sum(
-                c.get("end_line", 0) - c.get("start_line", 0) for c in chunks
-            )
+            total_lines = sum(c.get("end_line", 0) - c.get("start_line", 0) for c in chunks)
             if len(methods) >= 30 and total_lines >= 1000:
                 results.append(
                     {
@@ -356,7 +342,5 @@ class PatternDetector:
                         "severity": "warning",
                     }
                 )
-        results.sort(
-            key=lambda x: len(callers_by_file.get(x["function"], set())), reverse=True
-        )
+        results.sort(key=lambda x: len(callers_by_file.get(x["function"], set())), reverse=True)
         return results[:8]

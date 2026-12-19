@@ -11,9 +11,7 @@ def cmd_bugs(args: "argparse.Namespace") -> int:
     # `target` fonksiyon ADIDIR, yol degil; yanlis kullanimda sessiz 0 yerine
     # CI'in gorebilecegi bir cikis kodu ver (exit-code denetimi, 19 Ara).
     if args.target and args.target.startswith("/"):
-        fmt.print_error(
-            "Hedef fonksiyon adi olmali, yol degil; tum proje icin: kscan bugs"
-        )
+        fmt.print_error("Hedef fonksiyon adi olmali, yol degil; tum proje icin: kscan bugs")
         return 2
     from bug_scanner import BugScanner
 
@@ -30,11 +28,7 @@ def cmd_bugs(args: "argparse.Namespace") -> int:
             return 0
         fmt.console.print(f"\n[bold]Bugs in {args.target}()[/bold]")
         for b in bugs[:15]:
-            icon = (
-                "🔴"
-                if b["severity"] == "error"
-                else "🟡" if b["severity"] == "warning" else "ℹ️"
-            )
+            icon = "🔴" if b["severity"] == "error" else "🟡" if b["severity"] == "warning" else "ℹ️"
             fmt.console.print(f"  {icon} [{b['cwe']}] {b['message']}")
             fmt.console.print(f"    [dim]→ {b['fix']}[/dim]")
         return 0
@@ -52,11 +46,7 @@ def cmd_bugs(args: "argparse.Namespace") -> int:
         icon = "🔴" if sev == "error" else "🟡" if sev == "warning" else "ℹ️"
         fmt.console.print(f"  {icon} {sev}: {cnt}")
     for b in summary.get("top_bugs", [])[:10]:
-        icon = (
-            "🔴"
-            if b["severity"] == "error"
-            else "🟡" if b["severity"] == "warning" else "ℹ️"
-        )
+        icon = "🔴" if b["severity"] == "error" else "🟡" if b["severity"] == "warning" else "ℹ️"
         fmt.console.print(f"  {icon} [{b['cwe']}] {b['message']}")
         fmt.console.print(f"    [dim]→ {b['fix']}[/dim]")
     return 0

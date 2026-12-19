@@ -4,7 +4,7 @@
 Terminal uzerinden RAG sorgulari yapmaniza olanak tanir.
 Kullanici girdisi prompt injection'a karsi korunmustur.
 
-Kullanım:
+Usage:
     python cli.py repl
     veya:
     python repl.py
@@ -48,7 +48,7 @@ def _safe_query(query: str) -> str:
     try:
         return sanitize_user_input(query)
     except PromptInjectionError:
-        fmt.print_error("Güvenlik: Sorgu reddedildi (prompt injection tespit edildi)")
+        fmt.print_error("security: query rejected (prompt injection detected)")
         return ""
 
 
@@ -110,9 +110,7 @@ def main() -> int:
 
     try:
         if not engine.load_index():
-            fmt.print_error(
-                "Index bulunamadi! Once 'python cli.py index /path' calistirin."
-            )
+            fmt.print_error("Index bulunamadi! Once 'python cli.py index /path' calistirin.")
             return 1
 
         print(BANNER)

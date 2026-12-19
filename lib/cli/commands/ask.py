@@ -1,9 +1,10 @@
 import argparse
 
-from output_formatter import OutputFormatter
-from rag_engine import RAGEngine
 from rich.console import Console
 from rich.markdown import Markdown
+
+from output_formatter import OutputFormatter
+from rag_engine import RAGEngine
 
 
 def cmd_ask(args: argparse.Namespace) -> int:

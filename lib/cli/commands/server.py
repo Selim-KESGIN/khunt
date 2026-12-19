@@ -14,14 +14,14 @@ from watch import main as watch_main
 
 def register_subparsers(subparsers: Any) -> None:
     # serve
-    p = subparsers.add_parser("serve", help="REST API baslat")
+    p = subparsers.add_parser("serve", help="Start the REST API")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8001)
     p.add_argument("--reload", action="store_true")
     p.add_argument("--reindex", action="store_true")
 
     # watch
-    p = subparsers.add_parser("watch", help="Dosya izleyici + otomatik re-index")
+    p = subparsers.add_parser("watch", help="File watcher + automatic re-index")
     p.add_argument("path", nargs="?", default=".")
 
 

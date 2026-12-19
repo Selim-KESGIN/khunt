@@ -34,11 +34,7 @@ def cmd_graph(args: "argparse.Namespace") -> int:
         return 1
 
     handler = _GRAPH_HANDLERS.get(args.graph_command)
-    result = (
-        handler(dg, args)
-        if handler
-        else "graph komutlari: imports, calls, top_imports, top_calls, coupling"
-    )
+    result = handler(dg, args) if handler else "graph komutlari: imports, calls, top_imports, top_calls, coupling"
     fmt.console.print(result)
     return 0
 

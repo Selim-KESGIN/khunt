@@ -4,9 +4,10 @@ import argparse
 import json as _json
 from typing import Any, Dict, List
 
+from rich.table import Table
+
 from git_intel import GitIntel
 from output_formatter import OutputFormatter
-from rich.table import Table
 
 # ---------------------------------------------------------------------------
 # Subparser kayitlari
@@ -14,7 +15,7 @@ from rich.table import Table
 
 
 def register_subparsers(subparsers: Any) -> None:
-    p = subparsers.add_parser("git", help="Git analizi")
+    p = subparsers.add_parser("git", help="Git analysis")
     sp = p.add_subparsers(dest="git_command")
     b = sp.add_parser("blame", help="Git blame")
     b.add_argument("target", nargs="?", default=None)
@@ -22,18 +23,16 @@ def register_subparsers(subparsers: Any) -> None:
     h.add_argument("target", nargs="?", default=None)
     cl = sp.add_parser("changelog", help="Changelog")
     cl.add_argument("--since", default=None)
-    sp.add_parser("churn", help="Churn analizi")
+    sp.add_parser("churn", help="Churn analysis")
     sp.add_parser("risk", help="Risk by churn")
-    sp.add_parser("authors", help="Yazar istatistikleri")
+    sp.add_parser("authors", help="Author statistics")
     p.add_argument("--json", action="store_true")
 
 
 def _print_blame(fmt: OutputFormatter, report: Dict[str, Any], target: str) -> None:
     fmt.console.print(f"\n[bold]Git Blame: {target}()[/bold]")
     fmt.console.print(f"  File: {report.get('file', '?')} ({report.get('lines', '?')})")
-    fmt.console.print(
-        f"  Last: {report.get('last_author', '?')} @ {report.get('last_commit', '?')}"
-    )
+    fmt.console.print(f"  Last: {report.get('last_author', '?')} @ {report.get('last_commit', '?')}")
     fmt.console.print(f"  Date: {report.get('last_modified', '?')}")
     fmt.console.print(
         f"  Contributors: {report.get('total_contributors', 0)} ({', '.join(report.get('contributors', []))})"
@@ -41,17 +40,13 @@ def _print_blame(fmt: OutputFormatter, report: Dict[str, Any], target: str) -> N
     fmt.console.print(f"  Message: {report.get('last_message', '')}")
 
 
-def _print_history(
-    fmt: OutputFormatter, report: List[Dict[str, Any]], target: str
-) -> None:
+def _print_history(fmt: OutputFormatter, report: List[Dict[str, Any]], target: str) -> None:
     fmt.console.print(f"\n[bold]Git History: {target}()[/bold]")
     for h in report[:10]:
         fmt.console.print(f"  [{h['hash']}] {h['author']} — {h['message'][:80]}")
 
 
-def _print_table_list(
-    fmt: OutputFormatter, report: List[Any], title: str, columns: List[str], row_fn: Any
-) -> None:
+def _print_table_list(fmt: OutputFormatter, report: List[Any], title: str, columns: List[str], row_fn: Any) -> None:
 
     table = Table(title=title)
     for c in columns:
@@ -81,12 +76,8 @@ def _print_authors(fmt: OutputFormatter, report: List[Dict[str, Any]]) -> None:
 
 
 GIT_PRINT_HANDLERS = {
-    "blame": lambda fmt, report, args: _print_blame(
-        fmt, report, getattr(args, "target", "")
-    ),
-    "history": lambda fmt, report, args: _print_history(
-        fmt, report, getattr(args, "target", "")
-    ),
+    "blame": lambda fmt, report, args: _print_blame(fmt, report, getattr(args, "target", "")),
+    "history": lambda fmt, report, args: _print_history(fmt, report, getattr(args, "target", "")),
     "changelog": lambda fmt, report, args: _print_table_list(
         fmt,
         report,
@@ -116,9 +107,7 @@ GIT_PRINT_HANDLERS = {
 }
 
 GIT_COMMANDS = {
-    "blame": lambda gi, args: (
-        gi.blame(args.target) if args.target else {"error": "Fonksiyon adi gerekli"}
-    ),
+    "blame": lambda gi, args: (gi.blame(args.target) if args.target else {"error": "Fonksiyon adi gerekli"}),
     "history": lambda gi, args: gi.history(args.target) if args.target else [],
     "changelog": lambda gi, args: gi.changelog(args.since),
     "churn": lambda gi, args: gi.churn(),

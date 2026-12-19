@@ -51,14 +51,12 @@ class CFGAnalyzer:
         self._cfg_graph: Optional[CFG] = None
 
     def build(self, code: str) -> CFG:
-        """Kod parçacığından CFG oluşturur."""
+        """Build a CFG from a code snippet."""
         try:
             tree = ast.parse(code)
         except SyntaxError:
-            # Boş CFG
-            block = BasicBlock(
-                id=0, start_line=1, end_line=1, is_entry=True, is_exit=True
-            )
+            # empty CFG
+            block = BasicBlock(id=0, start_line=1, end_line=1, is_entry=True, is_exit=True)
             return CFG(blocks=[block], edges=[], entry_id=0, exit_id=0)
 
         self._blocks = []
@@ -249,11 +247,7 @@ class CFGAnalyzer:
     def _count_return_issues(self, block: BasicBlock) -> int:
         statements = block.statements
         last_idx = len(statements) - 1
-        return sum(
-            1
-            for i, s in enumerate(statements)
-            if isinstance(s, ast.Return) and i < last_idx
-        )
+        return sum(1 for i, s in enumerate(statements) if isinstance(s, ast.Return) and i < last_idx)
 
     def exception_coverage(self) -> Dict[str, Any]:
         """Exception handling kapsamini analiz et."""

@@ -16,16 +16,12 @@ def cmd_prompts(args: "argparse.Namespace") -> int:
 
         if args.list:
             templates = pe.list_templates()
-            fmt.console.print(
-                f"\n[bold]📝 Prompt Sablonlari ({len(templates)}):[/bold]"
-            )
+            fmt.console.print(f"\n[bold]📝 Prompt Sablonlari ({len(templates)}):[/bold]")
             for t in templates:
                 tmpl = pe.get_template(t)
                 if tmpl:
                     desc = getattr(tmpl, "description", tmpl.name)
-                    fmt.console.print(
-                        f"  [cyan]{t}[/cyan] — {desc[:80] if desc else '(aciklama yok)'}"
-                    )
+                    fmt.console.print(f"  [cyan]{t}[/cyan] — {desc[:80] if desc else '(aciklama yok)'}")
             return 0
 
         if args.show:

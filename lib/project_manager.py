@@ -210,8 +210,7 @@ class ProjectManager:
             "best": best_name,
             "best_score": best_score,
             "avg_score": round(
-                sum(p.get("score", 0) for p in result["projects"])
-                / max(len(result["projects"]), 1),
+                sum(p.get("score", 0) for p in result["projects"]) / max(len(result["projects"]), 1),
                 1,
             ),
         }

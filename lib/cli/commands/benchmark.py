@@ -33,12 +33,8 @@ def cmd_benchmark(args: "argparse.Namespace") -> int:
 
         fmt.console.print("\n[bold]⚡ Benchmark Sonucu[/bold]")
         fmt.console.print(f"  Toplam sure: {result.get('total_time_ms', 0):.0f}ms")
-        fmt.console.print(
-            f"  Dosya: {result.get('files', 0)} | Fonksiyon: {result.get('functions', 0)}"
-        )
-        fmt.console.print(
-            f"  Index: {result.get('indexing_ms', 0):.0f}ms | Search: {result.get('search_ms', 0):.0f}ms"
-        )
+        fmt.console.print(f"  Dosya: {result.get('files', 0)} | Fonksiyon: {result.get('functions', 0)}")
+        fmt.console.print(f"  Index: {result.get('indexing_ms', 0):.0f}ms | Search: {result.get('search_ms', 0):.0f}ms")
         fmt.console.print(f"  Health score: {result.get('health_score', 0):.1f}/100")
         if args.json:
             import json as _json

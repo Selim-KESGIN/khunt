@@ -31,26 +31,18 @@ def cmd_patterns(args: "argparse.Namespace") -> int:
     dp = [
         r
         for r in results
-        if "⚠️" not in r.get("pattern", "")
-        and "🔴" not in r.get("pattern", "")
-        and "🟡" not in r.get("pattern", "")
+        if "⚠️" not in r.get("pattern", "") and "🔴" not in r.get("pattern", "") and "🟡" not in r.get("pattern", "")
     ]
     ap = [
         r
         for r in results
-        if "⚠️" in r.get("pattern", "")
-        or "🔴" in r.get("pattern", "")
-        or "🟡" in r.get("pattern", "")
+        if "⚠️" in r.get("pattern", "") or "🔴" in r.get("pattern", "") or "🟡" in r.get("pattern", "")
     ]
 
     if dp:
         fmt.console.print(f"\n[bold]🎨 Design Patterns ({len(dp)})[/bold]")
         for r in dp:
-            conf = (
-                "[green]●[/green]"
-                if r["confidence"] == "high"
-                else "[yellow]●[/yellow]"
-            )
+            conf = "[green]●[/green]" if r["confidence"] == "high" else "[yellow]●[/yellow]"
             fmt.console.print(f"  {conf} [cyan]{r['pattern']}[/cyan] @ {r['location']}")
             fmt.console.print(f"    [dim]{r['evidence']}[/dim]")
 

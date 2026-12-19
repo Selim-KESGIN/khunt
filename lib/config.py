@@ -1,6 +1,6 @@
 """
-Code-RAG Pro — Merkezi Konfigürasyon.
-RTX 5090 32GB VRAM için optimize edilmiştir.
+Code-RAG Pro — central configuration.
+Optimized for the RTX 5090 32 GB VRAM.
 
 Kullanim:
     from config import get_config
@@ -51,18 +51,10 @@ class LLMConfig:
     Default port: 8080
     """
 
-    base_url: str = os.getenv(
-        "LLM_BASE_URL", os.getenv("VLLM_BASE_URL", "http://localhost:8080/v1")
-    )
-    model_name: str = os.getenv(
-        "LLM_MODEL", os.getenv("VLLM_MODEL", "qwen2.5-coder-14b-instruct-q8_0.gguf")
-    )
-    max_tokens: int = int(
-        os.getenv("LLM_MAX_TOKENS", os.getenv("VLLM_MAX_TOKENS", "8192"))
-    )
-    temperature: float = float(
-        os.getenv("LLM_TEMPERATURE", os.getenv("VLLM_TEMPERATURE", "0.1"))
-    )
+    base_url: str = os.getenv("LLM_BASE_URL", os.getenv("VLLM_BASE_URL", "http://localhost:8080/v1"))
+    model_name: str = os.getenv("LLM_MODEL", os.getenv("VLLM_MODEL", "qwen2.5-coder-14b-instruct-q8_0.gguf"))
+    max_tokens: int = int(os.getenv("LLM_MAX_TOKENS", os.getenv("VLLM_MAX_TOKENS", "8192")))
+    temperature: float = float(os.getenv("LLM_TEMPERATURE", os.getenv("VLLM_TEMPERATURE", "0.1")))
     timeout: int = int(os.getenv("LLM_TIMEOUT", os.getenv("VLLM_TIMEOUT", "300")))
 
     # Reasoning model mi? (llama-cpp'de reasoning_content dondurur)
@@ -149,7 +141,7 @@ class IndexConfig:
 
 @dataclass
 class AppConfig:
-    """Tum konfigürasyonlarin birlesimi."""
+    """Union of all configurations."""
 
     embedder: EmbedderConfig = field(default_factory=EmbedderConfig)
     llm: LLMConfig = field(default_factory=LLMConfig)

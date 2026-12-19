@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 
 def cmd_backup(args: "argparse.Namespace") -> int:
-    """Proje dizinini sıkıştırıp zaman damgası ile yedekler."""
+    """Archive the project directory with a timestamped backup."""
 
     fmt = OutputFormatter()
 
@@ -24,16 +24,16 @@ def cmd_backup(args: "argparse.Namespace") -> int:
     # Kaynak dizin (proje dizini)
     source_dir = Path(args.source_dir).resolve()
     if not source_dir.exists() or not source_dir.is_dir():
-        fmt.print_error(f"Kaynak dizin bulunamadı: {source_dir}")
+        fmt.print_error(f"source directory not found: {source_dir}")
         return 1
 
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     backup_file_path = output_dir / f"code_rag_pro_{timestamp}.tar.gz"
 
-    fmt.print_info(f"Yedekleme yapılıyor: {source_dir} -> {backup_file_path}")
+    fmt.print_info(f"backing up: {source_dir} -> {backup_file_path}")
 
     try:
-        # Gereksiz/büyük dosyaları ve dizinleri filtrele
+        # filter out unnecessary/large files and directories
         exclude_names = {
             "__pycache__",
             ".git",
@@ -58,9 +58,9 @@ def cmd_backup(args: "argparse.Namespace") -> int:
         with tarfile.open(backup_file_path, "w:gz") as tar:
             tar.add(source_dir, arcname=source_dir.name, filter=filter_func)
 
-        fmt.print_success(f"Yedekleme başarıyla tamamlandı: {backup_file_path}")
+        fmt.print_success(f"backup completed successfully: {backup_file_path}")
         return 0
     except Exception as e:
         logger.debug(f"Backup error: {e}", exc_info=True)
-        fmt.print_error(f"Yedekleme sırasında hata oluştu: {e}")
+        fmt.print_error(f"error during backup: {e}")
         return 1

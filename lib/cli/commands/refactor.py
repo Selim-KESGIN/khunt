@@ -7,7 +7,7 @@ from output_formatter import OutputFormatter
 
 
 def _print_suggestion(fmt: OutputFormatter, s, sev_icon: dict) -> None:
-    """Tek bir önerinin detaylarını ekrana yazdırır."""
+    """Print the details of a single suggestion."""
     icon = sev_icon.get(s.severity, "•")
     fmt.console.print(f"\n{icon} [bold cyan]{s.title}[/bold cyan] [{s.effort}]")
     fmt.console.print(f"  [dim]{s.location}[/dim]")
@@ -21,13 +21,9 @@ def _print_suggestion(fmt: OutputFormatter, s, sev_icon: dict) -> None:
 
 
 def _validate_suggestion(validator, s, fmt: OutputFormatter) -> dict:
-    """Öneriyi doğrular ve sonuç ekran çıktılarını basar."""
+    """Validate a suggestion and print the result-screen output."""
     vresult = validator.validate(s.before, s.after)
-    status = (
-        "✅"
-        if vresult["pass_rate"] >= 75
-        else "❌" if vresult["pass_rate"] < 50 else "⚠️"
-    )
+    status = "✅" if vresult["pass_rate"] >= 75 else "❌" if vresult["pass_rate"] < 50 else "⚠️"
     fmt.console.print(f"\n  {status} Validation: {vresult['pass_rate']}%")
     fmt.console.print(
         f"     Syntax: {'✅' if vresult['syntax_valid'] else '❌'} | "
@@ -42,10 +38,8 @@ def _validate_suggestion(validator, s, fmt: OutputFormatter) -> dict:
 
 
 def _apply_single_suggestion(s, engine, fmt: OutputFormatter) -> bool:
-    """Tek bir öneriyi hedef dosyaya uygular."""
-    target_file = (
-        s.location.split(":")[0].strip() if ":" in s.location else s.location.strip()
-    )
+    """Apply a single suggestion to the target file."""
+    target_file = s.location.split(":")[0].strip() if ":" in s.location else s.location.strip()
     if not target_file or not Path(target_file).exists():
         fn_name = s.title.replace("Refactor ", "").split(" in ")[0].strip()
         if not fn_name:
@@ -74,9 +68,7 @@ def _apply_single_suggestion(s, engine, fmt: OutputFormatter) -> bool:
 
         new_source = replace_function_in_file(source, fn_name, s.after)
         if new_source is None:
-            fmt.console.print(
-                f"[yellow]⚠ Degistirilemedi: {fn_name} in {target_file}[/yellow]"
-            )
+            fmt.console.print(f"[yellow]⚠ Degistirilemedi: {fn_name} in {target_file}[/yellow]")
             return False
 
         Path(target_file).write_text(new_source, encoding="utf-8")
@@ -87,17 +79,13 @@ def _apply_single_suggestion(s, engine, fmt: OutputFormatter) -> bool:
         return False
 
 
-def _get_suggestions_to_apply(
-    args, suggestions, passed_count, fmt: OutputFormatter
-) -> list:
-    """Uygulanacak doğrulanmış öneri listesini hazırlar."""
+def _get_suggestions_to_apply(args, suggestions, passed_count, fmt: OutputFormatter) -> list:
+    """Prepare the list of validated suggestions to apply."""
     from validator import RefactoringValidator
 
     validator = RefactoringValidator()
     if not args.validate:
-        fmt.print_warning(
-            "--apply icin --validate de gerekli. Once dogrulama yapiliyor..."
-        )
+        fmt.print_warning("--apply icin --validate de gerekli. Once dogrulama yapiliyor...")
         passed_suggestions = []
         for s in suggestions[:15]:
             vresult = validator.validate(s.before, s.after)
@@ -105,9 +93,7 @@ def _get_suggestions_to_apply(
                 passed_suggestions.append((s, vresult))
         return passed_suggestions
 
-    suggestions_to_apply = [
-        (s, {}) for i, s in enumerate(suggestions[:15]) if i < passed_count
-    ]
+    suggestions_to_apply = [(s, {}) for i, s in enumerate(suggestions[:15]) if i < passed_count]
     validated = []
     for s, _ in suggestions_to_apply:
         vresult = validator.validate(s.before, s.after)
@@ -117,12 +103,12 @@ def _get_suggestions_to_apply(
 
 
 def _cmd_target_default(engine, target: str, args) -> list:
-    """Belirli bir hedef fonksiyon/modül için LLM'li veya normal analizi yürütür."""
+    """Run LLM-assisted or plain analysis for a specific target function/module."""
     return engine.analyze_with_llm(target) if args.llm else engine.analyze(target)
 
 
 def _cmd_all(engine, target: str, args) -> list:
-    """Tüm projeyi analiz eden işleyici."""
+    """Handler that analyzes the whole project."""
     return engine.analyze_all()
 
 
@@ -143,7 +129,7 @@ def cmd_refactor(args: "argparse.Namespace") -> int:
     if args.file:
         suggestions = engine.analyze_file(args.file)
     else:
-        # Belirtilen alt komutlar (search, bugs vb.) veya doğrudan hedef isimleri default işleyiciye yönlendirilir
+        # listed subcommands (search, bugs, etc.) or direct target names route to the default handler
         handler = HANDLERS.get(args.target, _cmd_target_default)
         suggestions = handler(engine, args.target, args)
 
@@ -178,34 +164,22 @@ def cmd_refactor(args: "argparse.Namespace") -> int:
         )
 
     if args.apply:
-        suggestions_to_apply = _get_suggestions_to_apply(
-            args, suggestions, passed_count, fmt
-        )
+        suggestions_to_apply = _get_suggestions_to_apply(args, suggestions, passed_count, fmt)
         if not suggestions_to_apply:
             fmt.console.print("[yellow]Uygulanabilir oneri bulunamadi.[/yellow]")
             return 0
 
-        fmt.console.print(
-            f"\n[bold]⚡ {len(suggestions_to_apply)} oneri uygulaniyor...[/bold]"
-        )
+        fmt.console.print(f"\n[bold]⚡ {len(suggestions_to_apply)} oneri uygulaniyor...[/bold]")
         from self_perfect import create_project_backup
 
         backup_path = create_project_backup()
         fmt.console.print(f"[dim]📦 Yedek: {backup_path}[/dim]")
 
-        applied = sum(
-            1
-            for s, _ in suggestions_to_apply
-            if _apply_single_suggestion(s, engine, fmt)
-        )
+        applied = sum(1 for s, _ in suggestions_to_apply if _apply_single_suggestion(s, engine, fmt))
         skipped = len(suggestions_to_apply) - applied
 
-        fmt.console.print(
-            f"\n[bold]Sonuc:[/bold] {applied} uygulandi, {skipped} atlandi"
-        )
+        fmt.console.print(f"\n[bold]Sonuc:[/bold] {applied} uygulandi, {skipped} atlandi")
         if applied > 0:
-            fmt.console.print(
-                "[yellow]⚠ Testleri calistirarak dogrulama yapmaniz onerilir.[/yellow]"
-            )
+            fmt.console.print("[yellow]⚠ Testleri calistirarak dogrulama yapmaniz onerilir.[/yellow]")
 
     return 0

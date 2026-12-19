@@ -7,7 +7,7 @@ from output_formatter import OutputFormatter
 
 
 def cmd_standards(args: "argparse.Namespace") -> int:
-    """Kodlama standartlari uygunluk kontrolu (19. analizör)."""
+    """Coding-standards compliance check (analyzer 19)."""
     fmt = OutputFormatter()
     from standards_checker import StandardsChecker
 
@@ -25,7 +25,7 @@ def cmd_standards(args: "argparse.Namespace") -> int:
 
     summary = checker.summary()
 
-    # JSON çıktı
+    # JSON output
     if args.json:
         import json as _json
 
@@ -49,13 +49,12 @@ def cmd_standards(args: "argparse.Namespace") -> int:
         print(_json.dumps(result, indent=2, ensure_ascii=False))
         return 0
 
-    # Rich çıktı
+    # rich output
     icon_map: Dict[str, str] = {"FAIL": "🔴", "WARN": "🟡", "INFO": "ℹ️"}
 
     fmt.console.print("\n[bold]📐 Coding Rules Compliance Report[/bold]")
     fmt.console.print(
-        f"  Taranan kural: {summary['total_rules_checked']} | "
-        f"Toplam ihlal: {summary['total_violations']}"
+        f"  Taranan kural: {summary['total_rules_checked']} | " f"Toplam ihlal: {summary['total_violations']}"
     )
     fmt.console.print(
         f"  Skor: [{_score_color(summary['score'])}]"
@@ -63,68 +62,50 @@ def cmd_standards(args: "argparse.Namespace") -> int:
         f"[/{_score_color(summary['score'])}]"
     )
 
-    # Kategori bazlı özet
+    # per-category summary
     ai_violations = [v for v in violations if v.rule_id.startswith("CODING-")]
     test_violations = [v for v in violations if v.rule_id.startswith("TEST-")]
     sec_violations = [v for v in violations if v.rule_id.startswith("SEC-")]
     review_violations = [v for v in violations if v.rule_id.startswith("REVIEW-")]
     dev_violations = [v for v in violations if v.rule_id.startswith("DEVIATION-")]
 
-    fmt.console.print(
-        f"\n[bold]AI Coding Standards[/bold]  ({len(ai_violations)} ihlal)"
-    )
+    fmt.console.print(f"\n[bold]AI Coding Standards[/bold]  ({len(ai_violations)} ihlal)")
     for group in _group_by_id(ai_violations):
         icon = icon_map.get(group["severity"], "  ")
-        fmt.console.print(
-            f"  {icon} {group['id']} {group['name']:30s} {group['count']:>4} ihlal"
-        )
+        fmt.console.print(f"  {icon} {group['id']} {group['name']:30s} {group['count']:>4} ihlal")
 
     if test_violations:
-        fmt.console.print(
-            f"\n[bold]Test Standards[/bold]  ({len(test_violations)} ihlal)"
-        )
+        fmt.console.print(f"\n[bold]Test Standards[/bold]  ({len(test_violations)} ihlal)")
         for group in _group_by_id(test_violations):
             icon = icon_map.get(group["severity"], "  ")
-            fmt.console.print(
-                f"  {icon} {group['id']} {group['name']:30s} {group['count']:>4} ihlal"
-            )
+            fmt.console.print(f"  {icon} {group['id']} {group['name']:30s} {group['count']:>4} ihlal")
 
     if sec_violations:
         fmt.console.print(f"\n[bold]Security[/bold]  ({len(sec_violations)} ihlal)")
         for group in _group_by_id(sec_violations):
             icon = icon_map.get(group["severity"], "  ")
-            fmt.console.print(
-                f"  {icon} {group['id']} {group['name']:30s} {group['count']:>4} ihlal"
-            )
+            fmt.console.print(f"  {icon} {group['id']} {group['name']:30s} {group['count']:>4} ihlal")
 
     if review_violations:
-        fmt.console.print(
-            f"\n[bold]Review Protocol[/bold]  ({len(review_violations)} ihlal)"
-        )
+        fmt.console.print(f"\n[bold]Review Protocol[/bold]  ({len(review_violations)} ihlal)")
         for group in _group_by_id(review_violations):
             icon = icon_map.get(group["severity"], "  ")
-            fmt.console.print(
-                f"  {icon} {group['id']} {group['name']:30s} {group['count']:>4} ihlal"
-            )
+            fmt.console.print(f"  {icon} {group['id']} {group['name']:30s} {group['count']:>4} ihlal")
 
     if dev_violations:
-        fmt.console.print(
-            f"\n[bold]Deviation Process[/bold]  ({len(dev_violations)} ihlal)"
-        )
+        fmt.console.print(f"\n[bold]Deviation Process[/bold]  ({len(dev_violations)} ihlal)")
         for group in _group_by_id(dev_violations):
             icon = icon_map.get(group["severity"], "  ")
-            fmt.console.print(
-                f"  {icon} {group['id']} {group['name']:30s} {group['count']:>4} ihlal"
-            )
+            fmt.console.print(f"  {icon} {group['id']} {group['name']:30s} {group['count']:>4} ihlal")
 
-    # Detaylı çıktı
+    # verbose output
     DISPLAY_LIMIT = args.limit if args.limit and args.limit > 0 else len(violations)
     if args.detail and violations:
         display_count = min(DISPLAY_LIMIT, len(violations))
         label = (
-            f"Detaylı İhlal Listesi (toplam {len(violations)})"
+            f"Detailed Violation List (total {len(violations)})"
             if DISPLAY_LIMIT >= len(violations)
-            else f"Detaylı İhlal Listesi (ilk {display_count} / {len(violations)})"
+            else f"Detailed Violation List (first {display_count} / {len(violations)})"
         )
         fmt.console.print(f"\n[bold]🔽 {label}:[/bold]")
         for i, v in enumerate(violations[:display_count], 1):
@@ -137,13 +118,13 @@ def cmd_standards(args: "argparse.Namespace") -> int:
             if v.suggestion:
                 fmt.console.print(f"      [dim]→ {v.suggestion}[/dim]")
             if v.deviation:
-                fmt.console.print("      [green]✓ DEVIATION onaylı[/green]")
+                fmt.console.print("      [green]✓ DEVIATION approved[/green]")
 
     return 0
 
 
 def _score_color(score: int) -> str:
-    """Skor rengini döner."""
+    """Return the color for a score."""
     if score >= 90:
         return "green"
     elif score >= 75:
@@ -154,7 +135,7 @@ def _score_color(score: int) -> str:
 
 
 def _group_by_id(violations: list[Any]) -> list[Dict[str, Any]]:
-    """İhlalleri rule_id'ye göre gruplar, özet döner."""
+    """Group violations by rule_id and return a summary."""
     groups: dict[str, Any] = {}
     for v in violations:
         if v.rule_id not in groups:

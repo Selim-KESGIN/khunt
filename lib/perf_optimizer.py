@@ -70,10 +70,7 @@ class ResultCache:
             prefix = f"{analyzer}:" if analyzer else ""
             suffix = f":{func_name}" if func_name else ""
             to_remove = [
-                k
-                for k in self._cache
-                if (not prefix or k.startswith(prefix))
-                and (not suffix or k.endswith(suffix))
+                k for k in self._cache if (not prefix or k.startswith(prefix)) and (not suffix or k.endswith(suffix))
             ]
             for k in to_remove:
                 del self._cache[k]

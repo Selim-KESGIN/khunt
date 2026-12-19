@@ -3,9 +3,10 @@
 import argparse
 from typing import Any
 
+from rich.table import Table
+
 from output_formatter import OutputFormatter
 from profiles import ProfileManager
-from rich.table import Table
 
 
 def _profile_list(fmt: OutputFormatter, pm: Any, args: Any) -> int:

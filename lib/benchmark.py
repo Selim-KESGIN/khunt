@@ -93,11 +93,7 @@ class BenchmarkRunner:
             "first_score": first,
             "last_score": last,
             "delta": delta,
-            "trend": (
-                "📈 Iyilesiyor"
-                if delta > 2
-                else "📉 Kotulesiyor" if delta < -2 else "➡️ Stabil"
-            ),
+            "trend": ("📈 Iyilesiyor" if delta > 2 else "📉 Kotulesiyor" if delta < -2 else "➡️ Stabil"),
             "bugs_delta": bugs_last - bugs_first,
             "first_date": history[0]["timestamp"][:10],
             "last_date": history[-1]["timestamp"][:10],

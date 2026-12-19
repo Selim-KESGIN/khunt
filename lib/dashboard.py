@@ -120,19 +120,9 @@ class HealthDashboard:
 
     def _collect_stats(self) -> Dict[str, Any]:
         files = len(set(ch.get("file", "") for ch in self._meta))
-        funcs = len(
-            set(
-                ch.get("function_name", "")
-                for ch in self._meta
-                if ch.get("function_name")
-            )
-        )
-        classes = len(
-            set(ch.get("class_name", "") for ch in self._meta if ch.get("class_name"))
-        )
-        total_lines = sum(
-            ch.get("end_line", 0) - ch.get("start_line", 0) for ch in self._meta
-        )
+        funcs = len(set(ch.get("function_name", "") for ch in self._meta if ch.get("function_name")))
+        classes = len(set(ch.get("class_name", "") for ch in self._meta if ch.get("class_name")))
+        total_lines = sum(ch.get("end_line", 0) - ch.get("start_line", 0) for ch in self._meta)
         total_cc = sum(ch.get("complexity", 0) for ch in self._meta)
         avg_cc = round(total_cc / max(funcs, 1), 1)
 
@@ -186,15 +176,7 @@ class HealthDashboard:
         grade = (
             "A+"
             if score >= 95
-            else (
-                "A"
-                if score >= 85
-                else (
-                    "B"
-                    if score >= 70
-                    else "C" if score >= 55 else "D" if score >= 40 else "F"
-                )
-            )
+            else ("A" if score >= 85 else ("B" if score >= 70 else "C" if score >= 55 else "D" if score >= 40 else "F"))
         )
 
         return {
@@ -226,11 +208,7 @@ class HealthDashboard:
         hs = self.compute_score()
 
         # Baslik
-        grade_color = (
-            "green"
-            if hs["grade"][0] in "AB"
-            else "yellow" if hs["grade"][0] == "C" else "red"
-        )
+        grade_color = "green" if hs["grade"][0] in "AB" else "yellow" if hs["grade"][0] == "C" else "red"
         console.print(
             Panel(
                 f"[bold]Project Health: [{grade_color}]"
@@ -277,9 +255,7 @@ class HealthDashboard:
         if hs["overall_score"] >= 85:
             console.print("[green]Production ready ✓[/green]")
         elif hs["overall_score"] >= 60:
-            console.print(
-                "[yellow]Needs attention — review highlighted issues[/yellow]"
-            )
+            console.print("[yellow]Needs attention — review highlighted issues[/yellow]")
         else:
             console.print("[red]Critical — immediate action recommended[/red]")
 
@@ -311,7 +287,5 @@ class HealthDashboard:
             "hours": {k: round(v, 1) for k, v in debt.items()},
             "total_hours": round(total, 1),
             "total_days": round(total / 8, 1),
-            "priority": (
-                "✅ Dusuk" if total < 8 else "🟡 Orta" if total < 24 else "🔴 Yuksek"
-            ),
+            "priority": ("✅ Dusuk" if total < 8 else "🟡 Orta" if total < 24 else "🔴 Yuksek"),
         }

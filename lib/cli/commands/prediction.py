@@ -17,43 +17,39 @@ from predictor import RiskPredictor
 
 def register_subparsers(subparsers: Any) -> None:
     # predict
-    p = subparsers.add_parser("predict", help="Bug/degisiklik tahmini")
+    p = subparsers.add_parser("predict", help="Bug/change prediction")
     p.add_argument(
         "predict_command",
         choices=["all", "file", "function"],
         default="all",
         nargs="?",
-        help="Tahmin tipi",
+        help="Prediction type",
     )
-    p.add_argument("target", nargs="?", default=None, help="Dosya veya fonksiyon")
-    p.add_argument("--top_n", type=int, default=10, help="Top N riskli fonksiyon")
+    p.add_argument("target", nargs="?", default=None, help="File or function")
+    p.add_argument("--top_n", type=int, default=10, help="Top N riskiest functions")
 
     # perf
-    p = subparsers.add_parser("perf", help="Performans optimizasyon onerileri")
+    p = subparsers.add_parser("perf", help="Performance optimization suggestions")
     p.add_argument("--file", "-f", default=None)
     p.add_argument("--function", "-fn", default=None)
-    p.add_argument("--cache-stats", action="store_true", help="Cache istatistikleri")
-    p.add_argument("--clear-cache", action="store_true", help="Cache temizle")
-    p.add_argument("--parallel", default=None, help="Paralel analiz")
-    p.add_argument("--workers", type=int, default=4, help="Worker sayisi")
+    p.add_argument("--cache-stats", action="store_true", help="Cache statistics")
+    p.add_argument("--clear-cache", action="store_true", help="Clear cache")
+    p.add_argument("--parallel", default=None, help="Parallel analysis")
+    p.add_argument("--workers", type=int, default=4, help="Number of workers")
 
     # feature
-    p = subparsers.add_parser(
-        "feature", help="Fonksiyon analiz (complexity, coverage, etc.)"
-    )
+    p = subparsers.add_parser("feature", help="Function analysis (complexity, coverage, etc.)")
     p.add_argument("--file", "-f", default=None)
     p.add_argument("--function", "-fn", default=None)
-    p.add_argument("--compare", action="store_true", help="Feature karsilastirmasi")
-    p.add_argument("--feature", default=None, help="Tek feature analizi")
-    p.add_argument("--deps", action="store_true", help="Feature bagimliliklari")
-    p.add_argument("--limit", type=int, default=10, help="Sonuc limiti")
+    p.add_argument("--compare", action="store_true", help="Feature comparison")
+    p.add_argument("--feature", default=None, help="Single feature analysis")
+    p.add_argument("--deps", action="store_true", help="Feature dependencies")
+    p.add_argument("--limit", type=int, default=10, help="Result limit")
 
     # impact
-    p = subparsers.add_parser("impact", help="Etki alan analizi")
-    p.add_argument("function", help="Fonksiyon adi")
-    p.add_argument(
-        "--compare", "-c", default=None, help="Karlastirma icin 2. fonksiyon"
-    )
+    p = subparsers.add_parser("impact", help="Domain analysis")
+    p.add_argument("function", help="Function name")
+    p.add_argument("--compare", "-c", default=None, help="Second function for comparison")
 
 
 # ---------------------------------------------------------------------------
@@ -109,20 +105,11 @@ def cmd_perf(args: argparse.Namespace) -> int:
 
         if args.json:
 
-            print(
-                _json.dumps(
-                    {"issues": issues, "total_ms": total}, indent=2, ensure_ascii=False
-                )
-            )
+            print(_json.dumps({"issues": issues, "total_ms": total}, indent=2, ensure_ascii=False))
         else:
-            fmt.console.print(
-                f"\n[bold]⚡ Performans Raporu ({len(issues)} entry, {total:.2f}ms):[/bold]"
-            )
+            fmt.console.print(f"\n[bold]⚡ Performans Raporu ({len(issues)} entry, {total:.2f}ms):[/bold]")
             for i in issues[:20]:
-                fmt.console.print(
-                    f"  [dim]{i.get('name', '?')}[/dim] "
-                    f"— {i.get('duration_ms', '?')}ms"
-                )
+                fmt.console.print(f"  [dim]{i.get('name', '?')}[/dim] " f"— {i.get('duration_ms', '?')}ms")
         return 0
     except ImportError as e:
         fmt.print_error(f"Modul yuklenemedi: {e}")
@@ -151,9 +138,7 @@ def cmd_feature(args: argparse.Namespace) -> int:
             print(_json.dumps(feats, indent=2, ensure_ascii=False))
         else:
             if isinstance(feats, list):
-                fmt.console.print(
-                    f"\n[bold]🔬 Fonksiyon Analizi ({len(feats)}):[/bold]"
-                )
+                fmt.console.print(f"\n[bold]🔬 Fonksiyon Analizi ({len(feats)}):[/bold]")
                 for f in feats[:20]:
                     fmt.console.print(
                         f"  {f.get('name', '?')}: "
@@ -163,9 +148,7 @@ def cmd_feature(args: argparse.Namespace) -> int:
                     )
             else:
                 fmt.console.print("\n[bold]🔬 Feature Health:[/bold]")
-                fmt.console.print(
-                    f"  {_json.dumps(feats, indent=2, ensure_ascii=False)}"
-                )
+                fmt.console.print(f"  {_json.dumps(feats, indent=2, ensure_ascii=False)}")
         return 0
     except ImportError as e:
         fmt.print_error(f"Modul yuklenemedi: {e}")

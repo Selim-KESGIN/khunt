@@ -43,9 +43,7 @@ def _kisa(r: Dict[str, Any]) -> Dict[str, Any]:
         return {"rule": r.get("ruleId", "?"), "mesaj": "konum cikarilamadi"}
 
 
-def diff_baselines(
-    eski: List[Dict[str, Any]], yeni: List[Dict[str, Any]]
-) -> Dict[str, Any]:
+def diff_baselines(eski: List[Dict[str, Any]], yeni: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Iki SARIF results listesini karsilastirir.
 
     Doner: {yeni: [...], duzeltildi: [...], degisim_yok: int, ozet: str}

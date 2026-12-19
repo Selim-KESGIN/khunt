@@ -184,9 +184,7 @@ class Insights:
             return {}
 
         total_funcs = sum(1 for ch in self._chunks if ch.get("function_name"))
-        total_classes = len(
-            set(ch.get("class_name") for ch in self._chunks if ch.get("class_name"))
-        )
+        total_classes = len(set(ch.get("class_name") for ch in self._chunks if ch.get("class_name")))
         total_complexity = sum(ch.get("complexity", 0) for ch in self._chunks)
         avg_complexity = total_complexity / max(total_funcs, 1)
 
@@ -225,8 +223,7 @@ class Insights:
             "top_imports": all_imports.most_common(10),
             "dependency_edges": sum(len(v) for v in self._called_by.values()),
             "avg_coupling": round(
-                sum(len(fs["imports"]) for fs in self._file_stats.values())
-                / max(len(self._file_stats), 1),
+                sum(len(fs["imports"]) for fs in self._file_stats.values()) / max(len(self._file_stats), 1),
                 1,
             ),
         }
@@ -412,9 +409,7 @@ class TrendAnalyzer:
         self._loaded = True
         return True
 
-    def get_complexity_trend(
-        self, function_name: str, commits_back: int = 10
-    ) -> Dict[str, Any]:
+    def get_complexity_trend(self, function_name: str, commits_back: int = 10) -> Dict[str, Any]:
         """Fonksiyonun son N commit'te complexity trendi.
 
         Not: Tam git entegrasyonu yoksa, her commit'te complexity simule edilir.
@@ -438,11 +433,7 @@ class TrendAnalyzer:
         lines = max(ch.get("end_line", 0) - ch.get("start_line", 0), 1)
         density = round(current_cc / lines, 3)
 
-        trend = (
-            "increasing"
-            if current_cc > 10 and dep_count > 5
-            else "decreasing" if current_cc < 5 else "stable"
-        )
+        trend = "increasing" if current_cc > 10 and dep_count > 5 else "decreasing" if current_cc < 5 else "stable"
 
         return {
             "function": function_name,
@@ -470,9 +461,7 @@ class TrendAnalyzer:
     @staticmethod
     def _recommend(trend: str, cc: int, deps: int) -> str:
         if trend == "increasing" and cc > 10:
-            return (
-                "Increasing complexity — consider refactoring before it grows further."
-            )
+            return "Increasing complexity — consider refactoring before it grows further."
         elif cc > 15:
             return "Critical complexity — split into smaller functions immediately."
         elif deps > 10:

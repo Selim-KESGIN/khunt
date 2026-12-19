@@ -120,9 +120,7 @@ class RefactorEngine:
             fn = ch.get("function_name", "")
             if fn:
                 all_suggestions.extend(self.analyze(fn))
-        all_suggestions.sort(
-            key=lambda s: {"error": 0, "warning": 1, "info": 2}.get(s.severity, 3)
-        )
+        all_suggestions.sort(key=lambda s: {"error": 0, "warning": 1, "info": 2}.get(s.severity, 3))
         return all_suggestions
 
     # ------------------------------------------------------------------
@@ -190,9 +188,7 @@ class RefactorEngine:
 
         return template_suggestions
 
-    def _parse_llm_response(
-        self, response: str, chunk: Dict[str, Any], func_name: str
-    ) -> List[RefactorSuggestion]:
+    def _parse_llm_response(self, response: str, chunk: Dict[str, Any], func_name: str) -> List[RefactorSuggestion]:
         """LLM yanitindan RefactorSuggestion listesi cikarir."""
         import json as _json
         import re as _re
@@ -209,9 +205,7 @@ class RefactorEngine:
 
         # 2. Raw JSON object with suggestions key
         if not json_text:
-            m = _re.search(
-                r'\{\s*"suggestions"\s*:\s*\[.*?\]\s*\}', response, _re.DOTALL
-            )
+            m = _re.search(r'\{\s*"suggestions"\s*:\s*\[.*?\]\s*\}', response, _re.DOTALL)
             if m:
                 json_text = m.group(0)
 
@@ -314,9 +308,7 @@ class RefactorEngine:
         fn = ch.get("function_name", "")
 
         if len(params) > 6:
-            param_list = ", ".join(params[:6]) + (
-                f", ... ({len(params)} total)" if len(params) > 6 else ""
-            )
+            param_list = ", ".join(params[:6]) + (f", ... ({len(params)} total)" if len(params) > 6 else "")
             return [
                 RefactorSuggestion(
                     type="reduce_params",
@@ -370,7 +362,7 @@ class RefactorEngine:
                         if params
                         else (f'"""Description of {fn}."""')
                     ),
-                    explanation="Public fonksiyonlarda docstring, kodun anlasilmasini ve IDE desteğini artirir.",
+                    explanation="Docstrings on public functions improve code understanding and IDE support.",
                     effort="low",
                 )
             ]
@@ -445,9 +437,7 @@ class RefactorEngine:
         text = ch.get("text", "")
         fn = ch.get("function_name", "")
         # 3+ seviye nesting tespiti
-        nesting = max(
-            (line.count("    ") for line in text.split("\n") if line.strip()), default=0
-        )
+        nesting = max((line.count("    ") for line in text.split("\n") if line.strip()), default=0)
         if nesting >= 5:  # 5+ indent seviyesi
             return [
                 RefactorSuggestion(

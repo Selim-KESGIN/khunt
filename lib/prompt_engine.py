@@ -59,7 +59,7 @@ def sanitize_user_input(query: str) -> str:
         from exceptions import PromptInjectionError
 
         raise PromptInjectionError(query)
-    # Escape özel karakterler (LLM'in talimat olarak yorumlamasin)
+    # escape special characters (so the LLM does not read them as instructions)
     sanitized = query.replace("{", "{{").replace("}", "}}")
     return sanitized
 
@@ -99,9 +99,7 @@ class PromptTemplate:
             result = result.replace("{few_shot}", shots)
         # Output format
         if self.output_format and "{output_format}" in result:
-            result = result.replace(
-                "{output_format}", json.dumps(self.output_format, indent=2)
-            )
+            result = result.replace("{output_format}", json.dumps(self.output_format, indent=2))
         return result
 
 
@@ -266,9 +264,7 @@ class PromptEngine:
         """Isme gore template getir."""
         return self.TEMPLATES.get(name)
 
-    def build(
-        self, template_name: str, sanitize: bool = True, **kwargs: Any
-    ) -> Dict[str, Any]:
+    def build(self, template_name: str, sanitize: bool = True, **kwargs: Any) -> Dict[str, Any]:
         """Template render edip LLM cagrisi icin hazirla.
 
         Args:
@@ -298,9 +294,7 @@ class PromptEngine:
             "max_tokens": tmpl.max_tokens,
         }
 
-    def ground_check(
-        self, response: str, metadata_chunks: List[Dict[str, Any]]
-    ) -> Dict[str, Any]:
+    def ground_check(self, response: str, metadata_chunks: List[Dict[str, Any]]) -> Dict[str, Any]:
         """LLM yanitindaki dosya:satir referanslarini indeksle dogrula.
 
         Returns:
@@ -339,11 +333,7 @@ class PromptEngine:
                 else (
                     "Mostly reliable"
                     if score >= 0.7
-                    else (
-                        "Some hallucinations"
-                        if score >= 0.5
-                        else "High hallucination risk — verify output"
-                    )
+                    else ("Some hallucinations" if score >= 0.5 else "High hallucination risk — verify output")
                 )
             ),
         }
@@ -393,9 +383,7 @@ class PromptEngine:
             parsed = self.extract_json(response)
             checks["valid_json"] = parsed is not None
             if parsed and expected_structure:
-                checks["has_expected_keys"] = all(
-                    k in parsed for k in expected_structure
-                )
+                checks["has_expected_keys"] = all(k in parsed for k in expected_structure)
         else:
             checks["valid_json"] = False
 
@@ -413,9 +401,7 @@ class PromptEngine:
         score = passed / max(total, 1)
 
         return {
-            "hallucination_risk": (
-                "low" if score >= 0.8 else "medium" if score >= 0.5 else "high"
-            ),
+            "hallucination_risk": ("low" if score >= 0.8 else "medium" if score >= 0.5 else "high"),
             "score": round(score, 2),
             "checks": checks,
         }

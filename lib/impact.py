@@ -76,9 +76,7 @@ class ImpactAnalyzer:
                 self._called_by[dep].add(fn)
 
         self._loaded = True
-        logger.info(
-            f"Impact: {len(self._calls)} func, " f"{len(self._called_by)} reverse edges"
-        )
+        logger.info(f"Impact: {len(self._calls)} func, " f"{len(self._called_by)} reverse edges")
         return True
 
     # ------------------------------------------------------------------
@@ -99,9 +97,7 @@ class ImpactAnalyzer:
             # partial match dene
             matches = [fn for fn in self._func_info if func_name in fn]
             if not matches:
-                return {
-                    "error": f"'{func_name}' bulunamadi. Benzer: {', '.join(matches[:5])}"
-                }
+                return {"error": f"'{func_name}' bulunamadi. Benzer: {', '.join(matches[:5])}"}
             func_name = matches[0]
 
         info = self._func_info[func_name]
@@ -137,9 +133,7 @@ class ImpactAnalyzer:
             affected_files[fpath].append(fn)
 
         # Test dosyalari
-        test_files = [
-            f for f in affected_files if "test_" in Path(f).name or "/test" in f
-        ]
+        test_files = [f for f in affected_files if "test_" in Path(f).name or "/test" in f]
 
         return {
             "function": func_name,
@@ -158,9 +152,7 @@ class ImpactAnalyzer:
             "affected_files": len(affected_files),
             "affected_files_detail": [
                 {"file": f, "functions": funcs[:8], "count": len(funcs)}
-                for f, funcs in sorted(
-                    affected_files.items(), key=lambda x: -len(x[1])
-                )[:10]
+                for f, funcs in sorted(affected_files.items(), key=lambda x: -len(x[1]))[:10]
             ],
             "test_files": test_files,
             "recommendation": self._recommend(level, cc, blast_list),
@@ -181,11 +173,7 @@ class ImpactAnalyzer:
                 "risk": rb.get("risk_level", "?"),
                 "blast": rb.get("blast_radius", 0),
             },
-            "safer_to_change": (
-                func_a
-                if ra.get("blast_radius", 999) <= rb.get("blast_radius", 999)
-                else func_b
-            ),
+            "safer_to_change": (func_a if ra.get("blast_radius", 999) <= rb.get("blast_radius", 999) else func_b),
         }
 
     def most_impactful(self, top_n: int = 10) -> List[Dict[str, Any]]:
@@ -210,9 +198,7 @@ class ImpactAnalyzer:
         ranked.sort(key=lambda x: x["risk_score"], reverse=True)
         return ranked[:top_n]
 
-    def dependency_path(
-        self, from_func: str, to_func: str, max_depth: int = 5
-    ) -> Optional[List[str]]:
+    def dependency_path(self, from_func: str, to_func: str, max_depth: int = 5) -> Optional[List[str]]:
         """Iki fonksiyon arasindaki en kisa bagimlilik yolunu bul (BFS).
 
         Returns:
@@ -277,7 +263,4 @@ class ImpactAnalyzer:
                 "3. Consider interface/abstraction if coupling is high."
             )
         else:
-            return (
-                f"Low risk — affects only {len(blast)} functions.\n"
-                "Safe to refactor. Standard testing sufficient."
-            )
+            return f"Low risk — affects only {len(blast)} functions.\n" "Safe to refactor. Standard testing sufficient."

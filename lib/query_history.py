@@ -80,18 +80,14 @@ class QueryHistory:
         """ID'ye gore sorgu getir."""
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
-            row = conn.execute(
-                "SELECT * FROM query_history WHERE id = ?", (query_id,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM query_history WHERE id = ?", (query_id,)).fetchone()
         return dict(row) if row else None
 
     def stats(self) -> Dict[str, Any]:
         """Gecmis istatistikleri."""
         with sqlite3.connect(self.db_path) as conn:
             total = conn.execute("SELECT COUNT(*) FROM query_history").fetchone()[0]
-            methods = conn.execute(
-                "SELECT method, COUNT(*) FROM query_history GROUP BY method"
-            ).fetchall()
+            methods = conn.execute("SELECT method, COUNT(*) FROM query_history GROUP BY method").fetchall()
             langs = conn.execute(
                 "SELECT language, COUNT(*) FROM query_history WHERE language IS NOT NULL GROUP BY language"
             ).fetchall()

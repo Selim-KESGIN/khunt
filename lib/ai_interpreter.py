@@ -71,15 +71,9 @@ class RiskReport:
             lines.append("")
             for i, a in enumerate(self.action_plan, 1):
                 priority = a.get("priority", "medium")
-                icon = (
-                    "🔴"
-                    if priority == "critical"
-                    else "🟡" if priority == "high" else "🟠"
-                )
+                icon = "🔴" if priority == "critical" else "🟡" if priority == "high" else "🟠"
                 lines.append(f"### {icon} {i}. {a.get('title', 'Task')}")
-                lines.append(
-                    f"**Effort:** {a.get('effort', '?')} | **Files:** {a.get('files', '?')}"
-                )
+                lines.append(f"**Effort:** {a.get('effort', '?')} | **Files:** {a.get('files', '?')}")
                 lines.append(f"**Action:** {a.get('action', '')}")
                 lines.append("")
 
@@ -351,7 +345,9 @@ class AIRiskInterpreter:
         injection_count = owasp_cats.get("A3-Injection", 0)
 
         if score >= 90:
-            summary = f"Code quality is excellent ({score:.0f}/100, Grade {grade}). No critical issues. Production-ready."
+            summary = (
+                f"Code quality is excellent ({score:.0f}/100, Grade {grade}). No critical issues. Production-ready."
+            )
         elif score >= 75:
             summary = (
                 f"Code quality is acceptable ({score:.0f}/100, Grade {grade}). "
@@ -396,8 +392,7 @@ class AIRiskInterpreter:
                     "severity": "critical",
                     "risk": "Error-level issues will cause runtime failures under any non-trivial load.",
                     "why_hidden": (
-                        "Individual errors may seem isolated but in aggregate "
-                        "they signal architectural weakness."
+                        "Individual errors may seem isolated but in aggregate " "they signal architectural weakness."
                     ),
                     "impact": "Cascading failures in data pipeline, especially reconciliation and CDC modules.",
                 }

@@ -1,18 +1,18 @@
-"""Gerçek tam tarama (full-scan B): 26 analizorun tamamı tek komutta.
+"""Real full scan (full-scan B): all 26 analyzers in one command.
 
 Fazlar:
     Faz 1 — Proje seviyesi (hedef gerektirmez):
-        bug_scanner, owasp_scanner (bugs çıktısını tüketir), standards_checker,
+        bug_scanner, owasp_scanner (consumes bugs output), standards_checker,
         patterns, clone_detector, legal_analyzer, feature_analyzer, depgraph,
         xref, architect, insights, git_intel (git deposu varsa)
-    Faz 2 — Cross-risk (5 analizör; en riskli top-N fonksiyon):
+    Phase 2 — cross-risk (5 analyzers; top-N riskiest functions):
         bug_scanner, reviewer, predictor, git_intel, test_coverage(testgen)
-    Faz 3 — Hedef bazlı (hedefler Faz 2 top-N'den OTOMATİK alınır):
+    Phase 3 — target-based (targets taken AUTOMATICALLY from Phase 2 top-N):
         dataflow (dosya), cfg_analyzer (dosya), impact (fonksiyon),
         rule_chain (fonksiyon), trend (fonksiyon), smart_risk (fonksiyon)
-    Faz 4 — LLM katmanı (yalnızca KSCAN_LLM=1): ai_interpreter
+    Phase 4 — LLM layer (only with KSCAN_LLM=1): ai_interpreter
 
-Parametre uyumu (farklı girdi sozlesmeleri nasil birlestirilir):
+Parameter compatibility (how different input contracts are merged):
     - Hedefsiz (proje seviyesi) analizorler: dogrudan calistirilir.
     - owasp_scanner: bug_scanner cikti pipeline icinde verilir.
     - Hedef bazli analizorler: hedef, Faz 2'nin en riskli top-N fonksiyonundan
@@ -109,7 +109,7 @@ def _worker_suite_step(suite: "FullScanSuite", metot_adi: str) -> Dict[str, Any]
 
 
 class FullScanSuite:
-    """26 analizorlu gerçek tam tarama orkestratörü."""
+    """Real full-scan orchestrator with 26 analyzers."""
 
     def __init__(
         self,
@@ -163,9 +163,9 @@ class FullScanSuite:
             saved = self._load_cache().get(cache_key)
             if isinstance(saved, dict) and saved.get("analizorler"):
                 self._results = saved["analizorler"]
-                self._top_functions = (self._results.get("cross_risk_5") or {}).get(
-                    "sonuc", {}
-                ).get("fonksiyonlar", []) or []
+                self._top_functions = (self._results.get("cross_risk_5") or {}).get("sonuc", {}).get(
+                    "fonksiyonlar", []
+                ) or []
                 self._cache_status = "hit"
 
         if self._cache_status != "hit":
@@ -223,9 +223,7 @@ class FullScanSuite:
         else:
             bug_res = self._results.get("bug_scanner")
             if not isinstance(bug_res, dict) or bug_res.get("durum") != "calisti":
-                self._results["owasp_scanner"] = _fail(
-                    "bug_scanner calistirilamadi (owasp ona bagimli)"
-                )
+                self._results["owasp_scanner"] = _fail("bug_scanner calistirilamadi (owasp ona bagimli)")
             else:
                 self._bugs = (bug_res.get("sonuc") or {}).get("bugs", []) or []
                 self._step("owasp_scanner", self._f1_owasp)
@@ -370,9 +368,7 @@ class FullScanSuite:
 
         by_sev: Dict[str, int] = {}
         for b in bulgular:
-            by_sev[str(b.get("severity", "?"))] = (
-                by_sev.get(str(b.get("severity", "?")), 0) + 1
-            )
+            by_sev[str(b.get("severity", "?"))] = by_sev.get(str(b.get("severity", "?")), 0) + 1
         ozet = {
             "toplam": len(bulgular),
             "by_severity": by_sev,
@@ -509,9 +505,7 @@ class FullScanSuite:
             f"{len(self._top_functions)} fonksiyon x 5 analizor",
         )
         if not self._top_functions:
-            self._results["cross_risk_5"] = _fail(
-                "analiz edilebilir public fonksiyon bulunamadi"
-            )
+            self._results["cross_risk_5"] = _fail("analiz edilebilir public fonksiyon bulunamadi")
 
     # ------------------------------------------------------------------
     # Faz 3 — Hedef bazli (hedefler = Faz 2 top-N)
@@ -527,7 +521,7 @@ class FullScanSuite:
                 "trend",
                 "smart_risk",
             ):
-                self._results[ad] = _fail("hedef yok (Faz 2 sonucu boş)")
+                self._results[ad] = _fail("no target (empty Phase 2 result)")
             return
         self._step("dataflow", self._f3_dataflow)
         self._step("cfg_analyzer", self._f3_cfg)
@@ -540,13 +534,7 @@ class FullScanSuite:
     def _f3_dataflow(self) -> Dict[str, Any]:
         from dataflow import DataFlowAnalyzer
 
-        dosyalar = sorted(
-            {
-                t["file"]
-                for t in self._top_functions
-                if t.get("file") and t["file"] != "?"
-            }
-        )
+        dosyalar = sorted({t["file"] for t in self._top_functions if t.get("file") and t["file"] != "?"})
         sonuclar = []
         for dosya in dosyalar[:5]:
             try:
@@ -568,13 +556,7 @@ class FullScanSuite:
     def _f3_cfg(self) -> Dict[str, Any]:
         from cfg_analyzer import CFGAnalyzer
 
-        dosyalar = sorted(
-            {
-                t["file"]
-                for t in self._top_functions
-                if t.get("file") and t["file"] != "?"
-            }
-        )
+        dosyalar = sorted({t["file"] for t in self._top_functions if t.get("file") and t["file"] != "?"})
         sonuclar = []
         for dosya in dosyalar[:5]:
             try:
@@ -693,8 +675,7 @@ class FullScanSuite:
         ai = AIRiskInterpreter()
         try:
             girdi = {
-                ad: (v["sonuc"] if v["sonuc"] is not None else {"not": v["not"]})
-                for ad, v in self._results.items()
+                ad: (v["sonuc"] if v["sonuc"] is not None else {"not": v["not"]}) for ad, v in self._results.items()
             }
             rapor = ai.analyze(girdi)
             donen = {
@@ -769,9 +750,7 @@ class FullScanSuite:
             for eski in list(data.keys())[:-4]:
                 data.pop(eski, None)
             Path(CACHE_PATH).parent.mkdir(parents=True, exist_ok=True)
-            Path(CACHE_PATH).write_text(
-                json.dumps(data, ensure_ascii=False), encoding="utf-8"
-            )
+            Path(CACHE_PATH).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         except OSError as e:
             logger.warning(f"Cache yazilamadi: {e}")
 
@@ -807,10 +786,7 @@ class FullScanSuite:
 
         workers = os.cpu_count() or 4
         with ProcessPoolExecutor(max_workers=workers) as pool:
-            futures = {
-                pool.submit(_worker_suite_step, self, metot_adi): ad
-                for ad, metot_adi in kosulacak
-            }
+            futures = {pool.submit(_worker_suite_step, self, metot_adi): ad for ad, metot_adi in kosulacak}
             for fut in as_completed(futures):
                 ad = futures[fut]
                 try:

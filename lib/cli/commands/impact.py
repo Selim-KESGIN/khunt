@@ -35,21 +35,13 @@ def cmd_impact(args: "argparse.Namespace") -> int:
         return 1
 
     fmt.console.print(f"\n[bold]💥 Impact: {report['function']}()[/bold]")
-    fmt.console.print(
-        f"  File: {report['file']}:{report['line']} | CC: {report['complexity']}"
-    )
+    fmt.console.print(f"  File: {report['file']}:{report['line']} | CC: {report['complexity']}")
     fmt.console.print(f"  Risk: {report['risk_level']} (score: {report['risk_score']})")
-    fmt.console.print(
-        f"  Blast radius: {report['blast_radius']} functions in {report['affected_files']} files"
-    )
-    fmt.console.print(
-        f"\n  [yellow]Direct upstream ({report['direct_upstream']}):[/yellow]"
-    )
+    fmt.console.print(f"  Blast radius: {report['blast_radius']} functions in {report['affected_files']} files")
+    fmt.console.print(f"\n  [yellow]Direct upstream ({report['direct_upstream']}):[/yellow]")
     for u in report["upstream"][:10]:
         fmt.console.print(f"    ← {u}()")
-    fmt.console.print(
-        f"\n  [dim]Direct downstream ({report['direct_downstream']}):[/dim]"
-    )
+    fmt.console.print(f"\n  [dim]Direct downstream ({report['direct_downstream']}):[/dim]")
     for d in report["downstream"][:8]:
         fmt.console.print(f"    → {d}()")
     if report["affected_files_detail"]:

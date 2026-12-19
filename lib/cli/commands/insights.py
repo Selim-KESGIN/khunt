@@ -43,21 +43,13 @@ def _insight_files(fmt: OutputFormatter, ins: Any, args: Any) -> None:
 def _insight_summary(fmt: OutputFormatter, ins: Any, args: Any) -> None:
     s = ins.summary()
     fmt.console.print("\n[bold]📊 Proje Ozeti[/bold]\n")
-    fmt.console.print(
-        f"  Files: {s['files']} | Functions: {s['functions']} | Classes: {s['classes']}"
-    )
-    fmt.console.print(
-        f"  Chunks: {s['chunks']} | Dependency edges: {s['dependency_edges']}"
-    )
-    fmt.console.print(
-        f"  Avg complexity: {s['avg_complexity']} | Avg coupling: {s['avg_coupling']}"
-    )
+    fmt.console.print(f"  Files: {s['files']} | Functions: {s['functions']} | Classes: {s['classes']}")
+    fmt.console.print(f"  Chunks: {s['chunks']} | Dependency edges: {s['dependency_edges']}")
+    fmt.console.print(f"  Avg complexity: {s['avg_complexity']} | Avg coupling: {s['avg_coupling']}")
     fmt.console.print("\n  Complexity Distribution:")
     for label, count in s["complexity_distribution"].items():
         fmt.console.print(f"    {label}: {count}")
-    fmt.console.print(
-        f"\n  Top Imports: {', '.join(f'{m}({c})' for m, c in s['top_imports'][:8])}"
-    )
+    fmt.console.print(f"\n  Top Imports: {', '.join(f'{m}({c})' for m, c in s['top_imports'][:8])}")
 
 
 def _insight_risks(fmt: OutputFormatter, ins: Any, args: Any) -> None:

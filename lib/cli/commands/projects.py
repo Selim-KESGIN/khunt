@@ -19,9 +19,7 @@ def cmd_projects(args: "argparse.Namespace") -> int:
             fmt.console.print(f"\n[bold]📁 Projeler ({len(projects)}):[/bold]")
             for p in projects:
                 active = " ✅" if p.get("is_active") else ""
-                fmt.console.print(
-                    f"  [cyan]{p['name']}[/cyan]{active} → {p.get('path', '?')}"
-                )
+                fmt.console.print(f"  [cyan]{p['name']}[/cyan]{active} → {p.get('path', '?')}")
             return 0
 
         if args.action == "add":

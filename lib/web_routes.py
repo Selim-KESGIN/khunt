@@ -12,8 +12,9 @@ from fastapi.responses import HTMLResponse
 
 logger = logging.getLogger("web_routes")
 
-from config import get_config
 from jinja2 import Environment, FileSystemLoader
+
+from config import get_config
 from services import get_services
 
 web = APIRouter(prefix="/web")
@@ -93,9 +94,7 @@ async def web_dashboard(request: Request) -> HTMLResponse:
 
 
 @web.get("/bugs", response_class=HTMLResponse)
-async def web_bugs(
-    request: Request, severity: str = "", search: str = ""
-) -> HTMLResponse:
+async def web_bugs(request: Request, severity: str = "", search: str = "") -> HTMLResponse:
     bugs_data = _svc().bug_scanner.summary()
     bugs = bugs_data.get("top_bugs", [])
     if severity:
@@ -105,9 +104,7 @@ async def web_bugs(
         bugs = [
             b
             for b in bugs
-            if q in b.get("message", "").lower()
-            or q in b.get("location", "").lower()
-            or q in b.get("cwe", "").lower()
+            if q in b.get("message", "").lower() or q in b.get("location", "").lower() or q in b.get("cwe", "").lower()
         ]
     by_sev = {}
     for b in bugs:
@@ -157,9 +154,7 @@ async def web_predict(request: Request, top_n: int = 30) -> HTMLResponse:
     risks_raw = rp.top_risks(top_n, fast=True)
     risks = [
         {
-            "icon": {"critical": "🔴", "high": "🟡", "medium": "🟠", "low": "🟢"}.get(
-                r.get("risk_level", ""), "•"
-            ),
+            "icon": {"critical": "🔴", "high": "🟡", "medium": "🟠", "low": "🟢"}.get(r.get("risk_level", ""), "•"),
             "function": r.get("function", ""),
             "risk_score": r.get("risk_score", 0),
             "risk_level": r.get("risk_level", ""),
@@ -193,11 +188,7 @@ async def web_trends(request: Request) -> HTMLResponse:
         page="trends",
         samples=trend.get("samples", 0),
         delta=trend.get("delta", 0),
-        delta_icon=(
-            "📈"
-            if trend.get("delta", 0) > 0
-            else "📉" if trend.get("delta", 0) < 0 else "➡️"
-        ),
+        delta_icon=("📈" if trend.get("delta", 0) > 0 else "📉" if trend.get("delta", 0) < 0 else "➡️"),
         first_score=trend.get("first_score", 0),
         last_score=trend.get("last_score", 0),
         trend_text=trend.get("trend", "?"),
@@ -245,9 +236,7 @@ async def web_reports(request: Request) -> HTMLResponse:
 
 
 @web.get("/reports/{report_type}", response_class=HTMLResponse)
-async def web_report_page(
-    request: Request, report_type: str, fmt: str = "html"
-) -> HTMLResponse:
+async def web_report_page(request: Request, report_type: str, fmt: str = "html") -> HTMLResponse:
     pr = _svc().professional_report
     content = pr.render(report_type=report_type, fmt=fmt)
     if fmt == "markdown":
@@ -293,9 +282,7 @@ async def web_legal(request: Request) -> HTMLResponse:
         logger.debug("Non-critical error in web route", exc_info=True)
     sev_counts: Dict[str, int] = {}
     for f in findings:
-        sev_counts[f.get("severity", "info")] = (
-            sev_counts.get(f.get("severity", "info"), 0) + 1
-        )
+        sev_counts[f.get("severity", "info")] = sev_counts.get(f.get("severity", "info"), 0) + 1
     html = _render(
         "legal.html",
         page="legal",
@@ -337,16 +324,8 @@ async def web_patterns(request: Request) -> HTMLResponse:
         pd = PatternDetector()
         pd.load()
         results = pd.detect()
-        design = [
-            r
-            for r in results
-            if "⚠️" not in r.get("pattern", "") and "🔴" not in r.get("pattern", "")
-        ]
-        anti = [
-            r
-            for r in results
-            if "⚠️" in r.get("pattern", "") or "🔴" in r.get("pattern", "")
-        ]
+        design = [r for r in results if "⚠️" not in r.get("pattern", "") and "🔴" not in r.get("pattern", "")]
+        anti = [r for r in results if "⚠️" in r.get("pattern", "") or "🔴" in r.get("pattern", "")]
     except Exception:
         design, anti = [], []
     html = _render(
@@ -364,9 +343,7 @@ async def web_patterns(request: Request) -> HTMLResponse:
 
 
 @web.get("/refactor", response_class=HTMLResponse)
-async def web_refactor(
-    request: Request, target: str = "all", severity: str = "", search: str = ""
-) -> HTMLResponse:
+async def web_refactor(request: Request, target: str = "all", severity: str = "", search: str = "") -> HTMLResponse:
     from refactor import RefactorEngine
 
     engine = RefactorEngine()
@@ -449,9 +426,7 @@ async def web_refactor_apply(request: Request) -> HTMLResponse:
                         from pathlib import Path
 
                         source = Path(target_file).read_text()
-                        new_source = replace_function_in_file(
-                            source, fn_match.group(1), s.after
-                        )
+                        new_source = replace_function_in_file(source, fn_match.group(1), s.after)
                         if new_source:
                             Path(target_file).write_text(new_source)
                             applied += 1
@@ -509,9 +484,7 @@ async def web_testgen(request: Request, target: str = "") -> HTMLResponse:
                     error = f"Fonksiyon bulunamadi: {target}"
         except Exception as e:
             error = str(e)[:200]
-    html = _render(
-        "testgen.html", page="testgen", target=target, tests=tests, error=error
-    )
+    html = _render("testgen.html", page="testgen", target=target, tests=tests, error=error)
     return HTMLResponse(html)
 
 
@@ -530,9 +503,7 @@ async def web_arch(request: Request) -> HTMLResponse:
         files_by_layer = ls.get("files_by_layer", {})
     except Exception:
         layers, files_by_layer = {}, {}
-    html = _render(
-        "arch.html", page="arch", layers=layers, files_by_layer=files_by_layer
-    )
+    html = _render("arch.html", page="arch", layers=layers, files_by_layer=files_by_layer)
     return HTMLResponse(html)
 
 
@@ -540,9 +511,7 @@ async def web_arch(request: Request) -> HTMLResponse:
 
 
 @web.get("/standards", response_class=HTMLResponse)
-async def web_standards(
-    request: Request, severity: str = "", search: str = ""
-) -> HTMLResponse:
+async def web_standards(request: Request, severity: str = "", search: str = "") -> HTMLResponse:
     from standards_checker import StandardsChecker
 
     checker = StandardsChecker()
@@ -680,14 +649,10 @@ async def web_advisor(request: Request) -> HTMLResponse:
         advice = str(adv.briefing())[:8000]
         # Also get critical bugs for details
         bugs_data = _svc().bug_scanner.summary()
-        critical_bugs = [
-            b for b in bugs_data.get("top_bugs", []) if b.get("severity") == "error"
-        ][:30]
+        critical_bugs = [b for b in bugs_data.get("top_bugs", []) if b.get("severity") == "error"][:30]
     except Exception as e:
         advice = f"Advisor yuklenemedi: {e}"
-    html = _render(
-        "advisor.html", page="advisor", advice=advice, critical_bugs=critical_bugs
-    )
+    html = _render("advisor.html", page="advisor", advice=advice, critical_bugs=critical_bugs)
     return HTMLResponse(html)
 
 

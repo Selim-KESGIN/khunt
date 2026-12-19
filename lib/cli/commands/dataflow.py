@@ -13,11 +13,7 @@ def cmd_dataflow(args: "argparse.Namespace") -> int:
         from dataflow import DataFlowAnalyzer
 
         analyzer = DataFlowAnalyzer()
-        source = (
-            validate_path(args.file).read_text(encoding="utf-8")
-            if args.file
-            else args.code
-        )
+        source = validate_path(args.file).read_text(encoding="utf-8") if args.file else args.code
         if not source:
             fmt.print_error("Kod belirtilmedi (--file veya --code).")
             return 1
@@ -50,15 +46,11 @@ def cmd_dataflow(args: "argparse.Namespace") -> int:
                 fmt.console.print("\n[bold]⚠️ Taint Flow'lar:[/bold]")
                 for tf in taint_flows[:10]:
                     icon = "✅" if tf.get("sanitized") else "🔴"
-                    fmt.console.print(
-                        f"  {icon} {tf.get('source', '?')} → {tf.get('sink', '?')}"
-                    )
+                    fmt.console.print(f"  {icon} {tf.get('source', '?')} → {tf.get('sink', '?')}")
             if ubd:
                 fmt.console.print("\n[bold]⚠️ Use-before-def:[/bold]")
                 for u in ubd[:10]:
-                    fmt.console.print(
-                        f"  🔴 {u.get('name', '?')} (line {u.get('line', '?')})"
-                    )
+                    fmt.console.print(f"  🔴 {u.get('name', '?')} (line {u.get('line', '?')})")
         return 0
     except ImportError as e:
         fmt.print_error(f"Modul yuklenemedi: {e}")

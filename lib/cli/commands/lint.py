@@ -12,17 +12,13 @@ from output_formatter import OutputFormatter
 
 _PYTHON = os.environ.get("CODE_RAG_PYTHON", sys.executable)
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-_EXCLUDE = (
-    "(__pycache__,.mypy_cache,.pytest_cache,data,models,logs,static,templates,backup)"
-)
+_EXCLUDE = "(__pycache__,.mypy_cache,.pytest_cache,data,models,logs,static,templates,backup)"
 
 
 def _run_tool(name: str, args: list[str], target: str) -> Dict[str, Any]:
     cmd = [_PYTHON, "-m", name] + args + [target]
     try:
-        result = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=120, cwd=str(_PROJECT_ROOT)
-        )
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=120, cwd=str(_PROJECT_ROOT))
         return {
             "name": name,
             "exit_code": result.returncode,
@@ -34,14 +30,14 @@ def _run_tool(name: str, args: list[str], target: str) -> Dict[str, Any]:
             "name": name,
             "exit_code": -1,
             "stdout": "",
-            "stderr": f"{name} zaman aşımına uğradı",
+            "stderr": f"{name} timed out",
         }
     except FileNotFoundError:
         return {
             "name": name,
             "exit_code": -2,
             "stdout": "",
-            "stderr": f"{name} bulunamadı",
+            "stderr": f"{name} not found",
         }
 
 
@@ -78,14 +74,14 @@ def _run_flake8(
     flake8_result = _run_tool("flake8", flake8_args, target)
     results["flake8"] = flake8_result
     if flake8_result["exit_code"] == -2:
-        fmt.print_warning("Flake8 bulunamadı, atlanıyor.")
+        fmt.print_warning("flake8 not found, skipping.")
         return 0
     if flake8_result["exit_code"] == 0:
         fmt.console.print("  [green]✅ Flake8 temiz[/green]")
         return 0
     issues = _parse_flake8_issues(flake8_result["stdout"])
     results["issues"].extend(issues)
-    fmt.console.print(f"  [red]❌ {len(issues)} flake8 hatası[/red]")
+    fmt.console.print(f"  [red]❌ {len(issues)} flake8 errors[/red]")
     return 1
 
 
@@ -104,13 +100,13 @@ def _run_mypy(
     mypy_result = _run_tool("mypy", mypy_args, target)
     results["mypy"] = mypy_result
     if mypy_result["exit_code"] == -2:
-        fmt.print_warning("Mypy bulunamadı, atlanıyor.")
+        fmt.print_warning("mypy not found, skipping.")
         return 0
     if mypy_result["exit_code"] == 0:
         fmt.console.print("  [green]✅ Mypy temiz[/green]")
         return 0
     error_count = mypy_result["stdout"].count("error:")
-    fmt.console.print(f"  [red]❌ {error_count} mypy hatası[/red]")
+    fmt.console.print(f"  [red]❌ {error_count} mypy errors[/red]")
     if not args.json:
         for line in mypy_result["stdout"].split("\n")[:20]:
             if line.strip():
@@ -121,27 +117,25 @@ def _run_mypy(
 def _run_fix(args: "argparse.Namespace", fmt: OutputFormatter, target: str) -> None:
     if not args.fix or args.skip_flake8:
         return
-    fmt.console.print("\n[bold]🔧 Otomatik düzeltme (black + isort)[/bold]")
+    fmt.console.print("\n[bold]🔧 Auto-fix (black + isort)[/bold]")
     for tool_name in ["black", "isort"]:
         fix_result = _run_tool(tool_name, [], target)
         if fix_result["exit_code"] == -2:
-            fmt.print_warning(f"{tool_name} bulunamadı, atlanıyor.")
+            fmt.print_warning(f"{tool_name} not found, skipping.")
         elif fix_result["exit_code"] == 0:
-            fmt.console.print(f"  [green]✅ {tool_name} tamamlandı[/green]")
+            fmt.console.print(f"  [green]✅ {tool_name} completed[/green]")
         else:
-            fmt.console.print(
-                f"  [red]❌ {tool_name} hata: {fix_result['stderr'][:80]}[/red]"
-            )
+            fmt.console.print(f"  [red]❌ {tool_name} hata: {fix_result['stderr'][:80]}[/red]")
 
 
 def cmd_lint(args: "argparse.Namespace") -> int:
     fmt = OutputFormatter()
     target = args.dir or args.file or str(_PROJECT_ROOT)
     if args.file and not Path(args.file).exists():
-        fmt.print_error(f"Dosya bulunamadı: {args.file}")
+        fmt.print_error(f"file not found: {args.file}")
         return 1
     if args.dir and not Path(args.dir).exists():
-        fmt.print_error(f"Dizin bulunamadı: {args.dir}")
+        fmt.print_error(f"directory not found: {args.dir}")
         return 1
     results: Dict[str, Any] = {"flake8": None, "mypy": None, "issues": []}
     overall = 0
@@ -151,9 +145,9 @@ def cmd_lint(args: "argparse.Namespace") -> int:
     if args.json:
         print(_json.dumps(results, indent=2, ensure_ascii=False))
     else:
-        fmt.console.print("\n[bold]━━ Lint Sonuçları ━━[/bold]")
+        fmt.console.print("\n[bold]━━ Lint Results ━━[/bold]")
         if overall == 0:
-            fmt.console.print("[green]✅ Tüm kontroller başarılı[/green]")
+            fmt.console.print("[green]✅ All checks passed[/green]")
         else:
             fmt.console.print(f"[red]❌ {len(results['issues'])} sorun bulundu[/red]")
     return overall

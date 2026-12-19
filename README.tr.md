@@ -202,5 +202,5 @@ satırının (`Copyright (c) 2026 Selim Keskin`) korunmasıdır**. Ayrıntı:
 
 Çekirdek: `_test_only` (code-rag-pro v9.1.0) → `lib/` kuratlı kopya.
 Değişim günlüğü: [`CHANGELOG.md`](CHANGELOG.md) · Düzeltme geçmişi:
-`docs/kscan_duzeltme_gecmisi.md` · Plan: `docs/kscan_plani.md` · Tanıtım: `docs/index.tr.html` (İngilizce: `docs/index.html`) ·
+`docs/kscan_fix_history.md` · Plan: `docs/kscan_plani.md` · Tanıtım: `docs/index.tr.html` (İngilizce: `docs/index.html`) ·
 `docs/index.html`.

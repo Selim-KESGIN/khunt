@@ -13,11 +13,7 @@ def cmd_cfg(args: "argparse.Namespace") -> int:
         from cfg_analyzer import CFGAnalyzer
 
         analyzer = CFGAnalyzer()
-        source = (
-            validate_path(args.file).read_text(encoding="utf-8")
-            if args.file
-            else args.code
-        )
+        source = validate_path(args.file).read_text(encoding="utf-8") if args.file else args.code
         if not source:
             fmt.print_error("Kod belirtilmedi (--file veya --code).")
             return 1

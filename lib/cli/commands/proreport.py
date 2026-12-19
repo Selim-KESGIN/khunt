@@ -8,11 +8,11 @@ from professional_report import ProfessionalReport
 
 
 def cmd_proreport(args: "argparse.Namespace") -> int:
-    """Profesyonel çok formatlı rapor üret (HTML/Markdown)."""
+    """Produce a professional multi-format report (HTML/Markdown)."""
 
     fmt = OutputFormatter()
 
-    fmt.print_info(f"📊 Rapor üretiliyor: type={args.type}, format={args.format}")
+    fmt.print_info(f"📊 generating report: type={args.type}, format={args.format}")
 
     try:
         pr = ProfessionalReport()
@@ -23,20 +23,18 @@ def cmd_proreport(args: "argparse.Namespace") -> int:
             fmt.print_success(f"✅ Rapor kaydedildi: {saved_path}")
         else:
             if args.format == "html":
-                # HTML'i tarayıcıda açmak için geçici dosya
+                # temporary file to open the HTML in a browser
 
-                tmp = tempfile.NamedTemporaryFile(
-                    suffix=f".{args.format}", delete=False, mode="w", encoding="utf-8"
-                )
+                tmp = tempfile.NamedTemporaryFile(suffix=f".{args.format}", delete=False, mode="w", encoding="utf-8")
                 tmp.write(content)
                 tmp.close()
-                fmt.print_success(f"✅ Rapor oluşturuldu (geçici: {tmp.name})")
-                fmt.print_info("Kaydetmek için --output bayrağını kullanın.")
+                fmt.print_success(f"✅ report created (temporary: {tmp.name})")
+                fmt.print_info("use the --output flag to save.")
             else:
-                # Markdown terminalde göster
+                # render Markdown in the terminal
                 fmt.console.print(content)
 
         return 0
     except Exception as e:
-        fmt.print_error(f"Rapor oluşturulamadı: {e}")
+        fmt.print_error(f"could not create report: {e}")
         return 1

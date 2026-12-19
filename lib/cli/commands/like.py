@@ -24,7 +24,5 @@ def cmd_like(args: "argparse.Namespace") -> int:
         useful=not args.not_useful,
     )
     label = "faydali" if not args.not_useful else "faydasiz"
-    fmt.print_success(
-        f"Isaretlendi: {args.file} ({label}) — {ranker._total_feedback} toplam"
-    )
+    fmt.print_success(f"Isaretlendi: {args.file} ({label}) — {ranker._total_feedback} toplam")
     return 0

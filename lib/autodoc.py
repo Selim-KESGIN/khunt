@@ -123,17 +123,11 @@ class DocGenerator:
         all_imports = {imp for ch in chunks for imp in ch.get("imports", [])}
         if not all_imports:
             return []
-        return (
-            ["## Imports\n"] + [f"- `{imp}`" for imp in sorted(all_imports)[:30]] + [""]
-        )
+        return ["## Imports\n"] + [f"- `{imp}`" for imp in sorted(all_imports)[:30]] + [""]
 
-    def _render_class_section(
-        self, cn: str, cls_chunks: list[Dict[str, Any]]
-    ) -> list[str]:
+    def _render_class_section(self, cn: str, cls_chunks: list[Dict[str, Any]]) -> list[str]:
         """Bir sinifin dokumanini render et."""
-        class_def = next(
-            (c for c in cls_chunks if c.get("chunk_type") == "class"), None
-        )
+        class_def = next((c for c in cls_chunks if c.get("chunk_type") == "class"), None)
         methods = [c for c in cls_chunks if c.get("chunk_type") == "method"]
         result = []
         if class_def:
@@ -190,9 +184,7 @@ class DocGenerator:
         files = len(self._by_file)
         funcs = sum(1 for ch in self._chunks if ch.get("function_name"))
         classes = len(self._by_class)
-        total_lines = sum(
-            ch.get("end_line", 0) - ch.get("start_line", 0) for ch in self._chunks
-        )
+        total_lines = sum(ch.get("end_line", 0) - ch.get("start_line", 0) for ch in self._chunks)
         total_cc = sum(ch.get("complexity", 0) for ch in self._chunks)
 
         lines.extend(
@@ -213,9 +205,7 @@ class DocGenerator:
         for fpath in sorted(self._by_file.keys()):
             name = Path(fpath).name
             fchunks = self._by_file[fpath]
-            ffuncs = [
-                c.get("function_name", "") for c in fchunks if c.get("function_name")
-            ]
+            ffuncs = [c.get("function_name", "") for c in fchunks if c.get("function_name")]
             lines.append(f"- [{name}]({name}.md) — {len(ffuncs)} functions")
 
         # API Reference
@@ -231,8 +221,7 @@ class DocGenerator:
         public = [
             (ch.get("function_name", ""), ch)
             for ch in self._chunks
-            if ch.get("function_name", "")
-            and not ch.get("function_name", "").startswith("_")
+            if ch.get("function_name", "") and not ch.get("function_name", "").startswith("_")
         ]
         public.sort(key=lambda x: x[0])
 
@@ -313,9 +302,7 @@ class DocGenerator:
             ]
         )
         if callers:
-            lines.append(
-                f"| **Called by** | {', '.join(f'`{c}()`' for c in callers[:8])} |"
-            )
+            lines.append(f"| **Called by** | {', '.join(f'`{c}()`' for c in callers[:8])} |")
         lines.append("")
 
         # Signature
@@ -339,14 +326,10 @@ class DocGenerator:
 
         # Dependencies
         if deps:
-            lines.append(
-                "**Calls:** " + ", ".join(f"`{d}()`" for d in deps[:10]) + "\n"
-            )
+            lines.append("**Calls:** " + ", ".join(f"`{d}()`" for d in deps[:10]) + "\n")
 
         # Imports
         if imports:
-            lines.append(
-                "**Imports:** " + ", ".join(f"`{i}`" for i in imports[:8]) + "\n"
-            )
+            lines.append("**Imports:** " + ", ".join(f"`{i}`" for i in imports[:8]) + "\n")
 
         return "\n".join(lines)

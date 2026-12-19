@@ -1,29 +1,29 @@
 """
-Coding Rules Compliance Analyzer — 19. Analizör.
-AI kodlama standartlarına uygunluğu tarar, ihlalleri ID'li raporlar.
+Coding Rules Compliance Analyzer — analyzer 19.
+Scans compliance with AI coding standards; reports violations with IDs.
 
 AI Coding Standards (ai-coding-standards.md):
-  CODING-001: Kod eksiltme        CODING-008: Fonksiyon uzunluğu
-  CODING-002: Magic number        CODING-009: Parametre sayısı
+  CODING-001: code reduction        CODING-008: function length
+  CODING-002: magic number          CODING-009: parameter count
   CODING-003: Docstring eksik     CODING-010: Nesting depth
-  CODING-004: Type hint eksik     CODING-011: Dosya uzunluğu
-  CODING-005: Circular import     CODING-012: Çıplak except
+  CODING-004: missing type hint     CODING-011: file length
+  CODING-005: circular import       CODING-012: bare except
   CODING-006: Placeholder kod     CODING-013: time.sleep async
-  CODING-007: CC aşımı            CODING-014: Docstring bölüm
+  CODING-007: CC overflow           CODING-014: docstring sections
 
 Test Standards (test_standards.md):
-  TEST-001: Test yazılmamış       TEST-003: AAA pattern
-  TEST-002: Test isimlendirme     TEST-004: Modül eşleşmesi
+  TEST-001: missing tests           TEST-003: AAA pattern
+  TEST-002: test naming             TEST-004: module mapping
 
 Security:
-  SEC-001: PII sızıntı            SEC-003: Hardcoded secret
+  SEC-001: PII leak                SEC-003: hardcoded secret
   SEC-002: Injection risk
 
 Review Protocol (code-review-protocol.md):
   REVIEW-001: Config attr         REVIEW-002: Metod imza
 
 Deviation Process:
-  DEVIATION-001: Onaysız ihlal    DEVIATION-002: Eksik format
+  DEVIATION-001: unapproved violation    DEVIATION-002: malformed
 
 Kullanim:
     checker = StandardsChecker()
@@ -53,7 +53,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class RuleDefinition:
-    """YAML schema'dan yüklenen kural tanımı."""
+    """Rule definition loaded from the YAML schema."""
 
     id: str
     name: str
@@ -78,7 +78,7 @@ class Violation:
     line: int = 0
     message: str = ""
     suggestion: str = ""
-    deviation: bool = False  # DEVIATION yorumu ile onaylanmış mı?
+    deviation: bool = False  # approved via a DEVIATION comment?
 
 
 # =============================================================================
@@ -87,7 +87,7 @@ class Violation:
 
 
 def _load_rules_schema(schema_path: Optional[Path] = None) -> Dict[str, RuleDefinition]:
-    """YAML kural şemasını yükler, RuleDefinition dict olarak döner."""
+    """Load the YAML rule schema and return it as a RuleDefinition dict."""
     if schema_path is None:
         schema_path = Path(__file__).parent / "coding_rules" / "rules_schema.yaml"
     if not schema_path.exists():
@@ -103,7 +103,7 @@ def _load_rules_schema(schema_path: Optional[Path] = None) -> Dict[str, RuleDefi
 
 
 def _load_scoring_schema(schema_path: Optional[Path] = None) -> Dict[str, Any]:
-    """Skorlama ağırlıklarını YAML şemadan yükler."""
+    """Load scoring weights from the YAML schema."""
     if schema_path is None:
         schema_path = Path(__file__).parent / "coding_rules" / "rules_schema.yaml"
     if not schema_path.exists():
@@ -164,7 +164,7 @@ def _get_project_python_files(project_dir: Path) -> List[Path]:
 
 
 def _read_file_safe(file_path: Path) -> Optional[str]:
-    """Dosyayı güvenli şekilde okur, hatada None döner."""
+    """Read a file safely, returning None on error."""
     try:
         return file_path.read_text(encoding="utf-8")
     except Exception:
@@ -176,7 +176,7 @@ def _read_file_safe(file_path: Path) -> Optional[str]:
 
 
 def _parse_ast_safe(source: str, file_path: str = "<unknown>") -> Optional[ast.AST]:
-    """Kaynak kodu AST'ye parse eder, hatada None döner."""
+    """Parse source code into an AST, returning None on error."""
     try:
         return ast.parse(source)
     except SyntaxError as e:
@@ -190,16 +190,16 @@ def _parse_ast_safe(source: str, file_path: str = "<unknown>") -> Optional[ast.A
 
 
 class AIStandardsChecker:
-    """ai-coding-standards.md kurallarına uygunluk denetleyicisi.
+    """Compliance checker for ai-coding-standards.md.
 
-    14 kural kontrolü (CODING-001 manuel, CODING-002-014 otomatik).
+    14 rule checks (CODING-001 manual, CODING-002-014 automatic).
     """
 
     def __init__(self, rules: Dict[str, RuleDefinition]) -> None:
         self._rules = rules
 
     def check_file(self, file_path: Path, source: str) -> List[Violation]:
-        """Tek bir dosyadaki tüm AI standart ihlallerini döner."""
+        """Return all AI-standard violations in a single file."""
         violations: List[Violation] = []
         tree = _parse_ast_safe(source, str(file_path))
         if tree is None:
@@ -222,7 +222,7 @@ class AIStandardsChecker:
         return violations
 
     def check_circular_imports(self, project_dir: Path) -> List[Violation]:
-        """Proje genelinde circular import kontrolü yapar."""
+        """Check the whole project for circular imports."""
         violations: List[Violation] = []
         try:
             from depgraph import DepGraph as DependencyGraph
@@ -251,13 +251,11 @@ class AIStandardsChecker:
                         severity="FAIL",
                         file=cycle[0] if cycle else "",
                         message=f"Circular import tespit edildi: {chain}",
-                        suggestion="Lazy import kullanın veya ortak arayüze çıkarın.",
+                        suggestion="use a lazy import or extract a shared interface.",
                     )
                 )
         except Exception:
-            logger.debug(
-                "DependencyGraph yuklenemedi, circular import kontrolu atlandi"
-            )
+            logger.debug("DependencyGraph yuklenemedi, circular import kontrolu atlandi")
         return violations
 
     def _v(
@@ -298,18 +296,14 @@ class AIStandardsChecker:
     # CODING-002: Magic Number Detection
     # -------------------------------------------------------------------------
 
-    def _check_magic_numbers(
-        self, tree: ast.AST, source: str, fname: str
-    ) -> List[Violation]:
+    def _check_magic_numbers(self, tree: ast.AST, source: str, fname: str) -> List[Violation]:
         violations: List[Violation] = []
         source_lines = source.splitlines()
 
         class MagicVisitor(ast.NodeVisitor):
             def visit_FunctionDef(self_vis: Any, node: ast.FunctionDef) -> None:
                 for child in ast.walk(node):
-                    if isinstance(child, ast.Constant) and isinstance(
-                        child.value, (int, float)
-                    ):
+                    if isinstance(child, ast.Constant) and isinstance(child.value, (int, float)):
                         val = child.value
                         if val in (0, 1, -1, 2, True, False, None):
                             continue
@@ -317,20 +311,15 @@ class AIStandardsChecker:
                         if lineno > 0 and lineno <= len(source_lines):
                             line_text = source_lines[lineno - 1].strip()
                             if val == 100 and (
-                                "%" in line_text
-                                or "percent" in line_text.lower()
-                                or "coverage" in line_text.lower()
+                                "%" in line_text or "percent" in line_text.lower() or "coverage" in line_text.lower()
                             ):
                                 continue
                             if val == 100 and any(
-                                kw in line_text.lower()
-                                for kw in ("100", "percentage", "denominator")
+                                kw in line_text.lower() for kw in ("100", "percentage", "denominator")
                             ):
                                 continue
                             if val == 10 and (
-                                "top" in line_text.lower()
-                                or "limit" in line_text.lower()
-                                or "max" in line_text.lower()
+                                "top" in line_text.lower() or "limit" in line_text.lower() or "max" in line_text.lower()
                             ):
                                 continue
                         violations.append(
@@ -339,7 +328,7 @@ class AIStandardsChecker:
                                 fname,
                                 lineno,
                                 f"Magic number: {val}",
-                                f"Adlandırılmış bir sabit tanımlayın (örn: MAX_RETRIES = {val})",
+                                f"define a named constant (e.g. MAX_RETRIES = {val})",
                                 function=node.name,
                             )
                         )
@@ -364,8 +353,8 @@ class AIStandardsChecker:
                                 "CODING-003",
                                 fname,
                                 node.lineno,
-                                f"Public fonksiyon '{node.name}()' docstring içermiyor",
-                                "Docstring ekleyin (Amaç, Args, Returns, Raises).",
+                                f"public function '{node.name}()' has no docstring",
+                                "add a docstring (Purpose, Args, Returns, Raises).",
                                 function=node.name,
                             )
                         )
@@ -380,16 +369,14 @@ class AIStandardsChecker:
                                 "CODING-003",
                                 fname,
                                 node.lineno,
-                                f"Public sınıf '{node.name}' docstring içermiyor",
+                                f"public class '{node.name}' has no docstring",
                                 "Docstring ekleyin.",
                                 function=node.name,
                             )
                         )
                 self_vis.generic_visit(node)
 
-            def visit_AsyncFunctionDef(
-                self_vis: Any, node: ast.AsyncFunctionDef
-            ) -> None:
+            def visit_AsyncFunctionDef(self_vis: Any, node: ast.AsyncFunctionDef) -> None:
                 if not node.name.startswith("_"):
                     doc = ast.get_docstring(node)
                     if doc is None or len(doc.strip()) < 5:
@@ -398,8 +385,8 @@ class AIStandardsChecker:
                                 "CODING-003",
                                 fname,
                                 node.lineno,
-                                f"Public async fonksiyon '{node.name}()' docstring içermiyor",
-                                "Docstring ekleyin (Amaç, Args, Returns, Raises).",
+                                f"public async function '{node.name}()' has no docstring",
+                                "add a docstring (Purpose, Args, Returns, Raises).",
                                 function=node.name,
                             )
                         )
@@ -434,7 +421,7 @@ class AIStandardsChecker:
                             fname,
                             node.lineno,  # type: ignore[attr-defined]
                             f"{prefix}'{node.name}()' type hint eksik: {', '.join(missing)}",  # type: ignore[attr-defined]  # noqa: E501
-                            "Parametre ve dönüş tipi açıklamaları ekleyin.",
+                            "add parameter and return type annotations.",
                             function=node.name,  # type: ignore[attr-defined]
                         )
                     )
@@ -443,9 +430,7 @@ class AIStandardsChecker:
                 self_vis._check_func(node)
                 self_vis.generic_visit(node)
 
-            def visit_AsyncFunctionDef(
-                self_vis: Any, node: ast.AsyncFunctionDef
-            ) -> None:
+            def visit_AsyncFunctionDef(self_vis: Any, node: ast.AsyncFunctionDef) -> None:
                 self_vis._check_func(node, prefix="async ")
                 self_vis.generic_visit(node)
 
@@ -456,9 +441,7 @@ class AIStandardsChecker:
     # CODING-014: Docstring Section Completeness
     # -------------------------------------------------------------------------
 
-    def _check_docstring_sections(
-        self, tree: ast.AST, source: str, fname: str
-    ) -> List[Violation]:
+    def _check_docstring_sections(self, tree: ast.AST, source: str, fname: str) -> List[Violation]:
         violations: List[Violation] = []
 
         class SectionVisitor(ast.NodeVisitor):
@@ -473,8 +456,7 @@ class AIStandardsChecker:
                     missing_sections.append("Args")
                 if "Returns:" not in doc and "Return:" not in doc:
                     if node.returns is not None or any(
-                        isinstance(c, ast.Return) and c.value is not None
-                        for c in ast.walk(node)
+                        isinstance(c, ast.Return) and c.value is not None for c in ast.walk(node)
                     ):
                         missing_sections.append("Returns")
                 if "Raises:" not in doc:
@@ -488,16 +470,14 @@ class AIStandardsChecker:
                             "CODING-014",
                             fname,
                             node.lineno,
-                            f"'{node.name}()' docstring bölüm eksik: {', '.join(missing_sections)}",
-                            "Docstring'e eksik bölümleri ekleyin.",
+                            f"docstring sections missing in '{node.name}()': {', '.join(missing_sections)}",
+                            "add the missing sections to the docstring.",
                             function=node.name,
                         )
                     )
                 self_vis.generic_visit(node)
 
-            def visit_AsyncFunctionDef(
-                self_vis: Any, node: ast.AsyncFunctionDef
-            ) -> None:
+            def visit_AsyncFunctionDef(self_vis: Any, node: ast.AsyncFunctionDef) -> None:
                 self_vis.visit_FunctionDef(node)
 
         SectionVisitor().visit(tree)
@@ -512,12 +492,8 @@ def _check_placeholder(self, tree: ast.AST, source: str, fname: str) -> List[Vio
     """Check for placeholder code patterns (pass, ..., NotImplementedError, TODO comments)."""
     violations: List[Violation] = []
 
-    # Test dosyalarında placeholder taraması yapma (test verileri false positive)
-    if (
-        "/tests/" in fname
-        or fname.endswith("test_")
-        or "test_" in str(Path(fname).parent)
-    ):
+    # skip placeholder scanning in test files (test data causes false positives)
+    if "/tests/" in fname or fname.endswith("test_") or "test_" in str(Path(fname).parent):
         return violations
 
     source_lines = source.splitlines()
@@ -534,9 +510,7 @@ def _check_placeholder(self, tree: ast.AST, source: str, fname: str) -> List[Vio
             for child in ast.iter_child_nodes(parent):
                 if child != node:
                     continue
-                if isinstance(
-                    parent, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
-                ):
+                if isinstance(parent, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                     return parent.name
         return ""
 
@@ -549,7 +523,7 @@ def _check_placeholder(self, tree: ast.AST, source: str, fname: str) -> List[Vio
                 fname,
                 lineno,
                 f"{kind} tespit edildi: {detail}",
-                "Placeholder kodu gerçek implementasyonla değiştirin.",
+                "replace the placeholder code with a real implementation.",
                 function=func_name,
             )
         )
@@ -574,9 +548,7 @@ def _check_placeholder(self, tree: ast.AST, source: str, fname: str) -> List[Vio
             if isinstance(parent, ast.ExceptHandler):
                 allowed = True
                 break
-            if isinstance(
-                parent, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
-            ):
+            if isinstance(parent, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 func_ancestor = parent
                 break
             current = parent
@@ -603,7 +575,7 @@ def _check_placeholder(self, tree: ast.AST, source: str, fname: str) -> List[Vio
 
     def check_raise(node: ast.Raise) -> None:
         if isinstance(node.exc, ast.Name) and node.exc.id == "NotImplementedError":
-            check_node(node, "NotImplementedError", "NotImplementedError fırlatılıyor")
+            check_node(node, "NotImplementedError", "NotImplementedError raised")
 
     class PlaceholderVisitor(ast.NodeVisitor):
         def visit_Pass(self, node: ast.Pass) -> None:
@@ -627,7 +599,7 @@ def _check_placeholder(self, tree: ast.AST, source: str, fname: str) -> List[Vio
                     fname,
                     i,
                     f"TODO/FIXME/HACK/XXX yorumu: {line.strip()}",
-                    "Planlanan işi tamamlayın veya issue oluşturun.",
+                    "finish the planned work or open an issue.",
                 )
             )
 
@@ -640,15 +612,15 @@ def _check_placeholder(self, tree: ast.AST, source: str, fname: str) -> List[Vio
 
 
 class TestStandardsChecker:
-    """test_standards.md kurallarına uygunluk denetleyicisi."""
+    """Compliance checker for test_standards.md."""
 
-    __test__ = False  # pytest: bu sınıf test sınıfı değil
+    __test__ = False  # pytest: this class is not a test class
 
     def __init__(self, rules: Dict[str, RuleDefinition]) -> None:
         self._rules = rules
 
     def check_all(self, project_dir: Path) -> List[Violation]:
-        """Tüm test standart ihlallerini döner."""
+        """Return all test-standard violations."""
         violations: List[Violation] = []
         violations.extend(self._check_module_mapping(project_dir))
         violations.extend(self._check_test_naming(project_dir))
@@ -698,13 +670,9 @@ class TestStandardsChecker:
         if not tests_dir.exists():
             return violations
 
-        test_files = {
-            f.stem.replace("test_", ""): f for f in tests_dir.glob("test_*.py")
-        }
+        test_files = {f.stem.replace("test_", ""): f for f in tests_dir.glob("test_*.py")}
         py_files = _get_project_python_files(project_dir)
-        src_modules = {
-            f.stem for f in py_files if f.parent != tests_dir and f.stem != "__init__"
-        }
+        src_modules = {f.stem for f in py_files if f.parent != tests_dir and f.stem != "__init__"}
 
         for mod in sorted(src_modules):
             if mod not in test_files and not mod.startswith("test_"):
@@ -714,8 +682,8 @@ class TestStandardsChecker:
                         "TEST-004",
                         str(mod_path),
                         0,
-                        f"'{mod}.py' için test dosyası bulunamadı: tests/test_{mod}.py",
-                        "Test dosyası oluşturun.",
+                        f"no test file for '{mod}.py': tests/test_{mod}.py",
+                        "create a test file.",
                     )
                 )
         return violations
@@ -747,8 +715,8 @@ class TestStandardsChecker:
                                 "TEST-002",
                                 str(test_file),
                                 node.lineno,
-                                f"Test fonksiyonu '{node.name}()' 'test_' ile başlamıyor",
-                                "İsmi test_ ile başlatın: test_<fonk>_<durum>_<beklenti>",
+                                f"test function '{node.name}()' does not start with 'test_'",
+                                "name it with the test_ prefix: test_<func>_<case>_<expectation>",
                                 function=node.name,
                             )
                         )
@@ -794,11 +762,11 @@ class TestStandardsChecker:
                                 "TEST-003",
                                 str(test_file),
                                 node.lineno,
-                                f"Test '{node.name}()' AAA pattern yorumları eksik: "
+                                f"AAA pattern comments missing in test '{node.name}()': "
                                 f"ARRANGE={'✓' if has_arrange else '✗'} "
                                 f"ACT={'✓' if has_act else '✗'} "
                                 f"ASSERT={'✓' if has_assert else '✗'}",
-                                "# ARRANGE / # ACT / # ASSERT yorumlarını ekleyin.",
+                                "add # ARRANGE / # ACT / # ASSERT comments.",
                                 function=node.name,
                             )
                         )
@@ -811,13 +779,13 @@ class TestStandardsChecker:
 
 
 class ReviewProtocolChecker:
-    """code-review-protocol.md kurallarına uygunluk denetleyicisi."""
+    """Compliance checker for code-review-protocol.md."""
 
     def __init__(self, rules: Dict[str, RuleDefinition]) -> None:
         self._rules = rules
 
     def check_all(self, project_dir: Path) -> List[Violation]:
-        """Tüm review protokol ihlallerini döner."""
+        """Return all review-protocol violations."""
         violations: List[Violation] = []
         violations.extend(self._check_config_attr(project_dir))
         return violations
@@ -860,7 +828,7 @@ class ReviewProtocolChecker:
     # -------------------------------------------------------------------------
 
     def _check_config_attr(self, project_dir: Path) -> List[Violation]:
-        """config.py'deki dataclass alanlarını tarar, kullanımla karşılaştırır."""
+        """Scan dataclass fields in config.py and compare against usage."""
         violations: List[Violation] = []
         config_path = project_dir / "config.py"
         if not config_path.exists():
@@ -874,7 +842,7 @@ class ReviewProtocolChecker:
 
         config_fields = self._collect_config_fields(tree)
 
-        # Projede config attribute kullanımlarını tara
+        # scan the project for config attribute usages
         cfg_access_pattern = re.compile(r"cfg\.(\w+)")
         py_files = _get_project_python_files(project_dir)
         for py_file in py_files:
@@ -886,21 +854,15 @@ class ReviewProtocolChecker:
             for i, line in enumerate(source.splitlines(), 1):
                 for match in cfg_access_pattern.finditer(line):
                     attr_name = match.group(1)
-                    found = any(
-                        attr_name in fields for fields in config_fields.values()
-                    )
-                    if (
-                        not found
-                        and attr_name != "get_config"
-                        and not attr_name.startswith("_")
-                    ):
+                    found = any(attr_name in fields for fields in config_fields.values())
+                    if not found and attr_name != "get_config" and not attr_name.startswith("_"):
                         violations.append(
                             self._v(
                                 "REVIEW-001",
                                 str(py_file),
                                 i,
-                                f"cfg.{attr_name} — config.py'de tanımlı değil",
-                                "Config sınıfını kontrol edin, doğru attribute adını kullanın.",
+                                f"cfg.{attr_name} — not defined in config.py",
+                                "check the Config class and use the correct attribute name.",
                             )
                         )
 
@@ -921,7 +883,7 @@ class ReviewProtocolChecker:
 
 
 # =============================================================================
-# DeviationChecker — code-review-protocol.md §8 İstisna Süreci
+# DeviationChecker — code-review-protocol.md section 8 (exception process)
 # =============================================================================
 
 
@@ -961,7 +923,7 @@ class _ConfigFieldCollector:
 
 
 class DeviationChecker:
-    """DEVIATION yorum formatı ve onaysız ihlal kontrolü."""
+    """DEVIATION comment format and unapproved-violation check."""
 
     DEVIATION_PATTERN = re.compile(r"#\s*DEVIATION:\s*(\S+)")  # KURAL ID
     DEVIATION_FIELDS = {
@@ -974,7 +936,7 @@ class DeviationChecker:
         self._rules = rules
 
     def collect_deviations(self, project_dir: Path) -> Dict[str, List[Dict[str, Any]]]:
-        """Projedeki tüm DEVIATION yorumlarını toplar.
+        """Collect all DEVIATION comments in the project.
 
         Returns:
             {kural_id: [{file, line, reason, alternative, approver, date, is_valid}, ...]}
@@ -1001,7 +963,7 @@ class DeviationChecker:
                     "is_valid": True,
                     "errors": [],
                 }
-                # Sonraki 3-5 satırda Sebep, Alternatif, Onay ara
+                # look for Reason, Alternative, Approval in the next 3-5 lines
                 for j in range(i + 1, min(i + 8, len(lines))):
                     for field_name, field_pattern in self.DEVIATION_FIELDS.items():
                         fm = field_pattern.search(lines[j])
@@ -1015,7 +977,7 @@ class DeviationChecker:
         return dict(deviations)
 
     def check_format(self, project_dir: Path) -> List[Violation]:
-        """DEVIATION yorumlarının format geçerliliğini kontrol eder (DEVIATION-002)."""
+        """Validate the format of DEVIATION comments (DEVIATION-002)."""
         violations: List[Violation] = []
         py_files = _get_project_python_files(project_dir)
         for py_file in py_files:
@@ -1028,7 +990,7 @@ class DeviationChecker:
                 if not match:
                     continue
                 rule_id = match.group(1)
-                # Sonraki satırlarda eksik alan kontrolü
+                # check for missing fields in the following lines
                 missing = []
                 block_start = i  # noqa: F841
                 for j in range(i + 1, min(i + 8, len(lines))):
@@ -1057,7 +1019,7 @@ class DeviationChecker:
                                 "DEVIATION-002",
                                 RuleDefinition(
                                     id="DEVIATION-002",
-                                    name="Eksik DEVIATION formatı",
+                                    name="malformed DEVIATION format",
                                     severity="WARN",
                                     source_doc="",
                                     source_section="",
@@ -1070,15 +1032,13 @@ class DeviationChecker:
                             file=str(py_file),
                             line=i + 1,
                             message=f"DEVIATION eksik alan: {', '.join(missing)} (Kural: {rule_id})",
-                            suggestion="Sebep, Alternatif, Onay alanlarını ekleyin.",
+                            suggestion="add the Reason, Alternative and Approval fields.",
                         )
                     )
         return violations
 
-    def check_unapproved(
-        self, violations: List[Violation], project_dir: Path
-    ) -> List[Violation]:
-        """Onaysız ihlal kontrolü: otomatik ihlal var ama DEVIATION yok mu? (DEVIATION-001)."""
+    def check_unapproved(self, violations: List[Violation], project_dir: Path) -> List[Violation]:
+        """Unapproved-violation check: automatic violation exists but no DEVIATION? (DEVIATION-001)."""
         deviation_ids = self.collect_deviations(project_dir)
         unapproved = []
         for v in violations:
@@ -1092,7 +1052,7 @@ class DeviationChecker:
                             "DEVIATION-001",
                             RuleDefinition(
                                 id="DEVIATION-001",
-                                name="Onaysız kural ihlali",
+                                name="unapproved rule violation",
                                 severity="FAIL",
                                 source_doc="",
                                 source_section="",
@@ -1105,8 +1065,8 @@ class DeviationChecker:
                         file=v.file,
                         line=v.line,
                         function=v.function,
-                        message=f"Onaysız ihlal: {v.rule_id} — {v.message}",
-                        suggestion="DEVIATION yorumu ekleyin veya ihlali düzeltin.",
+                        message=f"unapproved violation: {v.rule_id} — {v.message}",
+                        suggestion="add a DEVIATION comment or fix the violation.",
                     )
                 )
         return unapproved
@@ -1118,7 +1078,7 @@ class DeviationChecker:
 
 
 class SecurityChecker:
-    """Güvenlik kuralları denetleyicisi (PII, injection, hardcoded secret)."""
+    """Security rule checker (PII, injection, hardcoded secrets)."""
 
     PII_PATTERNS = [
         re.compile(
@@ -1142,19 +1102,15 @@ class SecurityChecker:
         self._rules = rules
 
     def check_file(self, file_path: Path, source: str) -> List[Violation]:
-        """Tek bir dosyadaki güvenlik ihlallerini döner."""
+        """Return the security violations in a single file."""
         violations: List[Violation] = []
         fname = str(file_path)
 
-        # Test dosyalarını atla (test verileri false positive oluşturur)
-        if (
-            "/tests/" in fname
-            or fname.endswith("test_")
-            or "test_" in str(file_path.parent)
-        ):
+        # skip test files (test data causes false positives)
+        if "/tests/" in fname or fname.endswith("test_") or "test_" in str(file_path.parent):
             return violations
 
-        # AST ile yorum/docstring içindeki metni filtrele
+        # filter text inside comments/docstrings via the AST
         tree = _parse_ast_safe(source, fname)
         if tree is None:
             return violations
@@ -1177,7 +1133,7 @@ class SecurityChecker:
             visit_Assign = _add_lines
             visit_AugAssign = _add_lines
             visit_AnnAssign = _add_lines
-            visit_Expr = _add_lines  # docstring'ler de Expr — ama altındaki Constant kontrol edilmeli
+            visit_Expr = _add_lines  # docstrings are Expr too — the Constant below must be checked
             visit_If = _add_lines
             visit_For = _add_lines
             visit_While = _add_lines
@@ -1195,12 +1151,12 @@ class SecurityChecker:
 
         CodeLineCollector().visit(tree)
 
-        # AST'deki sadece-string-satırları topla (false positive önleme: RULES tanımları)
-        # Sadece Expr veya tuple/list içindeki string'leri filtrele, atama yapılanları değil
+        # collect string-only lines in the AST (avoid false positives: RULES definitions)
+        # filter only strings inside Expr or tuple/list, not assigned ones
         string_lines: Set[int] = set()
 
-        # Önce tüm atama düğümlerini topla (hızlı parent lookup için)
-        assign_nodes: Set[int] = set()  # id() bazlı
+        # first collect all assignment nodes (for fast parent lookup)
+        assign_nodes: Set[int] = set()  # keyed by id()
         for node in ast.walk(tree):
             if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
                 assign_nodes.add(id(node))
@@ -1211,24 +1167,22 @@ class SecurityChecker:
             def visit_Constant(self_vis: Any, node: ast.Constant) -> None:
                 if isinstance(node.value, str) and hasattr(node, "lineno"):
                     if id(node) in assign_nodes:
-                        return  # Atama içinde — filtreleme
-                    for sl in range(
-                        node.lineno, getattr(node, "end_lineno", node.lineno) + 1
-                    ):
+                        return  # inside an assignment — filter it
+                    for sl in range(node.lineno, getattr(node, "end_lineno", node.lineno) + 1):
                         string_lines.add(sl)
                 self_vis.generic_visit(node)
 
         StringLineCollector().visit(tree)
 
         for i, line in enumerate(source_lines, 1):
-            # Sadece kod satırlarını tara (yorum/docstring değil)
+            # scan only code lines (not comments/docstrings)
             if i not in code_line_indices:
                 continue
-            # # ile başlayan satırları da atla (shebang hariç)
+            # also skip lines starting with # (except the shebang)
             stripped = line.strip()
             if stripped.startswith("#") and not stripped.startswith("#!"):
                 continue
-            # String literal içeren satırları atla (false positive: RULES tanımları)
+            # skip lines containing string literals (avoid false positives: RULES definitions)
             if i in string_lines:
                 continue
 
@@ -1237,7 +1191,7 @@ class SecurityChecker:
                 match = pattern.search(line)
                 if match:
                     matched_text = match.group(0)
-                    # Bilinen non-secret değerleri atla
+                    # skip known non-secret values
                     non_secret_values = (
                         "not-needed",
                         "placeholder",
@@ -1250,12 +1204,8 @@ class SecurityChecker:
                     )
                     if any(v in matched_text.lower() for v in non_secret_values):
                         continue
-                    # Docstring içindeki pattern tariflerini atla
-                    if (
-                        "pattern" in line.lower()
-                        or "hardcoded" in line.lower()
-                        or "tespit" in line.lower()
-                    ):
+                    # skip pattern descriptions inside docstrings
+                    if "pattern" in line.lower() or "hardcoded" in line.lower() or "tespit" in line.lower():
                         continue
                     violations.append(
                         self._v(
@@ -1263,7 +1213,7 @@ class SecurityChecker:
                             fname,
                             i,
                             f"Hardcoded secret tespit edildi: {line.strip()[:80]}",
-                            "Ortam değişkeni (env) veya secrets manager kullanın.",
+                            "use environment variables or a secrets manager.",
                         )
                     )
 
@@ -1276,7 +1226,7 @@ class SecurityChecker:
                             fname,
                             i,
                             f"Injection riski: {line.strip()[:80]}",
-                            "Kullanıcı girdisini güvenli şekilde işleyin.",
+                            "process user input safely.",
                         )
                     )
 
@@ -1290,7 +1240,7 @@ class SecurityChecker:
                         fname,
                         i,
                         f"Potansiyel e-posta adresi: {line.strip()[:80]}",
-                        "E-posta adresini kaldırın veya mock/test verisi kullanın.",
+                        "remove the e-mail address or use mock/test data.",
                     )
                 )
 
@@ -1331,12 +1281,12 @@ class SecurityChecker:
 
 
 # =============================================================================
-# StandardsChecker — Ana Birleştirici Sınıf
+# StandardsChecker — main aggregator class
 # =============================================================================
 
 
 class StandardsChecker:
-    """Tüm coding rules uygunluk denetimini birleştirir.
+    """Aggregate all coding-rules compliance checks.
 
     Kullanim:
         checker = StandardsChecker()
@@ -1357,11 +1307,11 @@ class StandardsChecker:
         self._violations: List[Violation] = []
 
     def check_all(self, project_dir: Optional[Path] = None) -> List[Violation]:
-        """Tüm proje dosyalarını tarar, tüm ihlalleri döner."""
+        """Scan all project files and return every violation."""
         proj_dir = project_dir or self._project_dir
         all_violations: List[Violation] = []
 
-        # AI Standards — dosya bazlı tarama
+        # AI Standards — per-file scan
         py_files = _get_project_python_files(proj_dir)
         for py_file in py_files:
             source = _read_file_safe(py_file)
@@ -1373,7 +1323,7 @@ class StandardsChecker:
         # Circular import — proje geneli
         all_violations.extend(self._ai_checker.check_circular_imports(proj_dir))
 
-        # Test standards — test dizini taraması
+        # Test standards — test directory scan
         all_violations.extend(self._test_checker.check_all(proj_dir))
 
         # Review protocol
@@ -1383,40 +1333,38 @@ class StandardsChecker:
         all_violations.extend(self._deviation_checker.check_format(proj_dir))
 
         # Unapproved violations
-        all_violations.extend(
-            self._deviation_checker.check_unapproved(all_violations, proj_dir)
-        )
+        all_violations.extend(self._deviation_checker.check_unapproved(all_violations, proj_dir))
 
         self._violations = all_violations
         return all_violations
 
     def violations_by_id(self) -> Dict[str, List[Violation]]:
-        """İhlalleri kural ID'sine göre gruplar."""
+        """Group violations by rule ID."""
         result: Dict[str, List[Violation]] = defaultdict(list)
         for v in self._violations:
             result[v.rule_id].append(v)
         return dict(result)
 
     def violations_by_severity(self) -> Dict[str, List[Violation]]:
-        """İhlalleri önem seviyesine göre gruplar."""
+        """Group violations by severity."""
         result: Dict[str, List[Violation]] = defaultdict(list)
         for v in self._violations:
             result[v.severity].append(v)
         return dict(result)
 
     def score(self) -> int:
-        """0-100 arası uygunluk skoru hesaplar (kural-bazlı)."""
+        """Compute a 0-100 compliance score (rule-based)."""
         fail_deduction = self._scoring.get("fail_deduction", 8)
         warn_deduction = self._scoring.get("warn_deduction", 3)
         info_deduction = self._scoring.get("info_deduction", 1)
 
-        # Her rule_id için skor: 100'den başlar, ihlal başına düşer
+        # score per rule_id: starts at 100, drops per violation
         by_id = self.violations_by_id()
         automatable = {rid: r for rid, r in self._rules.items() if r.automatable}
         if not automatable:
             return 100
 
-        _total_kloc = 23  # yaklaşık proje boyutu  # noqa: F841
+        _total_kloc = 23  # approximate project size  # noqa: F841
         rule_scores = []
         for rid in automatable:
             violations = by_id.get(rid, [])
@@ -1437,10 +1385,8 @@ class StandardsChecker:
         return int(sum(rule_scores) / len(rule_scores))
 
     def grade(self) -> str:
-        """Skora göre harf notu döner."""
-        thresholds = self._scoring.get(
-            "grade_thresholds", {"A": 90, "B": 80, "C": 65, "D": 50}
-        )
+        """Return a letter grade for the score."""
+        thresholds = self._scoring.get("grade_thresholds", {"A": 90, "B": 80, "C": 65, "D": 50})
         s = self.score()
         if s >= thresholds.get("A", 90):
             return "A"
@@ -1453,14 +1399,12 @@ class StandardsChecker:
         return "F"
 
     def summary(self) -> Dict[str, Any]:
-        """Özet rapor döner."""
+        """Return a summary report."""
         by_sev = self.violations_by_severity()
         by_id = self.violations_by_id()
         return {
             "total_violations": len(self._violations),
-            "total_rules_checked": len(
-                [r for r in self._rules.values() if r.automatable]
-            ),
+            "total_rules_checked": len([r for r in self._rules.values() if r.automatable]),
             "by_severity": {
                 "FAIL": len(by_sev.get("FAIL", [])),
                 "WARN": len(by_sev.get("WARN", [])),
@@ -1480,7 +1424,7 @@ class StandardsChecker:
         }
 
     def report_json(self) -> str:
-        """JSON formatında tam rapor döner."""
+        """Return the full report as JSON."""
         return json.dumps(
             {
                 "summary": self.summary(),

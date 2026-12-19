@@ -34,7 +34,7 @@ _REGISTRARS = [
     _reg_tools,
 ]
 
-# -- komut -> modul fonksiyon haritası --
+# -- command -> module function map --
 # (handler fonksiyonlari cli.commands/__init__.py'den yuklenir)
 
 # ---------------------------------------------------------------------------
@@ -45,12 +45,10 @@ _REGISTRARS = [
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="coderag",
-        description="Code-RAG Pro — Akıllı Kod Analizi ve RAG Sistemi",
+        description="Code-RAG Pro (kscan) — smart code analysis & RAG system",
     )
-    parser.add_argument("--profile", default=None, help="Proje profili")
-    parser.add_argument(
-        "--config", default=None, help="Config dosyasi (env/KEY=DEGER formati)"
-    )
+    parser.add_argument("--profile", default=None, help="Project profile")
+    parser.add_argument("--config", default=None, help="Config file (env KEY=VALUE format)")
     parser.add_argument("--verbose", "-v", action="store_true")
     parser.add_argument("--quiet", "-q", action="store_true")
     try:

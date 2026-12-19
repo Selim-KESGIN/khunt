@@ -28,9 +28,7 @@ from typing import Any, Dict, List, Optional
 logger = logging.getLogger(__name__)
 
 
-def _worker_analyze_function(
-    meta_path: str, project_path: str, skip: List[str], func_name: str
-) -> Dict[str, Any]:
+def _worker_analyze_function(meta_path: str, project_path: str, skip: List[str], func_name: str) -> Dict[str, Any]:
     """Calisan surec gorevi: tek fonksiyonu 5 analizorle tarar.
 
     Metadata calisan surec tarafindan diskten okunur (worker basina 1 kere).
@@ -79,9 +77,7 @@ class AnalyzerContext:
         project_path: str = ".",
     ) -> None:
         self.meta_path = meta_path
-        self.project_path = (
-            project_path  # git_intel: repo HEDEF projede aranir (CWD degil)
-        )
+        self.project_path = project_path  # git_intel: repo HEDEF projede aranir (CWD degil)
         self._loaded = False
         self._metadata: List[Dict[str, Any]] = []
         self._skip = self._validate_skip(skip or [])
@@ -91,9 +87,7 @@ class AnalyzerContext:
         """Atlanacak analizor adlari; bilinmeyen adlar uyarilarak yoksayilir."""
         bilinmeyen = [s for s in skip if s not in AnalyzerContext.WEIGHTS]
         for s in bilinmeyen:
-            logger.warning(
-                f"skip: bilinmeyen analizor '{s}' (gecerli: {', '.join(AnalyzerContext.WEIGHTS)})"
-            )
+            logger.warning(f"skip: bilinmeyen analizor '{s}' (gecerli: {', '.join(AnalyzerContext.WEIGHTS)})")
         return {s for s in skip if s in AnalyzerContext.WEIGHTS}
 
     def load(self) -> bool:
@@ -171,10 +165,7 @@ class AnalyzerContext:
                     "review_score": result["score"],
                     "complexity": result.get("complexity", 0),
                     "issue_count": result.get("issue_count", 0),
-                    "top_issues": [
-                        {"rule": i["rule"], "msg": i["message"]}
-                        for i in result.get("issues", [])[:3]
-                    ],
+                    "top_issues": [{"rule": i["rule"], "msg": i["message"]} for i in result.get("issues", [])[:3]],
                 },
                 recommendations=result.get("suggestions", [])[:3],
             )
@@ -210,9 +201,7 @@ class AnalyzerContext:
 
             ga = GitAnalytics(self.project_path)
             churn = ga.get_function_churn(func_name)
-            churn_score = {"high": 0.9, "medium": 0.5, "low": 0.1}.get(
-                churn.get("churn_rate", "low"), 0.1
-            )
+            churn_score = {"high": 0.9, "medium": 0.5, "low": 0.1}.get(churn.get("churn_rate", "low"), 0.1)
             return AnalyzerResult(
                 analyzer="git_intel",
                 score=round(churn_score, 3),
@@ -222,13 +211,7 @@ class AnalyzerContext:
                     "is_stable": churn.get("is_stable", True),
                     "churn_rate": churn.get("churn_rate", "low"),
                 },
-                recommendations=[
-                    (
-                        "High churn — consider stabilization"
-                        if churn_score > 0.5
-                        else "Stable code"
-                    )
-                ],
+                recommendations=["High churn — consider stabilization" if churn_score > 0.5 else "Stable code"],
             )
         except Exception as e:
             logger.debug(f"Git intel failed: {e}", exc_info=True)
@@ -250,11 +233,7 @@ class AnalyzerContext:
                     "coverage_ratio": cov.get("coverage_ratio", 0.0),
                 },
                 recommendations=[
-                    (
-                        "Add unit tests for this function"
-                        if not cov.get("has_tests")
-                        else "Test coverage adequate"
-                    )
+                    "Add unit tests for this function" if not cov.get("has_tests") else "Test coverage adequate"
                 ],
             )
         except Exception as e:
@@ -279,9 +258,7 @@ class AnalyzerContext:
             "test_coverage": self._run_test_coverage,
         }
         results: Dict[str, AnalyzerResult] = {
-            name: calistir[name](func_name)
-            for name in calistir
-            if name not in self._skip
+            name: calistir[name](func_name) for name in calistir if name not in self._skip
         }
 
         combined = self._combined_risk(results)
@@ -330,11 +307,7 @@ class AnalyzerContext:
 
         weighted = weighted / total_w if total_w > 0 else 0.0
 
-        level = (
-            "critical"
-            if weighted > 0.7
-            else "high" if weighted > 0.5 else "medium" if weighted > 0.3 else "low"
-        )
+        level = "critical" if weighted > 0.7 else "high" if weighted > 0.5 else "medium" if weighted > 0.3 else "low"
 
         summary_parts = []
         if critical:
@@ -346,14 +319,10 @@ class AnalyzerContext:
             "score": round(weighted, 3),
             "level": level,
             "critical": critical,
-            "summary": (
-                "; ".join(summary_parts) if summary_parts else "No critical issues"
-            ),
+            "summary": ("; ".join(summary_parts) if summary_parts else "No critical issues"),
         }
 
-    def analyze_all(
-        self, top_n: int = 20, parallel: bool = True
-    ) -> List[Dict[str, Any]]:
+    def analyze_all(self, top_n: int = 20, parallel: bool = True) -> List[Dict[str, Any]]:
         """En riskli fonksiyonlari tara.
 
         parallel=True (varsayilan): her cekirdege 1 fonksiyon gorevi; bosalan

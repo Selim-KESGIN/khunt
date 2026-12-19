@@ -49,9 +49,7 @@ class ProfileManager:
     # CRUD
     # ------------------------------------------------------------------
 
-    def create(
-        self, name: str, project_path: str, description: str = ""
-    ) -> Dict[str, Any]:
+    def create(self, name: str, project_path: str, description: str = "") -> Dict[str, Any]:
         """Yeni profil olustur.
 
         Args:

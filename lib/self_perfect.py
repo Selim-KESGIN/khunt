@@ -1,7 +1,7 @@
-import os
 import ast
 import importlib.util
 import logging
+import os
 import re
 import shutil
 import sqlite3
@@ -53,10 +53,7 @@ def get_health_score() -> float:
 
 def _find_ast_function_node(tree, fn_name: str):
     for node in ast.walk(tree):
-        if (
-            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-            and node.name == fn_name
-        ):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == fn_name:
             return node
     return None
 
@@ -135,9 +132,7 @@ def _apply_ast_body_insert(
     lines[start_idx:end_idx] = replacement
 
 
-def _replace_via_ast(
-    file_content: str, fn_name: str, new_code_clean: str, has_def: bool
-) -> Optional[str]:
+def _replace_via_ast(file_content: str, fn_name: str, new_code_clean: str, has_def: bool) -> Optional[str]:
     try:
         tree = ast.parse(file_content)
     except SyntaxError:
@@ -147,13 +142,9 @@ def _replace_via_ast(
     if not target_node:
         return None
     lines = file_content.splitlines(keepends=True)
-    start_idx, def_line_idx, end_idx, decorator_count = _compute_ast_indices(
-        target_node
-    )
+    start_idx, def_line_idx, end_idx, decorator_count = _compute_ast_indices(target_node)
     if has_def:
-        _apply_ast_full_replacement(
-            lines, start_idx, end_idx, decorator_count, new_code_clean
-        )
+        _apply_ast_full_replacement(lines, start_idx, end_idx, decorator_count, new_code_clean)
     else:
         body_indent = _build_body_indent(lines, def_line_idx)
         insert_lines = _prepare_insert_lines(new_code_clean, body_indent)
@@ -190,9 +181,7 @@ def _find_body_end(rest: str, base_indent: int) -> int:
     return len(lines_after)
 
 
-def _build_regex_full_replacement(
-    file_content: str, start: int, match_end: int, fn_name: str, new_body: str
-) -> str:
+def _build_regex_full_replacement(file_content: str, start: int, match_end: int, fn_name: str, new_body: str) -> str:
     new_body = _strip_leading_decorators(new_body)
     if not re.match(rf"^\s*(?:async\s+)?def\s+{re.escape(fn_name)}\s*\(", new_body):
         def_match = re.match(r"(.*?\n)(.*)", new_body, re.DOTALL)
@@ -221,19 +210,11 @@ def _build_regex_body_replacement(
     is_docstring = new_code_clean.startswith('"""') or new_code_clean.startswith("'''")
     body_text = rest[: sum(len(item) + 1 for item in rest.split("\n")[:body_end])]
     if is_docstring:
-        return (
-            file_content[start:match_end]
-            + "\n"
-            + "\n".join(insert_lines)
-            + "\n"
-            + body_text
-        )
+        return file_content[start:match_end] + "\n" + "\n".join(insert_lines) + "\n" + body_text
     return file_content[start:match_end] + "\n" + "\n".join(insert_lines)
 
 
-def _replace_via_regex(
-    file_content: str, fn_name: str, new_code_clean: str, has_def: bool
-) -> Optional[str]:
+def _replace_via_regex(file_content: str, fn_name: str, new_code_clean: str, has_def: bool) -> Optional[str]:
     m = _find_regex_match(file_content, fn_name)
     if not m:
         return None
@@ -244,31 +225,21 @@ def _replace_via_regex(
     body_end = _find_body_end(rest, indent)
     end = match_end + sum(len(item) + 1 for item in rest.split("\n")[:body_end])
     if has_def:
-        new_body = _build_regex_full_replacement(
-            file_content, start, match_end, fn_name, new_code_clean
-        )
+        new_body = _build_regex_full_replacement(file_content, start, match_end, fn_name, new_code_clean)
     else:
-        new_body = _build_regex_body_replacement(
-            file_content, start, match_end, rest, body_end, new_code_clean, indent
-        )
+        new_body = _build_regex_body_replacement(file_content, start, match_end, rest, body_end, new_code_clean, indent)
     return file_content[:start] + new_body + "\n" + file_content[end:]
 
 
-def _try_ast_replacement(
-    file_content: str, fn_name: str, new_code_clean: str, has_def: bool
-) -> Optional[str]:
+def _try_ast_replacement(file_content: str, fn_name: str, new_code_clean: str, has_def: bool) -> Optional[str]:
     return _replace_via_ast(file_content, fn_name, new_code_clean, has_def)
 
 
-def _try_regex_replacement(
-    file_content: str, fn_name: str, new_code_clean: str, has_def: bool
-) -> Optional[str]:
+def _try_regex_replacement(file_content: str, fn_name: str, new_code_clean: str, has_def: bool) -> Optional[str]:
     return _replace_via_regex(file_content, fn_name, new_code_clean, has_def)
 
 
-def replace_function_in_file(
-    file_content: str, fn_name: str, new_code: str
-) -> Optional[str]:
+def replace_function_in_file(file_content: str, fn_name: str, new_code: str) -> Optional[str]:
     new_code_clean = new_code.strip()
     has_def = bool(re.match(r"^\s*(@.*\n)*\s*(async\s+)?def\s+", new_code_clean))
     result = _try_ast_replacement(file_content, fn_name, new_code_clean, has_def)
@@ -308,9 +279,7 @@ def _build_advice_prompt(code_tried: str, error_msg: str) -> str:
     )
 
 
-def _save_lesson(
-    cursor, fn_name: str, file_name: str, code_tried: str, error_msg: str, advice: str
-) -> None:
+def _save_lesson(cursor, fn_name: str, file_name: str, code_tried: str, error_msg: str, advice: str) -> None:
     cursor.execute(
         """
         INSERT INTO lessons_learned (function_name, file_path, failed_code, error_message, ai_advice)
@@ -320,16 +289,14 @@ def _save_lesson(
     )
 
 
-def log_lesson(
-    fn_name: str, file_name: str, code_tried: str, error_msg: str, llm_client: LLMClient
-) -> None:
+def log_lesson(fn_name: str, file_name: str, code_tried: str, error_msg: str, llm_client: LLMClient) -> None:
     init_db()
     advice_prompt = _build_advice_prompt(code_tried, error_msg)
     try:
         advice = llm_client.generate(advice_prompt, [])
     except Exception as e:
         logger.debug(f"AI advice generation failed: {e}")
-        advice = f"Hata analizi alınamadı: {e}"
+        advice = f"Could not analyze the error: {e}"
     try:
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
@@ -337,7 +304,7 @@ def log_lesson(
         conn.commit()
         conn.close()
     except Exception as e:
-        print(f"⚠️ SQLite'a yazılırken hata oluştu: {e}")
+        print(f"⚠️ error writing to SQLite: {e}")
 
 
 def _backup_filter(tarinfo, exclude_names: set[str]):
@@ -386,14 +353,8 @@ def _print_banner(initial_score: float, success: bool, initial_err: str) -> None
     BACKUP_DIR.mkdir(parents=True, exist_ok=True)
     print(f"📊 Baslangic Proje Saglik Skoru: {initial_score:.1f}/100")
     if not success:
-        print(
-            "⚠️  Bazi testler basarisiz. Self-perfect kendi testlerini de duzeltecek."
-        )
-        failed_tests = [
-            line
-            for line in initial_err.split("\n")
-            if "FAILED" in line or "ERROR" in line
-        ]
+        print("⚠️  Bazi testler basarisiz. Self-perfect kendi testlerini de duzeltecek.")
+        failed_tests = [line for line in initial_err.split("\n") if "FAILED" in line or "ERROR" in line]
         for ft in failed_tests[:5]:
             print(f"   {ft.strip()[:100]}")
         print()
@@ -470,17 +431,15 @@ def _build_feedback_prompt(pytest_error_feedback: str) -> str:
         return ""
     return (
         f"\n\n[KRITIK HATA GERI BILDIRIM]\n"
-        f"Bir önceki denemeniz testleri kirdi ve şu hata oluştu:\n"
+        f"Your previous attempt broke the tests with this error:\n"
         f"```\n{pytest_error_feedback[:800]}\n```\n"
-        f"TALİMAT: Lütfen tüm kodu baştan yazmaya veya algoritmayı değiştirmeye çalışmayın. "
-        f"Sadece ve sadece yukarıdaki hataya sebep olan kısmı analiz edip orayı düzeltin. "
-        f"Geri kalan tüm değişken isimlerini, metot çağrılarını ve çalışan mantığı AYNEN KORUYUN!"
+        f"INSTRUCTION: do NOT rewrite the whole code or change the algorithm. "
+        f"analyze and fix ONLY the part that caused the error above. "
+        f"KEEP all remaining variable names, method calls and working logic EXACTLY as they are!"
     )
 
 
-def _build_refactor_prompt(
-    fn_name: str, old_text: str, formatted_issues: str, pytest_error_feedback: str
-) -> str:
+def _build_refactor_prompt(fn_name: str, old_text: str, formatted_issues: str, pytest_error_feedback: str) -> str:
     feedback = _build_feedback_prompt(pytest_error_feedback)
     return (
         f"Fix ONLY these issues in the Python function below:\n"
@@ -516,24 +475,18 @@ def _extract_file_imports(file_content: str) -> str:
     import_lines = []
     for line in file_content.split("\n"):
         stripped = line.strip()
-        if stripped.startswith(("import ", "from ")) and not stripped.startswith(
-            "from ."
-        ):
+        if stripped.startswith(("import ", "from ")) and not stripped.startswith("from ."):
             import_lines.append(stripped)
         elif (
             import_lines
             and stripped
-            and not stripped.startswith(
-                ("import ", "from ", "#", "def ", "class ", "@", '"""')
-            )
+            and not stripped.startswith(("import ", "from ", "#", "def ", "class ", "@", '"""'))
         ):
             break
     return "\n".join(import_lines)
 
 
-def _validate_refactor(
-    validator, old_text: str, new_text: str, file_imports: str
-) -> dict:
+def _validate_refactor(validator, old_text: str, new_text: str, file_imports: str) -> dict:
     return validator.validate(old_text, new_text, file_imports=file_imports)
 
 
@@ -558,9 +511,7 @@ def _handle_success(backup_path: Path) -> bool:
     return True
 
 
-def _handle_failure(
-    fn_name: str, rel_path: str, new_text: str, err_out: str, llm: LLMClient
-) -> None:
+def _handle_failure(fn_name: str, rel_path: str, new_text: str, err_out: str, llm: LLMClient) -> None:
     print("🔴 Basarisiz! Kod testleri bozdu.")
     log_lesson(fn_name, rel_path, new_text, err_out, llm)
 
@@ -584,14 +535,10 @@ def _attempt_single_refactor(
     validator = RefactoringValidator()
     validation = _validate_refactor(validator, old_text, new_text, file_imports)
     if validation["pass_rate"] < 50:
-        print(
-            f"⚠️ Validator reddetti ({validation['pass_rate']:.0f}%): {', '.join(validation['issues'][:2])}"
-        )
+        print(f"⚠️ Validator reddetti ({validation['pass_rate']:.0f}%): {', '.join(validation['issues'][:2])}")
         return f"Validator: {'; '.join(validation['issues'])}"
     if validation["pass_rate"] < 100:
-        print(
-            f"  ⚡ Validator uyari ({validation['pass_rate']:.0f}%): {', '.join(validation['issues'][:2])}"
-        )
+        print(f"  ⚡ Validator uyari ({validation['pass_rate']:.0f}%): {', '.join(validation['issues'][:2])}")
     new_file_content = replace_function_in_file(file_content, fn_name, new_text)
     if not new_file_content:
         print("⚠️ AST parser fonksiyonu yerlestiremedi.")
@@ -602,24 +549,20 @@ def _attempt_single_refactor(
     if import_err:
         print(f"⚠️ Dosya import edilemiyor: {import_err}")
         return import_err
-    print("🧪 Testler koşturuluyor...")
+    print("🧪 running tests...")
     test_success, err_out = run_tests()
     if test_success:
         return "SUCCESS"
     return err_out
 
 
-def _process_function_attempts(
-    fn_info: dict, rev, llm: LLMClient, backup_dir: Path
-) -> bool:
+def _process_function_attempts(fn_info: dict, rev, llm: LLMClient, backup_dir: Path) -> bool:
     fn_name = fn_info["name"]
     fpath = fn_info["file"]
     old_text = fn_info["text"]
     score = fn_info["score"]
     rel_path = Path(fpath).name
-    print(
-        f"\n🛠️  Fonksiyon Ele Aliniyor: {fn_name}() in {rel_path} (Skor: {score}/100)"
-    )
+    print(f"\n🛠️  Fonksiyon Ele Aliniyor: {fn_name}() in {rel_path} (Skor: {score}/100)")
     if not old_text.strip():
         return False
     backup_path = backup_dir / f"{rel_path}.bak"
@@ -633,20 +576,14 @@ def _process_function_attempts(
     while current_attempt <= max_attempts:
         with open(fpath, "r", encoding="utf-8") as f:
             file_content = f.read()
-        print(
-            f"🧠 Modelden refaktor onerisi isteniyor (Deneme {current_attempt}/{max_attempts})..."
-        )
-        prompt = _build_refactor_prompt(
-            fn_name, old_text, formatted_issues, pytest_error_feedback
-        )
+        print(f"🧠 Modelden refaktor onerisi isteniyor (Deneme {current_attempt}/{max_attempts})...")
+        prompt = _build_refactor_prompt(fn_name, old_text, formatted_issues, pytest_error_feedback)
         response_code = llm.generate(prompt, [])
         new_text = _extract_code_from_response(response_code)
         if not new_text or new_text == old_text:
             print("⚠️ Modelden gecersiz veya degismeyen kod dondu.")
             break
-        result = _attempt_single_refactor(
-            fpath, fn_name, old_text, new_text, file_content, rel_path
-        )
+        result = _attempt_single_refactor(fpath, fn_name, old_text, new_text, file_content, rel_path)
         if result == "SUCCESS":
             success_flag = _handle_success(backup_path)
             break
@@ -675,16 +612,14 @@ def main() -> None:
     if not funcs_to_improve:
         print("✨ Mukemmel! Iyilestirilmesi gereken fonksiyon bulunamadi.")
         return
-    print(f"🔍 Iyileştirilecek {len(funcs_to_improve)} adet fonksiyon belirlendi.")
+    print(f"🔍 identified {len(funcs_to_improve)} functions to improve.")
     llm = LLMClient()
     for fn_info in funcs_to_improve[:5]:
         _process_function_attempts(fn_info, rev, llm, BACKUP_DIR)
     final_score = get_health_score()
     print("\n==================================================")
     print("🏁 Self-Perfection Dongusu Tamamlandi!")
-    print(
-        f"📈 Nihai Proje Saglik Skoru: {final_score:.1f}/100 (Onceki: {initial_score:.1f})"
-    )
+    print(f"📈 Nihai Proje Saglik Skoru: {final_score:.1f}/100 (Onceki: {initial_score:.1f})")
     print("==================================================")
 
 

@@ -34,12 +34,8 @@ def cmd_analyze(args: "argparse.Namespace") -> int:
             fmt.print_error(result["error"])
             return 1
         fmt.console.print(f"\n[bold]🔍 Cross-Analyzer: {result['function']}()[/bold]")
-        fmt.console.print(
-            f"  Combined Risk: {result['combined_risk']} ({result['risk_level']})"
-        )
+        fmt.console.print(f"  Combined Risk: {result['combined_risk']} ({result['risk_level']})")
         for name, data in result["analyzers"].items():
-            icon = (
-                "🟢" if data["score"] < 0.3 else "🟠" if data["score"] < 0.6 else "🔴"
-            )
+            icon = "🟢" if data["score"] < 0.3 else "🟠" if data["score"] < 0.6 else "🔴"
             fmt.console.print(f"    {icon} {name}: {data['score']}")
     return 0

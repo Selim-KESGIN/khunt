@@ -3,7 +3,7 @@ Legal Domain Analyzer — Faz 9.
 Hukuk/mevzuat alanina ozel kod analizi.
 
 Tespit ettikleri:
-  - Mevzuat atiflari (Kanun, Yönetmelik, Tebliğ...)
+  - regulatory citations (laws, regulations, communiqués...)
   - Yargitay/Danistay karar referanslari
   - Gecersiz/yururlukten kalkan mevzuat atiflari (opsiyonel DB ile)
   - Kisisel veri (PII) sizintisi riski
@@ -60,8 +60,7 @@ class LegalAnalyzer(DomainPlugin):
         ),
         # Teblig
         (
-            r"(\d{1,4})\s*(sayili|sayılı|sk\.?|No:?\s*)\s*"
-            r"(Tebliğ|Tebliği|Genelge|Genelgesi)",
+            r"(\d{1,4})\s*(sayili|sayılı|sk\.?|No:?\s*)\s*" r"(Tebliğ|Tebliği|Genelge|Genelgesi)",
             "teblig",
         ),
         # Madde atfi: "md. 17", "m. 17", "madde 17/A" — nokta ZORUNLU
@@ -88,8 +87,7 @@ class LegalAnalyzer(DomainPlugin):
         ),
         # Kisa referans: "Yarg. 12.HD 2024/1234-2025/567"
         (
-            r"(Yarg|Yargıtay)\s*[\.,]?\s*(\d{1,2})\.\s*HD\s*"
-            r"(\d{4}/\d{1,6})\s*[-–]\s*(\d{4}/\d{1,6})",
+            r"(Yarg|Yargıtay)\s*[\.,]?\s*(\d{1,2})\.\s*HD\s*" r"(\d{4}/\d{1,6})\s*[-–]\s*(\d{4}/\d{1,6})",
             "yargitay_kisa",
         ),
     ]
@@ -197,16 +195,11 @@ class LegalAnalyzer(DomainPlugin):
                 findings.append(
                     {
                         "rule_id": "LEGAL-003",
-                        "severity": (
-                            "error"
-                            if pii_type in ("tc_kimlik", "kredi_karti")
-                            else "warning"
-                        ),
+                        "severity": ("error" if pii_type in ("tc_kimlik", "kredi_karti") else "warning"),
                         "message": f"{pii_desc} tespit edildi",
                         "location": f"{file_path}:{line_no}",
                         "suggestion": (
-                            "Kisisel veri kodda hardcoded olmamali. "
-                            "Cevre degiskeni veya vault kullanin."
+                            "Kisisel veri kodda hardcoded olmamali. " "Cevre degiskeni veya vault kullanin."
                         ),
                         "pii_type": pii_type,
                     }
@@ -217,9 +210,7 @@ class LegalAnalyzer(DomainPlugin):
         """KVKK/GDPR uyumluluk anahtar kelime taramasi."""
         findings = []
         text_lower = text.lower()
-        found_keywords = [
-            kw for kw in self.COMPLIANCE_KEYWORDS if kw.lower() in text_lower
-        ]
+        found_keywords = [kw for kw in self.COMPLIANCE_KEYWORDS if kw.lower() in text_lower]
 
         if found_keywords:
             line_no = text.find(found_keywords[0])
@@ -247,22 +238,14 @@ class LegalAnalyzer(DomainPlugin):
         pii_count = sum(1 for f in findings if f["rule_id"] == "LEGAL-003")
         compliance_count = sum(1 for f in findings if f["rule_id"] == "LEGAL-004")
 
-        pii_errors = sum(
-            1
-            for f in findings
-            if f["rule_id"] == "LEGAL-003" and f["severity"] == "error"
-        )
+        pii_errors = sum(1 for f in findings if f["rule_id"] == "LEGAL-003" and f["severity"] == "error")
 
         score = 100
         score -= pii_errors * 20  # Her PII hatasi -20 puan
 
         return {
             "compliance_score": max(0, score),
-            "grade": (
-                "A"
-                if score >= 90
-                else "B" if score >= 70 else "C" if score >= 50 else "D"
-            ),
+            "grade": ("A" if score >= 90 else "B" if score >= 70 else "C" if score >= 50 else "D"),
             "mevzuat_atif": mevzuat_count,
             "court_references": court_count,
             "pii_issues": pii_count,

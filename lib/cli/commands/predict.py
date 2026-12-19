@@ -36,21 +36,15 @@ def cmd_predict(args: "argparse.Namespace") -> int:
                     f"(score:{r['risk_score']}) @ {r['file']}:{r['line']}"
                 )
                 if r.get("critical_factors"):
-                    fmt.console.print(
-                        f"       Factors: {', '.join(r['critical_factors'])}"
-                    )
+                    fmt.console.print(f"       Factors: {', '.join(r['critical_factors'])}")
                 fmt.console.print(f"       [dim]{r['recommendation'][:100]}[/dim]")
     elif args.predict_command == "file":
         result = rp.predict_file(args.target)
         fmt.console.print(f"\n[bold]📁 Risk: {result['file']}[/bold]")
-        fmt.console.print(
-            f"  Score: {result['risk_score']} | Level: {result['risk_level']}"
-        )
+        fmt.console.print(f"  Score: {result['risk_score']} | Level: {result['risk_level']}")
         fmt.console.print(f"  Functions: {result['functions']}")
         for cr in result.get("critical", []):
-            fmt.console.print(
-                f"  🔴 [cyan]{cr['function']}[/cyan] (score:{cr['risk_score']})"
-            )
+            fmt.console.print(f"  🔴 [cyan]{cr['function']}[/cyan] (score:{cr['risk_score']})")
     else:
         result = rp.predict_function(args.target)
         icon2: Any = {"critical": "🔴", "high": "🟡", "medium": "🟠", "low": "🟢"}
@@ -60,8 +54,6 @@ def cmd_predict(args: "argparse.Namespace") -> int:
         )
         fmt.console.print(f"  File: {result['file']}:{result['line']}")
         if result.get("critical_factors"):
-            fmt.console.print(
-                f"  Critical factors: {', '.join(result['critical_factors'])}"
-            )
+            fmt.console.print(f"  Critical factors: {', '.join(result['critical_factors'])}")
         fmt.console.print(f"  [dim]{result['recommendation']}[/dim]")
     return 0

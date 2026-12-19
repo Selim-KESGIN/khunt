@@ -28,9 +28,7 @@ class SelfConsistentRefactor:
         self.llm = llm_client
         self.n_votes = 3
 
-    def suggest_with_consistency(
-        self, code: str, target_name: str, n_votes: int = 3
-    ) -> Dict[str, Any]:
+    def suggest_with_consistency(self, code: str, target_name: str, n_votes: int = 3) -> Dict[str, Any]:
         """Self-consistency ile refaktoring onerisi uret.
 
         Args:

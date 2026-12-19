@@ -91,9 +91,7 @@ class HybridSearcher:
     # Search Methods
     # ------------------------------------------------------------------
 
-    def _hybrid(
-        self, query: str, top_k: int, lang_filter: Optional[str]
-    ) -> List[Dict[str, Any]]:
+    def _hybrid(self, query: str, top_k: int, lang_filter: Optional[str]) -> List[Dict[str, Any]]:
         """BM25 + Vector RRF fusion."""
         candidate_k = max(top_k * 5, 50)
 
@@ -169,9 +167,7 @@ class HybridSearcher:
 
         return results
 
-    def _vector_only(
-        self, query: str, top_k: int, lang_filter: Optional[str]
-    ) -> List[Dict[str, Any]]:
+    def _vector_only(self, query: str, top_k: int, lang_filter: Optional[str]) -> List[Dict[str, Any]]:
         """Sadece vektor aramasi."""
         try:
             qv = self.embedder.encode_query(query)
@@ -193,9 +189,7 @@ class HybridSearcher:
                     break
         return filtered
 
-    def _bm25_only(
-        self, query: str, top_k: int, lang_filter: Optional[str]
-    ) -> List[Dict[str, Any]]:
+    def _bm25_only(self, query: str, top_k: int, lang_filter: Optional[str]) -> List[Dict[str, Any]]:
         """Sadece BM25 aramasi."""
         bm25_results = self.bm25.search(query, top_k=top_k * 3)
 

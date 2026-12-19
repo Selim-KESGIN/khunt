@@ -67,10 +67,7 @@ class SmartRiskModel:
             mean = sum(scores) / len(scores)
             self._bayes_priors[fn] = (mean, len(scores))
 
-        logger.info(
-            f"Bayes priors: {len(self._bayes_priors)} functions from "
-            f"{len(self._history)} history entries"
-        )
+        logger.info(f"Bayes priors: {len(self._bayes_priors)} functions from " f"{len(self._history)} history entries")
         return True
 
     def evaluate(
@@ -102,9 +99,7 @@ class SmartRiskModel:
             prior_mean, confidence = prior
             # Bayes: yeni skor = (prior_mean * confidence + current * 1) / (confidence + 1)
             current_combined = base_risk * 0.6 + rule_penalty * 0.3
-            bayes_score = (prior_mean * confidence + current_combined) / (
-                confidence + 1
-            )
+            bayes_score = (prior_mean * confidence + current_combined) / (confidence + 1)
             bayes_weight = min(0.3, confidence / 10)  # max 30% weight for history
         else:
             bayes_score = 0.0
@@ -112,26 +107,18 @@ class SmartRiskModel:
 
         # Final
         final_score = (
-            base_risk * (0.6 - bayes_weight / 2)
-            + rule_penalty * (0.3 - bayes_weight / 2)
-            + bayes_score * bayes_weight
+            base_risk * (0.6 - bayes_weight / 2) + rule_penalty * (0.3 - bayes_weight / 2) + bayes_score * bayes_weight
         )
         final_score = round(min(1.0, max(0.0, final_score)), 3)
 
         level = (
             "critical"
             if final_score > 0.7
-            else (
-                "high"
-                if final_score > 0.5
-                else "medium" if final_score > 0.3 else "low"
-            )
+            else ("high" if final_score > 0.5 else "medium" if final_score > 0.3 else "low")
         )
 
         # Save to history
-        self._save_to_history(
-            func_name, base_risk, final_score, len(triggered_rules), level
-        )
+        self._save_to_history(func_name, base_risk, final_score, len(triggered_rules), level)
 
         return {
             "function": func_name,
@@ -146,9 +133,7 @@ class SmartRiskModel:
             "summary": self._summarize(level, triggered_rules, base_risk),
         }
 
-    def _save_to_history(
-        self, func_name: str, base: float, final: float, rules: int, level: str
-    ) -> None:
+    def _save_to_history(self, func_name: str, base: float, final: float, rules: int, level: str) -> None:
         from datetime import datetime
 
         entry = {

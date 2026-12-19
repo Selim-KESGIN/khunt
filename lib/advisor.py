@@ -119,9 +119,7 @@ class ProactiveAdvisor:
 
         lines = []
         lines.append("╔══════════════════════════════════════════════════════════════╗")
-        lines.append(
-            "║         📋 CODE-RAG PRO — DAILY BRIEFING                      ║"
-        )
+        lines.append("║         📋 CODE-RAG PRO — DAILY BRIEFING                      ║")
         lines.append("╚══════════════════════════════════════════════════════════════╝")
 
         # Executive Summary
@@ -140,16 +138,10 @@ class ProactiveAdvisor:
         health = (
             "EXCELLENT"
             if avg_score >= 95 and bug_count < 3
-            else (
-                "GOOD"
-                if avg_score >= 85
-                else "NEEDS ATTENTION" if avg_score >= 70 else "CRITICAL"
-            )
+            else ("GOOD" if avg_score >= 85 else "NEEDS ATTENTION" if avg_score >= 70 else "CRITICAL")
         )
 
-        lines.append(
-            f"  🩺  Health: {health} | Score: {avg_score}/100 | Bugs: {bug_count}"
-        )
+        lines.append(f"  🩺  Health: {health} | Score: {avg_score}/100 | Bugs: {bug_count}")
 
         # Critical Issues
         critical = []
@@ -167,9 +159,7 @@ class ProactiveAdvisor:
             lines.append("  🔥  HOTSPOTS:")
             for i, imp in enumerate(impact[:3]):
                 br = imp.get("blast_radius", "?")
-                lines.append(
-                    f"     [{i+1}] {imp.get('function', '?')}() — blast radius: {br}"
-                )
+                lines.append(f"     [{i+1}] {imp.get('function', '?')}() — blast radius: {br}")
 
         if critical:
             lines.append("  ⚠️  CRITICAL ISSUES:")
@@ -190,9 +180,7 @@ class ProactiveAdvisor:
         rec_num = 1
         if avg_score < 90:
             lines.append("  📝  RECOMMENDATIONS:")
-            lines.append(
-                f"     {rec_num}. Improve low-scoring functions (run: review all)"
-            )
+            lines.append(f"     {rec_num}. Improve low-scoring functions (run: review all)")
             rec_num += 1
 
         return "\n".join(lines)
@@ -211,8 +199,5 @@ class ProactiveAdvisor:
             "design_patterns": len(patterns.get("design", [])),
             "anti_patterns": len(patterns.get("anti", [])),
             "functions_analyzed": review.get("total_functions", 0),
-            "critical_issues": (
-                bugs.get("by_severity", {}).get("error", 0)
-                + len(patterns.get("anti", []))
-            ),
+            "critical_issues": (bugs.get("by_severity", {}).get("error", 0) + len(patterns.get("anti", []))),
         }

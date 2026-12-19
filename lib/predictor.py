@@ -122,13 +122,9 @@ class RiskPredictor:
                 if file_path:
                     author_data = ga.get_author_experience(file_path)
                     level = author_data.get("experience_level", "mid")
-                    author_val = {"junior": 0.8, "mid": 0.4, "senior": 0.1}.get(
-                        level, 0.3
-                    )
+                    author_val = {"junior": 0.8, "mid": 0.4, "senior": 0.1}.get(level, 0.3)
             except Exception:
-                logger.debug(
-                    "Git analytics not available, using default churn/author values"
-                )
+                logger.debug("Git analytics not available, using default churn/author values")
 
         # Bug history: mevcut tarama sonuclarindan
         try:
@@ -208,9 +204,7 @@ class RiskPredictor:
     def predict_file(self, file_path: str) -> Dict[str, Any]:
         """Dosya bazinda risk tahmini."""
         funcs = [
-            c.get("function_name", "")
-            for c in self._chunks
-            if c.get("file") == file_path and c.get("function_name")
+            c.get("function_name", "") for c in self._chunks if c.get("file") == file_path and c.get("function_name")
         ]
         if not funcs:
             return {
@@ -268,17 +262,13 @@ class RiskPredictor:
             "total": len(all_risks),
             "by_level": levels,
             "avg_score": round(sum(scores) / max(len(scores), 1), 3),
-            "top_risks": sorted(all_risks, key=lambda x: x["risk_score"], reverse=True)[
-                :5
-            ],
+            "top_risks": sorted(all_risks, key=lambda x: x["risk_score"], reverse=True)[:5],
         }
 
     @staticmethod
     def _recommend(level: str, factors: list[str]) -> str:
         if level == "critical":
-            return (
-                f"Kritik risk. Hemen refaktor edilmeli. Faktorler: {', '.join(factors)}"
-            )
+            return f"Kritik risk. Hemen refaktor edilmeli. Faktorler: {', '.join(factors)}"
         elif level == "high":
             return f"Yuksek risk. Ozellikle {', '.join(factors)} faktorleri iyilestirilmeli."
         elif level == "medium":

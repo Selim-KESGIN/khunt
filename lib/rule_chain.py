@@ -127,9 +127,7 @@ class RuleChainEngine:
                     data = json.load(f)
 
             for rule_data in data.get("rules", []):
-                conditions = [
-                    ChainCondition(**c) for c in rule_data.get("conditions", [])
-                ]
+                conditions = [ChainCondition(**c) for c in rule_data.get("conditions", [])]
                 rule = ChainRule(
                     rule_id=rule_data.get("id", "CUSTOM"),
                     conditions=conditions,
@@ -157,9 +155,7 @@ class RuleChainEngine:
                 return None
         return current
 
-    def _check_condition(
-        self, condition: ChainCondition, context: Dict[str, Any]
-    ) -> bool:
+    def _check_condition(self, condition: ChainCondition, context: Dict[str, Any]) -> bool:
         """Tek bir kosulu kontrol et."""
         analyzer_data = context.get("analyzers", {}).get(condition.analyzer, {})
         actual = self._get_field(analyzer_data, condition.field)
@@ -214,9 +210,7 @@ class RuleChainEngine:
                         "severity": rule.severity,
                         "message": rule.message,
                         "recommendation": rule.recommendation,
-                        "matched_conditions": [
-                            c.field for c, r in zip(rule.conditions, results) if r
-                        ],
+                        "matched_conditions": [c.field for c, r in zip(rule.conditions, results) if r],
                     }
                 )
 

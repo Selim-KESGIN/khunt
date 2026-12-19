@@ -73,17 +73,13 @@ class Metrics:
         # Endpoint bazinda sayim
         for endpoint, count in self._endpoint_counts.items():
             safe_endpoint = endpoint.replace("/", "_").replace("{", "").replace("}", "")
-            lines.append(
-                f'code_rag_requests_total{{endpoint="{safe_endpoint}"}} {count}'
-            )
+            lines.append(f'code_rag_requests_total{{endpoint="{safe_endpoint}"}} {count}')
 
         lines.append("# HELP code_rag_errors_total Total number of HTTP errors.")
         lines.append("# TYPE code_rag_errors_total counter")
         lines.append(f"code_rag_errors_total {self._error_count}")
 
-        lines.append(
-            "# HELP code_rag_request_duration_seconds HTTP request duration in seconds."
-        )
+        lines.append("# HELP code_rag_request_duration_seconds HTTP request duration in seconds.")
         lines.append("# TYPE code_rag_request_duration_seconds histogram")
         # Buckets
         bucket_strs = []
@@ -92,18 +88,12 @@ class Metrics:
         for b in buckets:
             cumulative += self._duration_buckets[b]
             b_str = "+Inf" if b == float("inf") else f"{b:.2f}"
-            bucket_strs.append(
-                f'code_rag_request_duration_seconds_bucket{{le="{b_str}"}} {cumulative}'
-            )
+            bucket_strs.append(f'code_rag_request_duration_seconds_bucket{{le="{b_str}"}} {cumulative}')
         lines.extend(bucket_strs)
         lines.append(f"code_rag_request_duration_seconds_sum {self._duration_sum:.6f}")
-        lines.append(
-            f"code_rag_request_duration_seconds_count {sum(self._duration_buckets.values())}"
-        )
+        lines.append(f"code_rag_request_duration_seconds_count {sum(self._duration_buckets.values())}")
 
-        lines.append(
-            "# HELP code_rag_index_size Current index size (number of chunks)."
-        )
+        lines.append("# HELP code_rag_index_size Current index size (number of chunks).")
         lines.append("# TYPE code_rag_index_size gauge")
         lines.append(f"code_rag_index_size {self._index_size}")
 
@@ -119,14 +109,10 @@ class Metrics:
             "uptime_seconds": round(time.time() - self._start_time, 2),
             "total_requests": self._request_count,
             "total_errors": self._error_count,
-            "error_rate": round(
-                self._error_count / max(self._request_count, 1) * 100, 1
-            ),
+            "error_rate": round(self._error_count / max(self._request_count, 1) * 100, 1),
             "index_size": self._index_size,
             "cache_hit_rate": round(self._cache_hit_rate, 1),
-            "avg_duration_seconds": round(
-                self._duration_sum / max(sum(self._duration_buckets.values()), 1), 4
-            ),
+            "avg_duration_seconds": round(self._duration_sum / max(sum(self._duration_buckets.values()), 1), 4),
             "total_durations_recorded": sum(self._duration_buckets.values()),
         }
 

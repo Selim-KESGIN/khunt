@@ -105,11 +105,7 @@ class CVSSScorer:
         # Exploitability
         av = self._AV.get(vector.AV, 0.85)
         ac = self._AC.get(vector.AC, 0.77)
-        pr = (
-            self._PR.get(vector.PR, 0.85)
-            if vector.S == "U"
-            else self._PR_S.get(vector.PR, 0.85)
-        )
+        pr = self._PR.get(vector.PR, 0.85) if vector.S == "U" else self._PR_S.get(vector.PR, 0.85)
         ui = self._UI.get(vector.UI, 0.85)
 
         exploitability = 8.22 * av * ac * pr * ui
@@ -199,13 +195,9 @@ class OWASPScanner:
         if severity == "error":
             cvss_result = self._cvss.quick_score(av="N", ac="L", pr="N", ui="N")
         elif severity == "warning":
-            cvss_result = self._cvss.quick_score(
-                av="N", ac="L", pr="L", ui="N", c="L", i="L", a="N"
-            )
+            cvss_result = self._cvss.quick_score(av="N", ac="L", pr="L", ui="N", c="L", i="L", a="N")
         else:
-            cvss_result = self._cvss.quick_score(
-                av="L", ac="H", pr="H", ui="R", c="L", i="N", a="N"
-            )
+            cvss_result = self._cvss.quick_score(av="L", ac="H", pr="H", ui="R", c="L", i="N", a="N")
 
         return {
             **bug,
@@ -248,7 +240,5 @@ class OWASPScanner:
             "by_cvss_severity": by_cvss,
             "avg_cvss": round(total_cvss / max(len(enriched), 1), 1),
             "max_cvss": max_cvss,
-            "top_findings": sorted(
-                enriched, key=lambda x: x.get("cvss_score", 0), reverse=True
-            )[:10],
+            "top_findings": sorted(enriched, key=lambda x: x.get("cvss_score", 0), reverse=True)[:10],
         }

@@ -13,12 +13,13 @@ import time
 from pathlib import Path
 from typing import Any, Set
 
+from watchdog.events import FileSystemEvent
+
 from bm25_index import BM25Index
 from code_parser import CodeParser
 from config import get_config
 from embedder import CodeEmbedder
 from vector_store import VectorStore
-from watchdog.events import FileSystemEvent
 
 logger = logging.getLogger("watch")
 
@@ -168,8 +169,8 @@ def main() -> None:
     import argparse
 
     p = argparse.ArgumentParser(description="Code-RAG File Watcher")
-    p.add_argument("path", nargs="?", default=".", help="Izenecek dizin")
-    p.add_argument("--debounce", type=float, default=3.0, help="Debounce suresi (sn)")
+    p.add_argument("path", nargs="?", default=".", help="Directory to watch")
+    p.add_argument("--debounce", type=float, default=3.0, help="Debounce time (seconds)")
     p.add_argument("-v", "--verbose", action="store_true")
     args = p.parse_args()
 

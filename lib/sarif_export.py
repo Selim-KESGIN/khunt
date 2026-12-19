@@ -46,9 +46,7 @@ def _split_location(loc: str) -> Tuple[str, int]:
     return loc, 0
 
 
-def _normalize_finding(
-    ad: str, f: Dict[str, Any], base_uri: str
-) -> Optional[Dict[str, Any]]:
+def _normalize_finding(ad: str, f: Dict[str, Any], base_uri: str) -> Optional[Dict[str, Any]]:
     """Tek bulguyu SARIF result sekillerine normalize et."""
     kural = f.get("rule") or f.get("rule_id") or ""
     mesaj = f.get("message") or f.get("msg") or ""
@@ -144,9 +142,7 @@ def build_sarif(rapor: Dict[str, Any]) -> Dict[str, Any]:
         r["ruleIndex"] = rules.index(kural_kitapligi[r["ruleId"]])
 
     run: Dict[str, Any] = {
-        "tool": {
-            "driver": {"name": TOOL_NAME, "version": TOOL_VERSION, "rules": rules}
-        },
+        "tool": {"driver": {"name": TOOL_NAME, "version": TOOL_VERSION, "rules": rules}},
         "results": results,
     }
     if proje:

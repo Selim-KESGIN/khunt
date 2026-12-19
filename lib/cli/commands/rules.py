@@ -51,9 +51,7 @@ def cmd_rules(args: "argparse.Namespace") -> int:
             for r in engine._rules:
                 sev = _SEV_IKON.get(r.severity, "•")
                 desc = (r.message or r.rule_id)[:80]
-                fmt.console.print(
-                    f"  {sev} [cyan]{r.rule_id}[/cyan] ({r.rule_type}) — {desc}"
-                )
+                fmt.console.print(f"  {sev} [cyan]{r.rule_id}[/cyan] ({r.rule_type}) — {desc}")
             return 0
 
         if args.scan:
@@ -77,18 +75,14 @@ def cmd_rules(args: "argparse.Namespace") -> int:
                 bulgular.extend(engine.scan(metin, file_path=str(dosya)))
             return _print_bulgular(fmt, bulgular, args)
 
-        fmt.print_warning(
-            "Kullanim: rules --scan <dosya|dizin> | rules --list | rules --load <dosya|dizin>"
-        )
+        fmt.print_warning("Kullanim: rules --scan <dosya|dizin> | rules --list | rules --load <dosya|dizin>")
         return 0
     except ImportError as e:
         fmt.print_error(f"Modul yuklenemedi: {e}")
         return 1
 
 
-def _print_bulgular(
-    fmt: OutputFormatter, bulgular: list, args: "argparse.Namespace"
-) -> int:
+def _print_bulgular(fmt: OutputFormatter, bulgular: list, args: "argparse.Namespace") -> int:
     """Bulgulari goster (limit'li) + ozet; --json ise JSON dumper."""
     if getattr(args, "json", False):
         print(json.dumps(bulgular, indent=2, ensure_ascii=False))
@@ -98,11 +92,8 @@ def _print_bulgular(
     for v in bulgular[:limit]:
         sev = _SEV_IKON.get(v.get("severity", ""), "•")
         fmt.console.print(
-            f"  {sev} [{v.get('rule_id', '?')}] {v.get('location', '?')} — "
-            f"{str(v.get('message', ''))[:100]}"
+            f"  {sev} [{v.get('rule_id', '?')}] {v.get('location', '?')} — " f"{str(v.get('message', ''))[:100]}"
         )
     if len(bulgular) > limit:
-        fmt.console.print(
-            f"  [dim]... +{len(bulgular) - limit} daha (limit {limit})[/dim]"
-        )
+        fmt.console.print(f"  [dim]... +{len(bulgular) - limit} daha (limit {limit})[/dim]")
     return 0

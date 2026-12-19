@@ -3,12 +3,13 @@
 import argparse
 from typing import Any
 
+from rich.table import Table
+
 from output_formatter import OutputFormatter
 from profiles import ProfileManager
 from prompt_engine import PromptEngine
 from query_history import QueryHistory
 from reviewer import CodeReviewer
-from rich.table import Table
 
 # ---------------------------------------------------------------------------
 # Subparser kayitlari
@@ -17,32 +18,32 @@ from rich.table import Table
 
 def register_subparsers(subparsers: Any) -> None:
     # profiles
-    p = subparsers.add_parser("profiles", help="Profil yonetimi")
+    p = subparsers.add_parser("profiles", help="Profile management")
     sp = p.add_subparsers(dest="profile_command")
-    sp.add_parser("list", help="Profilleri listele")
-    sp.add_parser("current", help="Aktif profil")
-    c = sp.add_parser("create", help="Profil olustur")
+    sp.add_parser("list", help="List profiles")
+    sp.add_parser("current", help="Active profile")
+    c = sp.add_parser("create", help="Create profile")
     c.add_argument("--name", "-n", required=True)
     c.add_argument("--path", "-p", required=True)
     c.add_argument("--description", "-d")
-    s = sp.add_parser("switch", help="Profile gec")
+    s = sp.add_parser("switch", help="Switch profile")
     s.add_argument("--name", "-n", required=True)
-    d = sp.add_parser("delete", help="Profil sil")
+    d = sp.add_parser("delete", help="Delete profile")
     d.add_argument("--name", "-n", required=True)
 
     # brief
-    p = subparsers.add_parser("brief", help="Ozet kod aciklamasi")
+    p = subparsers.add_parser("brief", help="Brief code explanation")
     p.add_argument("target", nargs="?", default="all")
     p.add_argument("--type", "-t", choices=["file", "function", "all"], default="all")
     p.add_argument("--json", action="store_true")
 
     # like
-    p = subparsers.add_parser("like", help="Prompt duzeyinde geri bildirim")
+    p = subparsers.add_parser("like", help="Prompt-level feedback")
     p.add_argument("action", choices=["up", "down"])
     p.add_argument("query_id", type=int)
-    p.add_argument("--file", default=None, help="Dosya yolu")
-    p.add_argument("--line", type=int, default=0, help="Satir numarası")
-    p.add_argument("--not-useful", action="store_true", help="Faydali degil")
+    p.add_argument("--file", default=None, help="File path")
+    p.add_argument("--line", type=int, default=0, help="Line number")
+    p.add_argument("--not-useful", action="store_true", help="Not useful")
 
 
 # ---------------------------------------------------------------------------
@@ -144,9 +145,7 @@ def cmd_brief(args: argparse.Namespace) -> int:
     if not target or target == "all" or rtype == "all":
         report = rev.review_all()
         fmt.console.print("\n[bold]📋 Project Review[/bold]\n")
-        fmt.console.print(
-            f"  Functions: {report['total_functions']} | Files: {report['total_files']}"
-        )
+        fmt.console.print(f"  Functions: {report['total_functions']} | Files: {report['total_files']}")
         fmt.console.print(
             f"  Issues: {report['total_issues']} "
             f"({report['severity_breakdown'].get('error', 0)} err, "
@@ -158,9 +157,7 @@ def cmd_brief(args: argparse.Namespace) -> int:
             fmt.console.print(f"  [{i}] {f['name']}() — [red]{f['score']}/100[/red]")
         fmt.console.print("\n[bold]🔼 Best Functions:[/bold]")
         for i, f in enumerate(report["best_functions"], 1):
-            fmt.console.print(
-                f"  [{i}] {f['name']}() — [green]{f['score']}/100[/green]"
-            )
+            fmt.console.print(f"  [{i}] {f['name']}() — [green]{f['score']}/100[/green]")
         if report["top_issues"]:
             fmt.console.print("\n[bold]⚠️  Top Issues:[/bold]")
             for iss in report["top_issues"][:8]:
@@ -177,26 +174,16 @@ def cmd_brief(args: argparse.Namespace) -> int:
         fmt.print_error(report["error"])
         return 1
 
-    grade_color = (
-        "green"
-        if report["score"] >= 75
-        else "yellow" if report["score"] >= 50 else "red"
-    )
+    grade_color = "green" if report["score"] >= 75 else "yellow" if report["score"] >= 50 else "red"
     fmt.console.print(f"\n[bold]Review: {target}[/bold]")
-    fmt.console.print(
-        f"  Score: [{grade_color}]{report['score']}/100 ({report['grade']})[/{grade_color}]"
-    )
+    fmt.console.print(f"  Score: [{grade_color}]{report['score']}/100 ({report['grade']})[/{grade_color}]")
     fmt.console.print(f"  Issues: {report['issue_count']}")
     if "function_name" in report:
         fmt.console.print(
             f"  Complexity: {report['complexity']} | Lines: {report['lines']} | Callers: {report['caller_count']}"
         )
     for iss in report.get("issues", []):
-        icon = (
-            "🔴"
-            if iss["severity"] == "error"
-            else "🟡" if iss["severity"] == "warning" else "ℹ️"
-        )
+        icon = "🔴" if iss["severity"] == "error" else "🟡" if iss["severity"] == "warning" else "ℹ️"
         fmt.console.print(f"  {icon} [{iss['rule']}] {iss['message']}")
     for sug in report.get("suggestions", []):
         fmt.console.print(f"    [dim]→ {sug}[/dim]")

@@ -38,7 +38,7 @@ class LRUCache:
         self._misses = 0
 
     def get(self, key: str) -> Optional[Any]:
-        """Cache'den değer oku, TTL kontrolü yap."""
+        """Read a value from the cache with a TTL check."""
         if key in self._cache:
             value, timestamp = self._cache[key]
             if self._ttl > 0 and (time.time() - timestamp) > self._ttl:
@@ -52,7 +52,7 @@ class LRUCache:
         return None
 
     def put(self, key: str, value: Any) -> None:
-        """Cache'e değer yaz, kapasite aşımında en eskiyi at."""
+        """Write a value to the cache; drop the oldest on overflow."""
         if key in self._cache:
             self._cache.move_to_end(key)
         self._cache[key] = (value, time.time())
@@ -139,7 +139,7 @@ class CodeRetriever:
             logger.debug(f"Redis set failed: {e}")
 
     def load_index(self) -> bool:
-        """Kod indeksini yükle, BM25'i oluştur veya geri yükle.
+        """Load the code index; build or restore BM25.
 
         LLM'siz mod: BM25 vektor sayisindan bagimsiz yuklenir (0 vektor + N dokuman
         gecerli bir durum; arama BM25-only devam eder).
@@ -162,9 +162,7 @@ class CodeRetriever:
         if os.path.exists(bm25_path):
             try:
                 self.bm25 = BM25Index.load(bm25_path)
-                logger.info(
-                    f"BM25 index yuklendi: {bm25_path} ({self.bm25.doc_count} dokuman)"
-                )
+                logger.info(f"BM25 index yuklendi: {bm25_path} ({self.bm25.doc_count} dokuman)")
                 return True
             except Exception as e:
                 logger.warning(f"BM25 yuklenemedi, yeniden olusturuluyor: {e}")
@@ -188,9 +186,7 @@ class CodeRetriever:
 
         meta_path = self.cfg.index.metadata_path
         if not os.path.exists(meta_path):
-            logger.debug(
-                f"BM25 yeniden olusturulmedi: metadata dosyasi yok ({meta_path})"
-            )
+            logger.debug(f"BM25 yeniden olusturulmedi: metadata dosyasi yok ({meta_path})")
             return
         try:
             with open(meta_path, "r", encoding="utf-8") as f:
@@ -211,7 +207,7 @@ class CodeRetriever:
         enrich: bool = False,
         use_cache: bool = True,
     ) -> List[Dict[str, Any]]:
-        """Hibrit kod araması: BM25 + vektör + cache + enrichment."""
+        """Hybrid code search: BM25 + vector + cache + enrichment."""
         # LLM'siz mod: vektor store bos olsa da BM25 dokumani varsa arama devam eder
         if self.store.is_empty and self.bm25.doc_count == 0:
             return []
@@ -270,9 +266,7 @@ class CodeRetriever:
         """Onbelleg istatistikleri."""
         return self._query_cache.stats
 
-    def _enrich_with_dependencies(
-        self, chunks: List[Dict[str, Any]]
-    ) -> List[Dict[str, Any]]:
+    def _enrich_with_dependencies(self, chunks: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """Arama sonuclarina bagimlilik bilgisi ekle (Faz 1.2 RAG enrichment)."""
         try:
             from xref import CrossReference
@@ -285,9 +279,7 @@ class CodeRetriever:
                 deps = chunk.get("dependencies", [])
                 if fn:
                     callers = xref.who_calls(fn)
-                    chunk["_callers"] = [
-                        f"{c.get('function_name', '?')}()" for c in callers[:3]
-                    ]
+                    chunk["_callers"] = [f"{c.get('function_name', '?')}()" for c in callers[:3]]
                     chunk["_deps"] = deps[:3]
                     if chunk["_callers"] or chunk["_deps"]:
                         chunk["_enriched"] = True
@@ -296,7 +288,7 @@ class CodeRetriever:
         return chunks
 
     def format_results(self, results: List[Dict[str, Any]], max_lines: int = 15) -> str:
-        """Arama sonuçlarını okunabilir metne dönüştür."""
+        """Convert search results into readable text."""
         if not results:
             return "Sonuc bulunamadi."
         lines = []
@@ -321,5 +313,5 @@ class CodeRetriever:
         return "\n".join(lines)
 
     def close(self) -> None:
-        """Embedder modelini bellekten kaldır."""
+        """Unload the embedder model from memory."""
         self.embedder.unload()

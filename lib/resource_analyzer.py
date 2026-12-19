@@ -114,10 +114,7 @@ class ResourceAnalyzer:
         # Feature toggle: enabled degilse sifir overhead
         self._enabled = _FEATURE_ENABLED
         if not self._enabled:
-            logger.debug(
-                "ResourceAnalyzer devre disi. "
-                "Aktif etmek icin: export RESOURCE_ANALYZER_ENABLED=true"
-            )
+            logger.debug("ResourceAnalyzer devre disi. " "Aktif etmek icin: export RESOURCE_ANALYZER_ENABLED=true")
             return
 
         if not HAS_PSUTIL:
@@ -316,9 +313,7 @@ class ResourceAnalyzer:
 
         if peak_ratio > threshold:
             # Sicrama ani mi (kisa sureli yukselis)?
-            _peak_idx = max(
-                range(len(self._snapshots)), key=lambda i: self._snapshots[i].rss_mb
-            )  # noqa: F841
+            _peak_idx = max(range(len(self._snapshots)), key=lambda i: self._snapshots[i].rss_mb)  # noqa: F841
             duration = self._snapshots[-1].timestamp - self._snapshots[0].timestamp
 
             self._findings.append(
@@ -400,10 +395,7 @@ class ResourceAnalyzer:
                 {
                     "rule_id": "RESOURCE-CPU-SATURATION",
                     "severity": "info",
-                    "message": (
-                        f"CPU doygunlugu: ortalama %{avg_cpu:.0f} "
-                        f"({len(self._snapshots)} ornekleme)"
-                    ),
+                    "message": (f"CPU doygunlugu: ortalama %{avg_cpu:.0f} " f"({len(self._snapshots)} ornekleme)"),
                     "fix": (
                         "Paralel islemeyi gozden gecirin. "
                         "threading yerine multiprocessing, "
@@ -413,9 +405,7 @@ class ResourceAnalyzer:
                     "location": "runtime",
                     "metrics": {
                         "avg_cpu_percent": round(avg_cpu, 1),
-                        "peak_cpu_percent": round(
-                            max(s.cpu_percent for s in self._snapshots), 1
-                        ),
+                        "peak_cpu_percent": round(max(s.cpu_percent for s in self._snapshots), 1),
                     },
                 }
             )
@@ -436,9 +426,7 @@ class ResourceAnalyzer:
 
         rss_values = [s.rss_mb for s in self._snapshots]
         return {
-            "duration_sec": round(
-                self._snapshots[-1].timestamp - self._snapshots[0].timestamp, 2
-            ),
+            "duration_sec": round(self._snapshots[-1].timestamp - self._snapshots[0].timestamp, 2),
             "sample_count": len(self._snapshots),
             "rss": {
                 "start_mb": rss_values[0],
@@ -452,9 +440,7 @@ class ResourceAnalyzer:
                 "end_mb": self._snapshots[-1].os_cached_mb,
                 "peak_mb": round(self._peak_cache, 1),
             },
-            "cpu_avg_percent": round(
-                sum(s.cpu_percent for s in self._snapshots) / len(self._snapshots), 1
-            ),
+            "cpu_avg_percent": round(sum(s.cpu_percent for s in self._snapshots) / len(self._snapshots), 1),
             "findings_count": len(self._findings),
             "findings": self._findings,
         }
@@ -478,11 +464,7 @@ class ResourceAnalyzer:
         ]
 
         for f_item in self._findings:
-            icon = (
-                "🔴"
-                if f_item["severity"] == "error"
-                else "🟡" if f_item["severity"] == "warning" else "ℹ️"
-            )
+            icon = "🔴" if f_item["severity"] == "error" else "🟡" if f_item["severity"] == "warning" else "ℹ️"
             lines.append(f"  {icon} [{f_item['rule_id']}] {f_item['message'][:100]}")
 
         return "\n".join(lines)

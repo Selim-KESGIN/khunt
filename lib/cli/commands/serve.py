@@ -3,6 +3,7 @@
 import argparse
 
 import uvicorn
+
 from output_formatter import OutputFormatter
 
 

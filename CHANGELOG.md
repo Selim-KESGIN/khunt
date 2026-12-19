@@ -33,4 +33,4 @@ Format: Keep a Changelog · Versioning: SemVer
   embedder BGE-M3 (local HF cache).
 - Fixes: `bug-scan --file` value was ignored; `xref` ran in Phase 1 and returned 0
   results; owasp reported "0 findings" as a failure; metadata nondeterminism resolved
-  via `sorted`. Details: `docs/kscan_duzeltme_gecmisi.md`.
+  via `sorted`. Details: `docs/kscan_fix_history.md`.

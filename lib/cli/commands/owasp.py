@@ -33,9 +33,7 @@ def cmd_owasp(args: "argparse.Namespace") -> int:
             from collections import Counter
 
             cats = Counter(c.get("owasp_category", "?") for c in classified)
-            fmt.console.print(
-                f"\n[bold]🛡️ OWASP Top 10 Analizi: {len(classified)} bug[/bold]"
-            )
+            fmt.console.print(f"\n[bold]🛡️ OWASP Top 10 Analizi: {len(classified)} bug[/bold]")
             fmt.console.print("\n[bold]Kategorilere gore:[/bold]")
             for cat, count in cats.most_common():
                 fmt.console.print(f"  {cat}: {count}")

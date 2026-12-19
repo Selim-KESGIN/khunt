@@ -175,7 +175,7 @@ class BugScanner:
     # ------------------------------------------------------------------
 
     def load(self, meta_path: str = "./data/code_metadata.json") -> bool:
-        """Kod metadata JSON dosyasını yükle."""
+        """Load the code metadata JSON."""
         try:
             with open(meta_path, "r", encoding="utf-8") as f:
                 self._chunks = json.load(f)
@@ -198,9 +198,7 @@ class BugScanner:
             bugs = self._scan_chunk(ch)
             all_bugs.extend(bugs)
         # Severity'ye gore sirala
-        all_bugs.sort(
-            key=lambda b: {"error": 0, "warning": 1, "info": 2}.get(b["severity"], 3)
-        )
+        all_bugs.sort(key=lambda b: {"error": 0, "warning": 1, "info": 2}.get(b["severity"], 3))
         return all_bugs
 
     def scan_function(self, func_name: str) -> List[Dict[str, Any]]:
@@ -230,9 +228,7 @@ class BugScanner:
             except OSError:
                 continue
             all_bugs.extend(self._scan_chunk(ch))
-        all_bugs.sort(
-            key=lambda b: {"error": 0, "warning": 1, "info": 2}.get(b["severity"], 3)
-        )
+        all_bugs.sort(key=lambda b: {"error": 0, "warning": 1, "info": 2}.get(b["severity"], 3))
         return all_bugs
 
     def file_in_metadata(self, file_path: str) -> bool:
@@ -265,11 +261,7 @@ class BugScanner:
             "by_severity": dict(by_severity),
             "by_rule": dict(by_rule),
             "risk_score": risk,
-            "assessment": (
-                "critical"
-                if risk > 100
-                else "high" if risk > 40 else "medium" if risk > 10 else "low"
-            ),
+            "assessment": ("critical" if risk > 100 else "high" if risk > 40 else "medium" if risk > 10 else "low"),
             "top_bugs": bugs,
         }
 
@@ -278,7 +270,7 @@ class BugScanner:
     # ------------------------------------------------------------------
 
     def _scan_chunk(self, ch: Dict[str, Any]) -> List[Dict[str, Any]]:
-        """Tek bir kod parçasını tüm bug pattern'lerine karşı tara."""
+        """Scan a single code piece against all bug patterns."""
         text = ch.get("text", "")
         fn = ch.get("function_name", "") or "(top-level)"
         loc = f"{ch.get('file', '?')}:{ch.get('start_line', 0)}"
@@ -286,10 +278,7 @@ class BugScanner:
 
         # Skip non-code files (docs, data, config files without code)
         fpath = ch.get("file", "")
-        if any(
-            fpath.endswith(ext)
-            for ext in (".md", ".json", ".txt", ".sh", ".yml", ".yaml", ".toml")
-        ):
+        if any(fpath.endswith(ext) for ext in (".md", ".json", ".txt", ".sh", ".yml", ".yaml", ".toml")):
             return bugs
         if "test_" in Path(fpath).name or "/tests/" in fpath:
             return bugs
@@ -366,10 +355,7 @@ def _check_resource_leak(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
     bugs = []
     if re.search(r"\bopen\(", text):
         lines = text.split("\n")
-        has_with = any(
-            re.search(r"\b(with|async\s+with)\b", item) and "open(" in item
-            for item in lines
-        )
+        has_with = any(re.search(r"\b(with|async\s+with)\b", item) and "open(" in item for item in lines)
         has_close = any(".close()" in item for item in lines)
         if not has_with and not has_close:
             bugs.append(
@@ -443,9 +429,7 @@ def _bare_except_ast(tree: ast.AST, loc: str, fn: str) -> List[Dict[str, Any]]:
     return bugs
 
 
-def _collect_bare_handlers(
-    node: ast.AST, bugs: list[Dict[str, Any]], loc: str, fn: str
-) -> None:
+def _collect_bare_handlers(node: ast.AST, bugs: list[Dict[str, Any]], loc: str, fn: str) -> None:
     for handler in node.handlers:  # type: ignore[attr-defined]
         if handler.type is not None:
             continue
@@ -489,9 +473,7 @@ def _bare_except_regex(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
 
 def _check_mutable_default(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
     bugs = []
-    for m in re.finditer(
-        r"def \w+\([^)]*=\s*(\[\s*\]|\{\s*\}|dict\(\)|list\(\)|set\(\))", text
-    ):
+    for m in re.finditer(r"def \w+\([^)]*=\s*(\[\s*\]|\{\s*\}|dict\(\)|list\(\)|set\(\))", text):
         bugs.append(
             _bug(
                 "mutable_default",
@@ -567,9 +549,7 @@ def _silent_pass_ast(tree: ast.AST, loc: str, fn: str) -> List[Dict[str, Any]]:
     return bugs
 
 
-def _collect_silent_handlers(
-    node: ast.AST, bugs: list[Dict[str, Any]], loc: str, fn: str
-) -> None:
+def _collect_silent_handlers(node: ast.AST, bugs: list[Dict[str, Any]], loc: str, fn: str) -> None:
     for h in node.handlers:  # type: ignore[attr-defined]
         if h.type is not None or not _is_pass_body(h.body):
             continue
@@ -637,9 +617,7 @@ def _broad_except_pass_ast(tree: ast.AST, loc: str, fn: str) -> List[Dict[str, A
     return bugs
 
 
-def _collect_broad_handlers(
-    node: ast.AST, bugs: list[Dict[str, Any]], loc: str, fn: str
-) -> None:
+def _collect_broad_handlers(node: ast.AST, bugs: list[Dict[str, Any]], loc: str, fn: str) -> None:
     for h in node.handlers:  # type: ignore[attr-defined]
         if h.type is None:
             continue
@@ -714,9 +692,7 @@ def _check_shadow_builtin(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
     return _shadow_builtin_regex(text, builtins, fn, loc)
 
 
-def _shadow_builtin_ast(
-    tree: ast.AST, builtins: set[str], loc: str, fn: str
-) -> List[Dict[str, Any]]:
+def _shadow_builtin_ast(tree: ast.AST, builtins: set[str], loc: str, fn: str) -> List[Dict[str, Any]]:
     bugs: list[Dict[str, Any]] = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.Assign):
@@ -726,9 +702,7 @@ def _shadow_builtin_ast(
     return bugs
 
 
-def _shadow_builtin_regex(
-    text: str, builtins: set[str], fn: str, loc: str
-) -> List[Dict[str, Any]]:
+def _shadow_builtin_regex(text: str, builtins: set[str], fn: str, loc: str) -> List[Dict[str, Any]]:
     bugs = []
     lines = text.split("\n")
     for idx, line in enumerate(lines, 1):
@@ -749,9 +723,7 @@ def _shadow_builtin_regex(
     return bugs
 
 
-def _check_shadow_target(
-    target: ast.AST, builtins: set[str], bugs: list[Dict[str, Any]], loc: str, fn: str
-) -> None:
+def _check_shadow_target(target: ast.AST, builtins: set[str], bugs: list[Dict[str, Any]], loc: str, fn: str) -> None:
     """AST target node'da builtin golgeleme kontrolu."""
     if isinstance(target, ast.Name) and target.id in builtins:
         bugs.append(
@@ -951,8 +923,7 @@ def _check_repeated_subprocess(text: str, fn: str, loc: str) -> List[Dict[str, A
                 f"subprocess cagrisi ({n} adet) — uzun omurlu surecte her cagrida "
                 "interpreter+import maliyeti; kalici worker/pool degerlendir",
                 "CWE-400",
-                "Kalici worker subprocess'i (stdin/stdout) veya pool kullan; her cagrida "
-                "yeni interpreter baslatma",
+                "Kalici worker subprocess'i (stdin/stdout) veya pool kullan; her cagrida " "yeni interpreter baslatma",
             )
         )
     return bugs
@@ -993,9 +964,7 @@ def _check_blocking_in_async(text: str, fn: str, loc: str) -> List[Dict[str, Any
         "requests.* (senkron HTTP)",
     )
     # Async context'te senkron dosya I-O (async def icinde open().read()).
-    if re.search(r"async\s+def\s+\w+", text) and re.search(
-        r"\bopen\s*\([^)]*\)\s*\.\s*read", text
-    ):
+    if re.search(r"async\s+def\s+\w+", text) and re.search(r"\bopen\s*\([^)]*\)\s*\.\s*read", text):
         _add(r"\bopen\s*\(", "open().read() (senkron dosya I-O, async context)")
     return bugs
 
@@ -1024,9 +993,7 @@ def _check_race_condition(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
     # Singleton pattern: if X is None: X = ...  — bu race condition degil
     if re.search(r"if\s+\w+\s+is\s+None\s*:\s*\w+\s*=", text):
         return bugs
-    if re.search(r"\bglobal\s+\w+", text) and not re.search(
-        r"(Lock|RLock|Semaphore|threading\.)", text
-    ):
+    if re.search(r"\bglobal\s+\w+", text) and not re.search(r"(Lock|RLock|Semaphore|threading\.)", text):
         bugs.append(
             _bug(
                 "race_condition",
@@ -1149,9 +1116,7 @@ def _check_thread_leak(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
     bugs: list[Dict[str, Any]] = []
     clean = _strip_code(text)
     if re.search(r"threading\.\s*Thread\s*\(", clean):
-        if not re.search(r"\.join\(\)", clean) and not re.search(
-            r"\.daemon\s*=", clean
-        ):
+        if not re.search(r"\.join\(\)", clean) and not re.search(r"\.daemon\s*=", clean):
             bugs.append(
                 _bug(
                     "thread_leak",
@@ -1244,9 +1209,7 @@ def _check_type_confusion(text: str, fn: str, loc: str) -> List[Dict[str, Any]]:
         for m in re.finditer(pat, clean):
             param = m.group("param")
             # If this parameter is used to access external data
-            if re.search(
-                rf"\b{re.escape(param)}\b\.\s*(?:args|form|json|data)\b", clean
-            ):
+            if re.search(rf"\b{re.escape(param)}\b\.\s*(?:args|form|json|data)\b", clean):
                 uncertain_vars.add(param)
 
     if not uncertain_vars:
@@ -1349,9 +1312,7 @@ def _check_unprotected_shared(text: str, fn: str, loc: str) -> List[Dict[str, An
     if has_global and not has_lock:
         vars_list = re.findall(r"\bglobal\s+(\w+)", clean)
         for v in vars_list:
-            if re.search(rf"\b{v}\s*[\+\-*/]=", clean) or re.search(
-                rf"\b{v}\s*=\s*[^=]", clean
-            ):
+            if re.search(rf"\b{v}\s*[\+\-*/]=", clean) or re.search(rf"\b{v}\s*=\s*[^=]", clean):
                 bugs.append(
                     _bug(
                         "unprotected_shared",
@@ -1459,9 +1420,7 @@ def _check_broad_except_critical(text: str, fn: str, loc: str) -> List[Dict[str,
     clean = _strip_code(text)
     broad_catches = re.findall(r"\bexcept\s+[\w,\s]+\s*:", clean)
     for catch in broad_catches:
-        exceptions = [
-            e.strip() for e in catch.replace("except ", "").rstrip(":").split(",")
-        ]
+        exceptions = [e.strip() for e in catch.replace("except ", "").rstrip(":").split(",")]
         if len(exceptions) >= 3:
             bugs.append(
                 _bug(
@@ -1595,7 +1554,7 @@ class BugHistory:
         self.entries = self._load()
 
     def _load(self) -> List[Dict[str, Any]]:
-        """Geçmiş bug kayıtlarını JSON'dan yükle."""
+        """Load past bug records from JSON."""
         try:
             with open(self.path, "r", encoding="utf-8") as f:
                 return json.load(f)  # type: ignore[no-any-return]
@@ -1610,10 +1569,7 @@ class BugHistory:
         entry: Dict[str, Any] = {
             "timestamp": datetime.now().isoformat(),
             "total": len(bugs),
-            "by_severity": {
-                s: len([b for b in bugs if b.get("severity") == s])
-                for s in ("error", "warning", "info")
-            },
+            "by_severity": {s: len([b for b in bugs if b.get("severity") == s]) for s in ("error", "warning", "info")},
             "by_rule": {},
         }
         for b in bugs:
@@ -1633,9 +1589,7 @@ class BugHistory:
         first = self.entries[0]["total"]
         last = self.entries[-1]["total"]
         delta = last - first
-        trend = (
-            "📈 Artiyor" if delta > 2 else "📉 Azaliyor" if delta < -2 else "➡️ Stabil"
-        )
+        trend = "📈 Artiyor" if delta > 2 else "📉 Azaliyor" if delta < -2 else "➡️ Stabil"
         errors_first = self.entries[0].get("by_severity", {}).get("error", 0)
         errors_last = self.entries[-1].get("by_severity", {}).get("error", 0)
         return {

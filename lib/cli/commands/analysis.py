@@ -46,7 +46,7 @@ def _parse_skip(raw: str | None) -> list[str] | None:
 
 def register_subparsers(subparsers: Any) -> None:
     # report
-    p = subparsers.add_parser("report", help="Detayli analiz raporu")
+    p = subparsers.add_parser("report", help="Detailed analysis report")
     p.add_argument(
         "--section",
         choices=["quality", "security", "complexity", "test", "all"],
@@ -57,25 +57,23 @@ def register_subparsers(subparsers: Any) -> None:
     p.add_argument("--format", "-f", choices=["md", "html", "json"], default="md")
 
     # review
-    p = subparsers.add_parser("review", help="Kod inceleme")
-    p.add_argument(
-        "target", nargs="?", default="all", help="Dosya, fonksiyon veya 'all'"
-    )
+    p = subparsers.add_parser("review", help="Code review")
+    p.add_argument("target", nargs="?", default="all", help="File, function or 'all'")
     p.add_argument("--type", choices=["all", "file", "function"], default="all")
     p.add_argument("--top", type=int, default=10)
     p.add_argument("--json", action="store_true")
 
     # smart-risk
-    p = subparsers.add_parser("smart-risk", help="Akilli risk skorlamasi")
-    p.add_argument("target", help="Fonksiyon adi")
+    p = subparsers.add_parser("smart-risk", help="Smart risk scoring")
+    p.add_argument("target", help="Function name")
 
     # patterns
-    p = subparsers.add_parser("patterns", help="Kod desen tespiti")
-    p.add_argument("--pattern", default=None, help="Belirli desen")
+    p = subparsers.add_parser("patterns", help="Code pattern detection")
+    p.add_argument("--pattern", default=None, help="Specific pattern")
     p.add_argument("--json", action="store_true")
 
     # insights
-    ip = subparsers.add_parser("insights", help="Kod gorunurluk")
+    ip = subparsers.add_parser("insights", help="Code visibility")
     isp = ip.add_subparsers(dest="insight_command")
     hs = isp.add_parser("hotspots")
     hs.add_argument("--top_n", type=int, default=10)
@@ -85,59 +83,59 @@ def register_subparsers(subparsers: Any) -> None:
     isp.add_parser("risks")
 
     # autodoc
-    p = subparsers.add_parser("autodoc", help="Otomatik dokumantasyon")
+    p = subparsers.add_parser("autodoc", help="Automatic documentation")
     p.add_argument("--file", "-f", default=None)
     p.add_argument("--output", "-o", default=None)
 
     # standards
-    p = subparsers.add_parser("standards", help="Kod standartlari kontrolu")
-    p.add_argument("--rules", default=None, help="Kural filtresi (virgulle)")
+    p = subparsers.add_parser("standards", help="Code standards check")
+    p.add_argument("--rules", default=None, help="Rule filter (comma-separated)")
     p.add_argument("--detail", action="store_true")
     p.add_argument("--no-deviation", action="store_true")
     p.add_argument("--json", action="store_true")
     p.add_argument("--limit", type=int, default=0)
 
     # analyze
-    p = subparsers.add_parser("analyze", help="Cross-analyzer analiz")
+    p = subparsers.add_parser("analyze", help="Cross-analyzer analysis")
     p.add_argument("target", default="all")
     p.add_argument("--top-n", type=int, default=10)
 
     # chain
-    p = subparsers.add_parser("chain", help="Kural zinciri")
-    p.add_argument("target", help="Fonksiyon")
+    p = subparsers.add_parser("chain", help="Rule chain")
+    p.add_argument("target", help="Function")
     p.add_argument("--rules-file", default=None)
 
     # enrich
-    p = subparsers.add_parser("enrich", help="Zengin baglam analizi")
-    p.add_argument("function", help="Fonksiyon")
+    p = subparsers.add_parser("enrich", help="Rich context analysis")
+    p.add_argument("function", help="Function")
     p.add_argument("--json", action="store_true")
 
     # trend
-    p = subparsers.add_parser("trend", help="Karmasiklik trendi")
-    p.add_argument("function", help="Fonksiyon")
+    p = subparsers.add_parser("trend", help="Complexity trend")
+    p.add_argument("function", help="Function")
     p.add_argument("--json", action="store_true")
 
     # validate
-    p = subparsers.add_parser("validate", help="Refactoring oneri dogrulama")
+    p = subparsers.add_parser("validate", help="Refactoring suggestion validation")
     p.add_argument("--original", required=True)
     p.add_argument("--suggested", required=True)
     p.add_argument("--json", action="store_true")
 
     # full-scan
-    p = subparsers.add_parser("full-scan", help="Gercek tam tarama (26 analizor)")
-    p.add_argument("path", nargs="?", default=".", help="Proje dizini")
+    p = subparsers.add_parser("full-scan", help="Real full scan (26 analyzers)")
+    p.add_argument("path", nargs="?", default=".", help="Project directory")
     p.add_argument("--output", "-o", default=None)
     p.add_argument("--top-n", type=int, default=10)
     p.add_argument("--skip", default=None)
     p.add_argument(
         "--fast",
         action="store_true",
-        help="Yalniz 5 cross-risk analizor (eski full-scan)",
+        help="Only the 5 cross-risk analyzers (legacy full-scan)",
     )
     p.add_argument(
         "--no-cache",
         action="store_true",
-        help="Sonuc on bellegini kullanma (zorla taze tarama)",
+        help="Skip the result cache (force a fresh scan)",
     )
     p.add_argument(
         "--sarif",
@@ -145,7 +143,7 @@ def register_subparsers(subparsers: Any) -> None:
         const="",
         default=None,
         metavar="YOL",
-        help="SARIF 2.1.0 raporu yaz (yol verilmezse rapor yanina .sarif)",
+        help="Write a SARIF 2.1.0 report (defaults to .sarif next to the report)",
     )
     p.add_argument(
         "--baseline",
@@ -153,7 +151,7 @@ def register_subparsers(subparsers: Any) -> None:
         const="",
         default=None,
         metavar="YOL",
-        help="Referans taramayla karsilastir (yeni sorunlari vurgular); yol verilmezse data/baseline.json",
+        help="Compare against a reference scan (highlights new findings); defaults to data/baseline.json",
     )
     p.add_argument(
         "--save-baseline",
@@ -161,93 +159,89 @@ def register_subparsers(subparsers: Any) -> None:
         const="",
         default=None,
         metavar="YOL",
-        help="Bu taramayi referans olarak kaydet (varsayilan: data/baseline.json)",
+        help="Save this scan as a reference (default: data/baseline.json)",
     )
     p.add_argument(
         "--strictness",
         type=int,
         default=1,
         choices=range(1, 10),
-        help="Guen esigi 1-9 (varsayilan 1=hepsi); yalniz >=N seviye SARIF'e girer",
+        help="Confidence threshold 1-9 (default 1=all); only findings >=N go to SARIF",
     )
     p.add_argument(
         "--base",
         default=None,
         metavar="REF",
-        help="Diff/merge-review modu: yalniz <REF>..calisma-agaci arasinda degisen .py dosyalarini tara (git repo; ornek: --base HEAD~1, --base main)",
+        help="Diff / merge-review mode: scan only .py files changed between <REF> and the working tree (git repo; e.g. --base HEAD~1, --base main)",
     )
 
     # pdf-report
-    p = subparsers.add_parser("pdf-report", help="PDF rapor olustur")
+    p = subparsers.add_parser("pdf-report", help="Generate PDF report")
     p.add_argument("--output", "-o", default="./report.pdf")
     p.add_argument("--open", action="store_true", dest="open_pdf")
 
     # quick-scan
-    p = subparsers.add_parser("quick-scan", help="Hizli tarama + rapor")
-    p.add_argument("path", help="Proje dizini")
-    p.add_argument("--skip", default=None, help="Atlanacak analizorler (virgulle)")
-    p.add_argument("--md-output", "-o", default=None, help="MD rapor cikti dosyasi")
+    p = subparsers.add_parser("quick-scan", help="Quick scan + report")
+    p.add_argument("path", help="Project directory")
+    p.add_argument("--skip", default=None, help="Analyzers to skip (comma-separated)")
+    p.add_argument("--md-output", "-o", default=None, help="Markdown report output file")
 
     # pro-report
-    p = subparsers.add_parser("pro-report", help="Profesyonel cok formatli rapor")
-    p.add_argument(
-        "--type", choices=["executive", "security", "compliance"], default="executive"
-    )
+    p = subparsers.add_parser("pro-report", help="Professional multi-format report")
+    p.add_argument("--type", choices=["executive", "security", "compliance"], default="executive")
     p.add_argument("--format", choices=["html", "markdown"], default="html")
     p.add_argument("--output", "-o", default=None)
 
     # backup
-    p = subparsers.add_parser("backup", help="Proje yedekleme")
-    p.add_argument("--output-dir", default="./backups", help="Yedek dizini")
-    p.add_argument("--source-dir", default=".", help="Kaynak dizin")
+    p = subparsers.add_parser("backup", help="Project backup")
+    p.add_argument("--output-dir", default="./backups", help="Backup directory")
+    p.add_argument("--source-dir", default=".", help="Source directory")
 
     # docs
-    p = subparsers.add_parser("docs", help="Dokumantasyon olustur")
+    p = subparsers.add_parser("docs", help="Generate documentation")
     p.add_argument(
         "action",
         choices=["generate", "function", "file"],
         default="generate",
         nargs="?",
-        help="Eylem",
+        help="Action",
     )
-    p.add_argument(
-        "target", nargs="?", default=None, help="Hedef (fonksiyon veya dosya)"
-    )
-    p.add_argument("--output", "-o", default="./docs", help="Cikti dizini")
+    p.add_argument("target", nargs="?", default=None, help="Target (function or file)")
+    p.add_argument("--output", "-o", default="./docs", help="Output directory")
 
     # domain
-    dp = subparsers.add_parser("domain", help="Domain plugin yonetimi")
+    dp = subparsers.add_parser("domain", help="Domain plugin management")
     dsp = dp.add_subparsers(dest="action")
-    dl = dsp.add_parser("list", help="Pluginleri listele")
+    dl = dsp.add_parser("list", help="List plugins")
     dl.add_argument("--json", action="store_true")
-    e = dsp.add_parser("enable", help="Plugin etkinlestir")
+    e = dsp.add_parser("enable", help="Enable plugin")
     e.add_argument("--plugin", required=True)
-    d = dsp.add_parser("disable", help="Plugin devre disi birak")
+    d = dsp.add_parser("disable", help="Disable plugin")
     d.add_argument("--plugin", required=True)
-    a = dsp.add_parser("analyze", help="Plugin ile analiz")
+    a = dsp.add_parser("analyze", help="Analyze with plugin")
     a.add_argument("--plugin", required=True)
     a.add_argument("--json", action="store_true")
-    s = dsp.add_parser("scan", help="Plugin ile tarama")
+    s = dsp.add_parser("scan", help="Scan with plugin")
     s.add_argument("--plugin", required=True)
     s.add_argument("--json", action="store_true")
 
     # projects
-    pp = subparsers.add_parser("projects", help="Coklu proje yonetimi")
+    pp = subparsers.add_parser("projects", help="Multi-project management")
     psp = pp.add_subparsers(dest="action")
-    psp.add_parser("list", help="Projeleri listele")
-    psp.add_parser("current", help="Aktif proje")
-    a = psp.add_parser("add", help="Proje ekle")
+    psp.add_parser("list", help="List projects")
+    psp.add_parser("current", help="Active project")
+    a = psp.add_parser("add", help="Add project")
     a.add_argument("--name", "-n", required=True)
     a.add_argument("--path", "-p", required=True)
-    r = psp.add_parser("remove", help="Proje sil")
+    r = psp.add_parser("remove", help="Delete project")
     r.add_argument("--name", "-n", required=True)
-    sw = psp.add_parser("switch", help="Profile gec")
+    sw = psp.add_parser("switch", help="Switch profile")
     sw.add_argument("--name", "-n", required=True)
 
     # prompts
-    p = subparsers.add_parser("prompts", help="LLM prompt sablonlari")
-    p.add_argument("--list", action="store_true", help="Sablonlari listele")
-    p.add_argument("--show", default=None, help="Sablonu goster")
+    p = subparsers.add_parser("prompts", help="LLM prompt templates")
+    p.add_argument("--list", action="store_true", help="List templates")
+    p.add_argument("--show", default=None, help="Show template")
 
 
 # ---------------------------------------------------------------------------
@@ -339,9 +333,7 @@ def cmd_smartrisk(args: argparse.Namespace) -> int:
             return 1
         findings = engine.evaluate(result)
         score = model.evaluate(result, findings)
-        icon = {"critical": "🔴", "high": "🟡", "medium": "🟠", "low": "🟢"}.get(
-            score["risk_level"], "•"
-        )
+        icon = {"critical": "🔴", "high": "🟡", "medium": "🟠", "low": "🟢"}.get(score["risk_level"], "•")
         fmt.console.print(f"\n[bold]🎯 Smart Risk: {score['function']}()[/bold]")
         fmt.console.print(
             f"  {icon} Final: {score['final_score']} ({score['risk_level']}) | "
@@ -479,9 +471,7 @@ def cmd_standards(args: argparse.Namespace) -> int:
             print(_json.dumps(result, indent=2, ensure_ascii=False))
             return 0
 
-        fmt.console.print(
-            f"\n[bold]📐 Standards: {summary['score']}/100 ({summary['grade']})[/bold]"
-        )
+        fmt.console.print(f"\n[bold]📐 Standards: {summary['score']}/100 ({summary['grade']})[/bold]")
         fmt.console.print(f"  Violations: {summary['total_violations']}")
         for v in violations[: (args.limit or 20)]:
             icon = {"FAIL": "🔴", "WARN": "🟡", "INFO": "i️"}.get(v.severity, "•")
@@ -522,9 +512,7 @@ def cmd_analyze(args: argparse.Namespace) -> int:
                 fmt.print_error(result["error"])
                 return 1
             fmt.console.print(f"\n[bold]🔍 {result['function']}()[/bold]")
-            fmt.console.print(
-                f"  Risk: {result['combined_risk']} ({result['risk_level']})"
-            )
+            fmt.console.print(f"  Risk: {result['combined_risk']} ({result['risk_level']})")
         return 0
     except ImportError as e:
         fmt.print_error(f"Modul yuklenemedi: {e}")
@@ -602,9 +590,7 @@ def cmd_trend(args: argparse.Namespace) -> int:
         else:
             fmt.console.print(f"\n[bold]📈 Trend: {args.function}()[/bold]")
             for entry in trend.get("history", [])[:10]:
-                fmt.console.print(
-                    f"  {entry.get('timestamp', '?')}: {entry.get('score', '?')}"
-                )
+                fmt.console.print(f"  {entry.get('timestamp', '?')}: {entry.get('score', '?')}")
         return 0
     except ImportError as e:
         fmt.print_error(f"Modul yuklenemedi: {e}")
@@ -619,16 +605,8 @@ def cmd_validate(args: argparse.Namespace) -> int:
         rv = RefactoringValidator()
         orig_path = validate_path(args.original)
         sugg_path = validate_path(args.suggested)
-        original = (
-            orig_path.read_text(encoding="utf-8")
-            if orig_path.exists()
-            else args.original
-        )
-        suggested = (
-            sugg_path.read_text(encoding="utf-8")
-            if sugg_path.exists()
-            else args.suggested
-        )
+        original = orig_path.read_text(encoding="utf-8") if orig_path.exists() else args.original
+        suggested = sugg_path.read_text(encoding="utf-8") if sugg_path.exists() else args.suggested
         result = rv.validate(original, suggested)
         if args.json:
 
@@ -645,7 +623,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
 
 
 def cmd_fullscan(args: argparse.Namespace) -> int:
-    """Gerçek tam tarama (26 analizor).
+    """Real full scan (26 analyzers).
 
     `--fast` verilirse eski 5 cross-risk analizor calisir.
     quick-scan da bu fonksiyonu cagirir; o namespace'te top_n/output/skip
@@ -684,37 +662,25 @@ def cmd_fullscan(args: argparse.Namespace) -> int:
                 return 1
             diff_dosyalar = diff_sonu
             if not diff_dosyalar:
-                fmt.print_info(
-                    "Diff modu: degisen .py dosya yok — tam (normal) tarama yapilacak"
-                )
+                fmt.print_info("Diff modu: degisen .py dosya yok — tam (normal) tarama yapilacak")
             else:
                 meta_ana = Path("./data/code_metadata.json")
                 if not meta_ana.exists():
-                    fmt.print_error(
-                        "Diff modu: metadata yok — once `kscan index <proje>` calistirin"
-                    )
+                    fmt.print_error("Diff modu: metadata yok — once `kscan index <proje>` calistirin")
                     return 1
                 meta_listesi = _json.loads(meta_ana.read_text(encoding="utf-8"))
                 kume = set(diff_dosyalar)
-                filtreli = [
-                    c
-                    for c in meta_listesi
-                    if isinstance(c, dict) and c.get("file") in kume
-                ]
+                filtreli = [c for c in meta_listesi if isinstance(c, dict) and c.get("file") in kume]
                 if filtreli:
                     diff_meta = "./data/diff_metadata.json"
-                    Path(diff_meta).write_text(
-                        _json.dumps(filtreli, ensure_ascii=False), encoding="utf-8"
-                    )
+                    Path(diff_meta).write_text(_json.dumps(filtreli, ensure_ascii=False), encoding="utf-8")
                     meta_kullanim = diff_meta
                     fmt.print_info(
                         f"Diff modu: {len(diff_dosyalar)} degisen .py dosya "
                         f"({len(filtreli)} chunk) — yalniz bunlar tarama kapsaminda"
                     )
                 else:
-                    fmt.print_info(
-                        "Diff modu: degisen dosyalarda metadata parcası yok — tam tarama yapilacak"
-                    )
+                    fmt.print_info("diff mode: changed files have no metadata pieces — running a full scan")
                     diff_dosyalar = []
 
         suite = FullScanSuite(
@@ -742,9 +708,7 @@ def cmd_fullscan(args: argparse.Namespace) -> int:
             from datetime import datetime as _dt
 
             output = f"./data/full_scan_{_dt.now().strftime('%Y%m%d_%H%M%S')}.json"
-        Path(output).write_text(
-            _json.dumps(rapor, indent=2, ensure_ascii=False), encoding="utf-8"
-        )
+        Path(output).write_text(_json.dumps(rapor, indent=2, ensure_ascii=False), encoding="utf-8")
 
         # SARIF bellek ici (baseline karsilastirmasi icin de lazim)
         sarif = None
@@ -756,9 +720,7 @@ def cmd_fullscan(args: argparse.Namespace) -> int:
             esik = int(getattr(args, "strictness", 1) or 1)
             if esik > 1:
                 once = len(sarif["runs"][0]["results"])
-                sarif["runs"][0]["results"] = filter_by_strictness(
-                    sarif["runs"][0]["results"], esik
-                )
+                sarif["runs"][0]["results"] = filter_by_strictness(sarif["runs"][0]["results"], esik)
                 rapor["strictness"] = {
                     "esik": esik,
                     "gosterilen": len(sarif["runs"][0]["results"]),
@@ -790,17 +752,13 @@ def cmd_fullscan(args: argparse.Namespace) -> int:
 
         sarif_yolu = getattr(args, "sarif", None)
         if sarif_yolu is not None and sarif is not None:
-            _write_sarif_dict(
-                sarif, sarif_yolu or str(Path(output).with_suffix(".sarif")), fmt
-            )
+            _write_sarif_dict(sarif, sarif_yolu or str(Path(output).with_suffix(".sarif")), fmt)
 
         # Baseline kaydet (bu tarama = yeni referans)
         if getattr(args, "save_baseline", None) is not None and sarif is not None:
             bl_yolu = getattr(args, "save_baseline") or "./data/baseline.json"
             Path(bl_yolu).parent.mkdir(parents=True, exist_ok=True)
-            Path(bl_yolu).write_text(
-                _json.dumps(sarif, indent=2, ensure_ascii=False), encoding="utf-8"
-            )
+            Path(bl_yolu).write_text(_json.dumps(sarif, indent=2, ensure_ascii=False), encoding="utf-8")
             fmt.print_success(f"Baseline kaydedildi: {bl_yolu}")
 
         # Baseline karsilastirma (yeni sorunlar)
@@ -808,21 +766,15 @@ def cmd_fullscan(args: argparse.Namespace) -> int:
         if bl_begen is not None and sarif is not None:
             bl_yol = bl_begen or "./data/baseline.json"
             if not Path(bl_yol).exists():
-                fmt.print_error(
-                    f"Baseline dosyasi yok: {bl_yol} (once --save-baseline calistirin)"
-                )
+                fmt.print_error(f"Baseline dosyasi yok: {bl_yol} (once --save-baseline calistirin)")
                 return 1
             try:
                 from baseline_diff import diff_baselines
 
                 eski = _json.loads(Path(bl_yol).read_text(encoding="utf-8"))
-                rapor["baseline"] = diff_baselines(
-                    eski["runs"][0]["results"], sarif["runs"][0]["results"]
-                )
+                rapor["baseline"] = diff_baselines(eski["runs"][0]["results"], sarif["runs"][0]["results"])
                 # rapor dosyasina geri yaz (baseline bolumu ile)
-                Path(output).write_text(
-                    _json.dumps(rapor, indent=2, ensure_ascii=False), encoding="utf-8"
-                )
+                Path(output).write_text(_json.dumps(rapor, indent=2, ensure_ascii=False), encoding="utf-8")
                 fmt.console.print(f"\n[bold]📌 {rapor['baseline']['ozet']}[/bold]")
             except (KeyError, _json.JSONDecodeError) as e:
                 fmt.print_error(f"Baseline okunamadi: {e}")
@@ -830,9 +782,7 @@ def cmd_fullscan(args: argparse.Namespace) -> int:
 
         if diff_dosyalar:
             # Diff bolumu (sarif_filtre dahil) rapor dosyasina geri yazilir
-            Path(output).write_text(
-                _json.dumps(rapor, indent=2, ensure_ascii=False), encoding="utf-8"
-            )
+            Path(output).write_text(_json.dumps(rapor, indent=2, ensure_ascii=False), encoding="utf-8")
 
         _print_fullscan_summary(rapor, fmt)
         fmt.print_success(f"Tam tarama raporu: {output}")
@@ -851,9 +801,7 @@ def _diff_py_files(project: str, base_ref: str) -> list[str]:
     import subprocess
 
     def _git(*args: str) -> subprocess.CompletedProcess:
-        return subprocess.run(
-            ["git", "-C", project, *args], capture_output=True, text=True, timeout=30
-        )
+        return subprocess.run(["git", "-C", project, *args], capture_output=True, text=True, timeout=30)
 
     kontrol = _git("rev-parse", "--git-dir")
     if kontrol.returncode != 0:
@@ -876,17 +824,13 @@ def _write_sarif_dict(sarif: dict, yol: str, fmt: OutputFormatter) -> None:
     """Hazir SARIF 2.1.0 dokumanini dosyaya yazar (standart CI/IDE formati)."""
     try:
         Path(yol).parent.mkdir(parents=True, exist_ok=True)
-        Path(yol).write_text(
-            _json.dumps(sarif, indent=2, ensure_ascii=False), encoding="utf-8"
-        )
+        Path(yol).write_text(_json.dumps(sarif, indent=2, ensure_ascii=False), encoding="utf-8")
         fmt.print_success(f"SARIF raporu: {yol}")
     except OSError as e:
         fmt.print_error(f"SARIF yazilamadi: {e}")
 
 
-def _fullscan_fast(
-    path: str, top_n: int, skip: list | None, output: str | None, fmt: OutputFormatter
-) -> int:
+def _fullscan_fast(path: str, top_n: int, skip: list | None, output: str | None, fmt: OutputFormatter) -> int:
     """Eski full-scan: yalniz 5 cross-risk analizor."""
     engine = RAGEngine()
     engine.index(path, glob_pattern="*.py")
@@ -898,19 +842,12 @@ def _fullscan_fast(
         return 1
     results = ctx.analyze_all(top_n=top_n)
     if output:
-        Path(output).write_text(
-            _json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8"
-        )
+        Path(output).write_text(_json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
         fmt.print_success(f"Rapor kaydedildi: {output}")
     else:
-        fmt.console.print(
-            f"\n[bold]🔍 Full Scan (fast, 5 analizor): {len(results)} bulgu[/bold]"
-        )
+        fmt.console.print(f"\n[bold]🔍 Full Scan (fast, 5 analizor): {len(results)} bulgu[/bold]")
         for i, r in enumerate(results[:top_n], 1):
-            fmt.console.print(
-                f"  [{i}] {r['function']} @ {r['file']}:{r['line']} "
-                f"(risk:{r['combined_risk']})"
-            )
+            fmt.console.print(f"  [{i}] {r['function']} @ {r['file']}:{r['line']} " f"(risk:{r['combined_risk']})")
     return 0
 
 
@@ -920,9 +857,7 @@ def _print_fullscan_summary(rapor: dict, fmt: OutputFormatter) -> None:
     sayac = env.get("durum_sayisi", {})
     fmt.console.print(f"\n[bold]🔍 TAM TARAMA: {rapor.get('proje')}[/bold]")
     idx = rapor.get("index", {})
-    fmt.console.print(
-        f"  Index: {idx.get('dosya', 0)} dosya / {idx.get('chunk', 0)} chunk / {idx.get('sure_sn', 0)}sn"
-    )
+    fmt.console.print(f"  Index: {idx.get('dosya', 0)} dosya / {idx.get('chunk', 0)} chunk / {idx.get('sure_sn', 0)}sn")
     fmt.console.print(
         f"  Analizor durumu: ✅ {sayac.get('calisti', 0)} calisti | "
         f"⚠️ {sayac.get('calistirilamadi', 0)} calistirilamadi | "
@@ -931,9 +866,7 @@ def _print_fullscan_summary(rapor: dict, fmt: OutputFormatter) -> None:
     cache = rapor.get("cache")
     if cache and cache != "disabled":
         ikon = {"hit": "♻️", "miss": "🆕"}.get(cache, cache)
-        fmt.console.print(
-            f"  On bellek: {ikon} {cache} (kod degismedikce sonuc aninda doner)"
-        )
+        fmt.console.print(f"  On bellek: {ikon} {cache} (kod degismedikce sonuc aninda doner)")
     fmt.console.print(f"  Toplam sure: {rapor.get('suresi_sn', 0)}sn\n")
 
     for ad, v in env.get("liste", {}).items():
@@ -948,15 +881,9 @@ def _print_fullscan_summary(rapor: dict, fmt: OutputFormatter) -> None:
 
     # En riskli fonksiyonlar (cross-risk)
     cross = rapor.get("analizorler", {}).get("cross_risk_5", {})
-    fonk = (
-        cross.get("sonuc", {}).get("fonksiyonlar", [])
-        if isinstance(cross.get("sonuc"), dict)
-        else []
-    )
+    fonk = cross.get("sonuc", {}).get("fonksiyonlar", []) if isinstance(cross.get("sonuc"), dict) else []
     if fonk:
-        fmt.console.print(
-            "\n[bold]🔴 En riskli fonksiyonlar (5 cross-risk analizor):[/bold]"
-        )
+        fmt.console.print("\n[bold]🔴 En riskli fonksiyonlar (5 cross-risk analizor):[/bold]")
         for i, r in enumerate(fonk[:5], 1):
             fmt.console.print(
                 f"  [{i}] {r['function']} @ {r['file']}:{r['line']} (risk:{r['combined_risk']}, {r['risk_level']})"

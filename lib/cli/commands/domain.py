@@ -10,20 +10,18 @@ from output_formatter import OutputFormatter
 def _handle_list(args: "argparse.Namespace", registry, fmt: OutputFormatter) -> int:
     plugins = registry.list_plugins()
     if not plugins:
-        fmt.print_info(
-            "Kayıtlı domain plugin bulunamadı. *_analyzer.py dosyaları keşfediliyor..."
-        )
+        fmt.print_info("no registered domain plugins; discovering *_analyzer.py files...")
         count = registry.discover(str(Path(__file__).parent.resolve()))
         plugins = registry.list_plugins()
         if count > 0:
-            fmt.print_success(f"✅ {count} plugin keşfedildi.")
+            fmt.print_success(f"✅ discovered {count} plugins.")
 
     if args.json:
         fmt.print_json(plugins)  # type: ignore[attr-defined]
         return 0
 
     if not plugins:
-        fmt.print_info("Hiç plugin bulunamadı.")
+        fmt.print_info("no plugins found.")
         return 0
 
     from rich.table import Table
@@ -31,15 +29,13 @@ def _handle_list(args: "argparse.Namespace", registry, fmt: OutputFormatter) -> 
     t = Table(title="Domain Plugins")
     t.add_column("Domain", style="cyan")
     t.add_column("Ad", style="green")
-    t.add_column("Açıklama", style="dim")
+    t.add_column("Description", style="dim")
     t.add_column("Aktif", justify="center")
     t.add_column("Kurallar", justify="center")
 
     for p in plugins:
         status = "[green]✓[/green]" if p["enabled"] else "[red]✗[/red]"
-        t.add_row(
-            p["domain"], p["name"], p["description"][:60], status, str(p["rules_count"])
-        )
+        t.add_row(p["domain"], p["name"], p["description"][:60], status, str(p["rules_count"]))
 
     fmt.console.print(t)
     return 0
@@ -51,9 +47,9 @@ def _handle_enable(args: "argparse.Namespace", registry, fmt: OutputFormatter) -
         return 1
     ok = registry.enable(args.plugin)
     if ok:
-        fmt.print_success(f"✅ Plugin etkinleştirildi: {args.plugin}")
+        fmt.print_success(f"✅ plugin enabled: {args.plugin}")
         return 0
-    fmt.print_error(f"Plugin bulunamadı: {args.plugin}")
+    fmt.print_error(f"plugin not found: {args.plugin}")
     return 1
 
 
@@ -63,9 +59,9 @@ def _handle_disable(args: "argparse.Namespace", registry, fmt: OutputFormatter) 
         return 1
     ok = registry.disable(args.plugin)
     if ok:
-        fmt.print_success(f"✅ Plugin devre dışı bırakıldı: {args.plugin}")
+        fmt.print_success(f"✅ plugin disabled: {args.plugin}")
         return 0
-    fmt.print_error(f"Plugin bulunamadı: {args.plugin}")
+    fmt.print_error(f"plugin not found: {args.plugin}")
     return 1
 
 
@@ -77,11 +73,11 @@ def _handle_scan(args: "argparse.Namespace", registry, fmt: OutputFormatter) -> 
     plugins = registry.list_plugins()
     plugin_info = next((p for p in plugins if p["domain"] == args.plugin), None)
     if not plugin_info:
-        fmt.print_error(f"Plugin bulunamadı: {args.plugin}")
+        fmt.print_error(f"plugin not found: {args.plugin}")
         return 1
 
     if not plugin_info["enabled"]:
-        fmt.print_warning(f"Plugin devre dışı, etkinleştiriliyor: {args.plugin}")
+        fmt.print_warning(f"plugin is disabled, enabling it: {args.plugin}")
         registry.enable(args.plugin)
 
     try:
@@ -89,13 +85,11 @@ def _handle_scan(args: "argparse.Namespace", registry, fmt: OutputFormatter) -> 
 
         meta_path = Path(get_config().index.metadata_path)
         if not meta_path.exists():
-            fmt.print_error("Metadata bulunamadı. Önce indexleyin.")
+            fmt.print_error("metadata not found — index first.")
             return 1
 
         chunks = _json.loads(meta_path.read_text())
-        fmt.print_info(
-            f"🔍 {args.plugin} plugin ile {len(chunks)} chunk analiz ediliyor..."
-        )
+        fmt.print_info(f"🔍 {args.plugin} plugin ile {len(chunks)} chunk analiz ediliyor...")
 
         result = registry.analyze_all(chunks)
         total = result.get("total_findings", 0)
@@ -105,7 +99,7 @@ def _handle_scan(args: "argparse.Namespace", registry, fmt: OutputFormatter) -> 
             fmt.print_json(result)  # type: ignore[attr-defined]
             return 0
 
-        fmt.console.print("\n[bold cyan]🔍 Domain Analiz Sonuçları[/bold cyan]")
+        fmt.console.print("\n[bold cyan]🔍 Domain Analysis Results[/bold cyan]")
         fmt.console.print(f"  [dim]Plugin:[/dim] [bold]{args.plugin}[/bold]")
         fmt.console.print(f"  [dim]Toplam bulgu:[/dim] [bold]{total}[/bold]")
 
@@ -122,9 +116,7 @@ def _handle_scan(args: "argparse.Namespace", registry, fmt: OutputFormatter) -> 
         t.add_column("Konum")
         for f in findings[:30]:
             sev = f.get("severity", "info")
-            sev_color = {"error": "red", "warning": "yellow", "info": "cyan"}.get(
-                sev, "white"
-            )
+            sev_color = {"error": "red", "warning": "yellow", "info": "cyan"}.get(sev, "white")
             t.add_row(
                 f"[{sev_color}]{sev}[/{sev_color}]",
                 f.get("rule_id", ""),
@@ -133,25 +125,23 @@ def _handle_scan(args: "argparse.Namespace", registry, fmt: OutputFormatter) -> 
             )
         fmt.console.print(t)
         if len(findings) > 30:
-            fmt.print_info(
-                f"({len(findings) - 30} bulgu daha... --json ile hepsini görün)"
-            )
+            fmt.print_info(f"({len(findings) - 30} more findings... use --json to see all)")
 
         return 0
 
     except Exception as e:
-        fmt.print_error(f"Analiz hatası: {e}")
+        fmt.print_error(f"analysis error: {e}")
         return 1
 
 
 def cmd_domain(args: "argparse.Namespace") -> int:
-    """Domain plugin yönetimi ve analizi."""
+    """Domain plugin management and analysis."""
     fmt = OutputFormatter()
 
     try:
         from domain_plugin import get_registry
     except ImportError as e:
-        fmt.print_error(f"Modül yüklenemedi: {e}")
+        fmt.print_error(f"could not load module: {e}")
         return 1
 
     registry = get_registry()
@@ -159,7 +149,7 @@ def cmd_domain(args: "argparse.Namespace") -> int:
     try:
         registry.discover(str(Path(__file__).parent.resolve()))
     except Exception as e:
-        fmt.print_warning(f"Plugin keşfi sırasında hata (önemsiz): {e}")
+        fmt.print_warning(f"error during plugin discovery (harmless): {e}")
 
     HANDLERS = {
         "list": _handle_list,

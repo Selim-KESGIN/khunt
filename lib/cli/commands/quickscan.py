@@ -24,13 +24,9 @@ def cmd_quickscan(args: "argparse.Namespace") -> int:
     project_name = target.name
     t_total_start = _time.time()
 
-    fmt.console.print(
-        "\n[bold cyan]╔══════════════════════════════════════════════════╗[/bold cyan]"
-    )
+    fmt.console.print("\n[bold cyan]╔══════════════════════════════════════════════════╗[/bold cyan]")
     fmt.console.print(f"[bold cyan]║   🚀 QUICK-SCAN: {project_name}[/bold cyan]")
-    fmt.console.print(
-        "[bold cyan]╚══════════════════════════════════════════════════╝[/bold cyan]"
-    )
+    fmt.console.print("[bold cyan]╚══════════════════════════════════════════════════╝[/bold cyan]")
     fmt.console.print(f"[dim]  Hedef: {target}[/dim]\n")
 
     # Step 1: Create/switch profile
@@ -61,14 +57,8 @@ def cmd_quickscan(args: "argparse.Namespace") -> int:
         idx = Indexer()
         result = idx.index(str(target), glob_pattern="*.py")  # C5: varsayilan kapsam
         elapsed = _time.time() - t_idx
-        chunk_count = (
-            result.get("chunk_count", result.get("total_chunks", "?"))
-            if isinstance(result, dict)
-            else "?"
-        )
-        fmt.console.print(
-            f"[green]✓[/green] [dim]({elapsed:.1f}s, {chunk_count} chunk)[/dim]"
-        )
+        chunk_count = result.get("chunk_count", result.get("total_chunks", "?")) if isinstance(result, dict) else "?"
+        fmt.console.print(f"[green]✓[/green] [dim]({elapsed:.1f}s, {chunk_count} chunk)[/dim]")
     except Exception as e:
         fmt.console.print(f"[red]✗ ({e})[/red]")
 
@@ -99,8 +89,6 @@ def cmd_quickscan(args: "argparse.Namespace") -> int:
         fmt.console.print(f"[yellow]⚠ ({e})[/yellow]")
 
     total = _time.time() - t_total_start
-    fmt.console.print(
-        f"\n[bold green]✅ Tamamlandi! Toplam sure: {total:.0f}s[/bold green]"
-    )
+    fmt.console.print(f"\n[bold green]✅ Tamamlandi! Toplam sure: {total:.0f}s[/bold green]")
 
     return 0

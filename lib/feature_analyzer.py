@@ -68,9 +68,7 @@ class FeatureAnalyzer:
             fname = Path(fpath).stem.lower()
             fdir = str(Path(fpath).parent).lower()
             for feature, keywords in FEATURE_KEYWORDS.items():
-                if any(kw in fname for kw in keywords) or any(
-                    kw in fdir for kw in keywords
-                ):
+                if any(kw in fname for kw in keywords) or any(kw in fdir for kw in keywords):
                     features[feature].append(fpath)
                     break
         return dict(features)
@@ -104,11 +102,7 @@ class FeatureAnalyzer:
             "total_lines": total_lines,
             "avg_complexity": avg_cc,
             "score": round(score, 1),
-            "grade": (
-                "A"
-                if score >= 85
-                else "B" if score >= 70 else "C" if score >= 55 else "D"
-            ),
+            "grade": ("A" if score >= 85 else "B" if score >= 70 else "C" if score >= 55 else "D"),
         }
 
     def feature_comparison(self) -> List[Dict[str, Any]]:

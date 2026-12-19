@@ -1,10 +1,10 @@
 """
 Code-RAG Pro — Code Metadata JSON Schema (Pydantic).
 
-code_metadata.json dosyasının yapısını Pydantic modelleri ile tanımlar.
-Validation, serialization ve IDE desteği sağlar.
+Defines the structure of code_metadata.json with Pydantic models.
+Provides validation, serialization and IDE support.
 
-Kullanım:
+Usage:
     from metadata_schema import CodeChunk, validate_metadata
 
     chunk = CodeChunk(**raw_dict)  # Validates automatically
@@ -20,39 +20,37 @@ except ImportError:
 
 
 class CodeChunk(BaseModel):
-    """Tek bir kod parçasının metadata'sı."""
+    """Metadata of a single code piece."""
 
-    file: str = Field(..., description="Dosya yolu")
-    function_name: str = Field(default="", description="Fonksiyon adı")
-    class_name: str = Field(default="", description="Sınıf adı")
-    chunk_type: str = Field(
-        default="function", description="Parça tipi: function, class, method, module"
-    )
-    start_line: int = Field(..., ge=1, description="Başlangıç satırı")
-    end_line: int = Field(..., ge=1, description="Bitiş satırı")
-    text: str = Field(default="", description="Kod metni")
+    file: str = Field(..., description="File path")
+    function_name: str = Field(default="", description="Function name")
+    class_name: str = Field(default="", description="Class name")
+    chunk_type: str = Field(default="function", description="chunk type: function, class, method, module")
+    start_line: int = Field(..., ge=1, description="Start line")
+    end_line: int = Field(..., ge=1, description="End line")
+    text: str = Field(default="", description="Code text")
     docstring: str = Field(default="", description="Docstring")
-    signature: str = Field(default="", description="Fonksiyon imzası")
+    signature: str = Field(default="", description="Function signature")
     complexity: int = Field(default=0, ge=0, description="Cyclomatic complexity")
     language: str = Field(default="python", description="Programlama dili")
-    dependencies: List[str] = Field(default_factory=list, description="Bağımlılıklar")
+    dependencies: List[str] = Field(default_factory=list, description="Dependencies")
     imports: List[str] = Field(default_factory=list, description="Import'lar")
-    callers: List[str] = Field(default_factory=list, description="Çağıran fonksiyonlar")
+    callers: List[str] = Field(default_factory=list, description="Calling functions")
     extras: Dict[str, Any] = Field(default_factory=dict, description="Ek alanlar")
 
     @property
     def line_count(self) -> int:
-        """Fonksiyonun satır sayısı."""
+        """Line count of the function."""
         return max(0, self.end_line - self.start_line)
 
     @property
     def is_empty(self) -> bool:
-        """Kod metni boş mu?"""
+        """Is the code text empty?"""
         return not self.text.strip()
 
 
 class MetadataContainer(BaseModel):
-    """Tüm metadata chunk'larını içeren kapsayıcı."""
+    """Container holding all metadata chunks."""
 
     chunks: List[CodeChunk] = Field(default_factory=list)
     total_files: int = Field(default=0)
@@ -60,14 +58,14 @@ class MetadataContainer(BaseModel):
     total_classes: int = Field(default=0)
 
     def by_file(self) -> Dict[str, List[CodeChunk]]:
-        """Dosya adına göre chunk'ları grupla."""
+        """Group chunks by file name."""
         result: Dict[str, List[CodeChunk]] = {}
         for ch in self.chunks:
             result.setdefault(ch.file, []).append(ch)
         return result
 
     def by_function(self) -> Dict[str, List[CodeChunk]]:
-        """Fonksiyon adına göre chunk'ları grupla."""
+        """Group chunks by function name."""
         result: Dict[str, List[CodeChunk]] = {}
         for ch in self.chunks:
             if ch.function_name:
@@ -76,13 +74,13 @@ class MetadataContainer(BaseModel):
 
 
 def validate_metadata(path: str = "./data/code_metadata.json") -> List[CodeChunk]:
-    """code_metadata.json'u okuyup doğrular.
+    """Read and validate code_metadata.json.
 
     Args:
-        path: Metadata dosyasının yolu.
+        path: path of the metadata file.
 
     Returns:
-        Doğrulanmış CodeChunk listesi.
+        List of validated CodeChunks.
 
     Raises:
         FileNotFoundError: Dosya bulunamazsa.

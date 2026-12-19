@@ -1,8 +1,8 @@
 """
 Code-RAG Pro — Özel Hata Tipleri.
 
-Her hata tipi spesifik bir sorunu temsil eder. Geniş except blokları yerine
-kullanılmalıdır.
+Each error type represents a specific problem. Instead of broad except blocks
+should be used instead.
 
 Kullanim:
     from exceptions import RAGIndexError, RAGSearchError
@@ -26,16 +26,16 @@ class RAGError(Exception):
 
 
 # ============================================================
-# Indexleme Hataları
+# Indexing errors
 # ============================================================
 
 
 class RAGIndexError(RAGError):
-    """Index oluşturma veya yükleme sırasında oluşan hatalar."""
+    """Errors raised while building or loading the index."""
 
 
 class RAGChunkError(RAGIndexError):
-    """Kod parçalama (chunking) sırasında oluşan hatalar."""
+    """Errors raised during code chunking."""
 
 
 class RAGEmbeddingError(RAGIndexError):
@@ -43,46 +43,46 @@ class RAGEmbeddingError(RAGIndexError):
 
 
 # ============================================================
-# Arama Hataları
+# Search errors
 # ============================================================
 
 
 class RAGSearchError(RAGError):
-    """Arama sorguları sırasında oluşan hatalar."""
+    """Errors raised during search queries."""
 
 
 class RAGRetrievalError(RAGSearchError):
-    """Relevan kod parçaları bulunamadığında."""
+    """Raised when no relevant code pieces are found."""
 
 
 # ============================================================
-# LLM Hataları
+# LLM errors
 # ============================================================
 
 
 class LLMError(RAGError):
-    """LLM bağlantısı veya yanıt hatası."""
+    """LLM connection or response error."""
 
 
 class LLMConnectionError(LLMError):
-    """LLM'e bağlantı kurulamadığında."""
+    """Raised when the LLM is unreachable."""
 
 
 class LLMRateLimitError(LLMError):
-    """API rate limit aşıldığında."""
+    """Raised when the API rate limit is exceeded."""
 
 
 # ============================================================
-# Güvenlik Hataları
+# Security errors
 # ============================================================
 
 
 class AuthError(RAGError):
-    """Kimlik doğrulama hataları."""
+    """Authentication errors."""
 
 
 class PathTraversalError(RAGError):
-    """Dosya yolu manipülasyonu tespit edildiğinde."""
+    """Raised when file-path manipulation is detected."""
 
     def __init__(self, path: str, message: str = "Forbidden path traversal detected"):
         self.path = path
@@ -108,36 +108,30 @@ def validate_path(user_path: str, base_dir: Optional[str] = None) -> Path:
         try:
             resolved.relative_to(base)
         except ValueError:
-            raise PathTraversalError(
-                user_path, f"Path traversal: {user_path} is outside {base}"
-            )
+            raise PathTraversalError(user_path, f"Path traversal: {user_path} is outside {base}")
     # Symlink kontrolu: resolved yolu ile orijinal yolu karsilastir
     real_path = os.path.realpath(user_path)
     if resolved != Path(real_path).resolve():
-        raise PathTraversalError(
-            user_path, f"Symlink path traversal: {user_path} -> {real_path}"
-        )
+        raise PathTraversalError(user_path, f"Symlink path traversal: {user_path} -> {real_path}")
     return resolved
 
 
 class PromptInjectionError(RAGError):
-    """LLM prompt injection tespit edildiğinde."""
+    """Raised when LLM prompt injection is detected."""
 
-    def __init__(
-        self, query: str, message: str = "Potential prompt injection detected"
-    ):
+    def __init__(self, query: str, message: str = "Potential prompt injection detected"):
         self.query = query
         super().__init__(message)
 
 
 # ============================================================
-# Yapılandırma Hataları
+# Configuration errors
 # ============================================================
 
 
 class ConfigError(RAGError):
-    """Yapılandırma hataları."""
+    """Configuration errors."""
 
 
 class MissingConfigError(ConfigError):
-    """Gerekli yapılandırma eksik olduğunda."""
+    """Raised when required configuration is missing."""

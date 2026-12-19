@@ -104,8 +104,7 @@ class CodeReviewer:
 
         self._loaded = True
         logger.info(
-            f"Reviewer: {len(self._chunks)} chunk, "
-            f"{len(self._by_function)} func, {len(self._by_file)} file"
+            f"Reviewer: {len(self._chunks)} chunk, " f"{len(self._by_function)} func, {len(self._by_file)} file"
         )
         return True
 
@@ -185,13 +184,9 @@ class CodeReviewer:
             if not chunks:
                 return {"error": f"'{file_path}' bulunamadi"}
 
-        functions = [
-            ch.get("function_name", "") for ch in chunks if ch.get("function_name")
-        ]
+        functions = [ch.get("function_name", "") for ch in chunks if ch.get("function_name")]
         classes = set(ch.get("class_name", "") for ch in chunks if ch.get("class_name"))
-        total_lines = sum(
-            ch.get("end_line", 0) - ch.get("start_line", 0) for ch in chunks
-        )
+        total_lines = sum(ch.get("end_line", 0) - ch.get("start_line", 0) for ch in chunks)
         total_cc = sum(ch.get("complexity", 0) for ch in chunks)
         imports = set()
         for ch in chunks:
@@ -209,11 +204,7 @@ class CodeReviewer:
 
         # God class detection
         for cls in classes:
-            cls_methods = [
-                c
-                for c in chunks
-                if c.get("class_name") == cls and c.get("chunk_type") == "method"
-            ]
+            cls_methods = [c for c in chunks if c.get("class_name") == cls and c.get("chunk_type") == "method"]
             if len(cls_methods) > 15:
                 issues.append(
                     _issue(
@@ -310,25 +301,17 @@ class CodeReviewer:
                 }
                 for fn, sc in func_scores[:50]
             ],
-            "best_functions": [
-                {"name": fn, "score": sc} for fn, sc in reversed(func_scores[-20:])
-            ],
+            "best_functions": [{"name": fn, "score": sc} for fn, sc in reversed(func_scores[-20:])],
             "top_issues": top_issues,
-            "avg_file_score": round(
-                sum(fr["score"] for fr in file_reviews) / max(len(file_reviews), 1), 1
-            ),
-            "avg_func_score": round(
-                sum(s for _, s in func_scores) / max(len(func_scores), 1), 1
-            ),
+            "avg_file_score": round(sum(fr["score"] for fr in file_reviews) / max(len(file_reviews), 1), 1),
+            "avg_func_score": round(sum(s for _, s in func_scores) / max(len(func_scores), 1), 1),
         }
 
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
 
-    def _generate_suggestions(
-        self, issues: List[Dict[str, Any]], chunk: Dict[str, Any]
-    ) -> List[str]:
+    def _generate_suggestions(self, issues: List[Dict[str, Any]], chunk: Dict[str, Any]) -> List[str]:
         """Issue'lardan aksiyon alinabilir oneriler uret."""
         suggestions = []
         rules = {iss["rule"] for iss in issues}
@@ -339,18 +322,12 @@ class CodeReviewer:
                 "Consider Strategy or State pattern for complex conditionals."
             )
         if "too_long" in rules:
-            suggestions.append(
-                "Split into smaller functions (max 50-80 lines). "
-                "Each function should do ONE thing."
-            )
+            suggestions.append("Split into smaller functions (max 50-80 lines). " "Each function should do ONE thing.")
         if "missing_docstring" in rules:
-            suggestions.append(
-                "Add docstring explaining purpose, args, returns, and raises."
-            )
+            suggestions.append("Add docstring explaining purpose, args, returns, and raises.")
         if "too_many_params" in rules:
             suggestions.append(
-                "Consider grouping parameters into a dataclass/config object. "
-                "Or use kwargs with validation."
+                "Consider grouping parameters into a dataclass/config object. " "Or use kwargs with validation."
             )
         if "bare_except" in rules:
             suggestions.append(
@@ -388,14 +365,10 @@ def _check_complexity(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
             )
         )
     elif cc > 3:
-        issues.append(
-            _issue("info", "complexity_moderate", f"CC={cc} — kabul edilebilir")
-        )
+        issues.append(_issue("info", "complexity_moderate", f"CC={cc} — kabul edilebilir"))
 
 
-def _check_cognitive_complexity(
-    ch: Dict[str, Any], issues: List[Dict[str, Any]]
-) -> None:
+def _check_cognitive_complexity(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
     """Cognitive complexity: nesting + boolean ops + recursion (Faz 2.2)."""
     text = ch.get("text", "")
     nesting_penalty = 0
@@ -418,9 +391,7 @@ def _check_cognitive_complexity(
             nesting_penalty += current_depth
         if stripped.endswith(":") and not stripped.startswith(("#", '"', "'")):
             current_depth += 1
-        if stripped == "" or stripped.startswith(
-            ("#", "return", "break", "continue", "raise", "pass")
-        ):
+        if stripped == "" or stripped.startswith(("#", "return", "break", "continue", "raise", "pass")):
             current_depth = max(0, current_depth - 1)
 
     # Sadece gercek boolean operatorlerini say (string/comment icindekileri atla)
@@ -451,9 +422,7 @@ def _check_cognitive_complexity(
 def _check_docstring(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
     doc = (ch.get("docstring") or "").strip()
     if not doc and ch.get("chunk_type") != "__init__":
-        issues.append(
-            _issue("warning", "missing_docstring", "Public fonksiyonda docstring yok")
-        )
+        issues.append(_issue("warning", "missing_docstring", "Public fonksiyonda docstring yok"))
     elif doc and len(doc) < 10:
         issues.append(_issue("info", "short_docstring", "Docstring cok kisa"))
 
@@ -470,11 +439,7 @@ def _check_length(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
             )
         )
     elif lines >= t["warning"]:
-        issues.append(
-            _issue(
-                "warning", "long_function", f"{lines} satir >= {t['warning']} — uzun"
-            )
-        )
+        issues.append(_issue("warning", "long_function", f"{lines} satir >= {t['warning']} — uzun"))
     elif lines > 80:
         issues.append(_issue("info", "moderate_length", f"{lines} satir"))
 
@@ -504,18 +469,14 @@ def _check_params(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
 def _check_imports(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
     ic = len(ch.get("imports", []))
     if ic > 15:
-        issues.append(
-            _issue("warning", "too_many_imports", f"{ic} import — yuksek bagimlilik")
-        )
+        issues.append(_issue("warning", "too_many_imports", f"{ic} import — yuksek bagimlilik"))
 
 
 def _check_naming(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
     name = ch.get("function_name", "")
     if name and not name.startswith("_") and not name.startswith("__"):
         if not re.match(r"^[a-z_][a-z0-9_]*$", name):
-            issues.append(
-                _issue("info", "naming", f"'{name}' — PEP8 snake_case onerilir")
-            )
+            issues.append(_issue("info", "naming", f"'{name}' — PEP8 snake_case onerilir"))
 
 
 def _check_coupling(
@@ -527,9 +488,7 @@ def _check_coupling(
         callers = {}
     caller_count = len(callers.get(ch.get("function_name", ""), []))
     if caller_count > 10:
-        issues.append(
-            _issue("info", "high_coupling", f"{caller_count} farkli yerden cagriliyor")
-        )
+        issues.append(_issue("info", "high_coupling", f"{caller_count} farkli yerden cagriliyor"))
 
 
 def _check_exceptions(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
@@ -548,9 +507,7 @@ def _check_exceptions(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
     elif re.search(r"\bexcept\s+Exception\b", clean_text):
         orig = "\n".join(item.split("#", 1)[0] for item in text.splitlines())
         if "logger" not in orig and "raise" not in orig:
-            issues.append(
-                _issue("warning", "silent_except", "'except Exception' loglanmiyor")
-            )
+            issues.append(_issue("warning", "silent_except", "'except Exception' loglanmiyor"))
 
 
 def _check_nesting(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
@@ -563,9 +520,7 @@ def _check_nesting(ch: Dict[str, Any], issues: List[Dict[str, Any]]) -> None:
         # Count indent level: each 4 spaces = 1 nesting level
         indent = len(line) - len(line.lstrip())
         # Only count if it's a code line (not continuation)
-        if stripped.startswith(
-            ("if ", "elif ", "for ", "while ", "try:", "with ")
-        ) or stripped in (
+        if stripped.startswith(("if ", "elif ", "for ", "while ", "try:", "with ")) or stripped in (
             "else:",
             "finally:",
         ):

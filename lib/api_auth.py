@@ -1,11 +1,11 @@
 """
-API Authentication — Faz 16 (Güçlendirilmiş) + Token Blacklist.
-API key tabanlı kimlik doğrulama + JWT + rate limiting + token blacklist.
+API Authentication — Phase 16 (hardened) + token blacklist.
+API-key authentication + JWT + rate limiting + token blacklist.
 
 Kullanim (server.py'de):
     from api_auth import AuthMiddleware, require_auth
     app.add_middleware(AuthMiddleware)
-    # veya endpoint bazında:
+    # or per endpoint:
     @app.get("/protected")
     @require_auth
     async def protected():
@@ -22,8 +22,8 @@ JWT:
   - JWT_SECRET ortam degiskeni ile imzalanir
 
 Token Blacklist:
-  - blackit_token() ile token'ı kara listeye al
-  - logout() endpoint'i ile session sonlandırma
+  - blacklist the token via blackit_token()
+  - end sessions via the logout() endpoint
   - Redis varsa Redis, yoksa in-memory blacklist kullanilir
 
 Rate Limiting:
@@ -39,9 +39,10 @@ from collections import defaultdict
 from typing import Any, Callable, Dict, Optional
 
 from fastapi import FastAPI, Request
-from logging_config import audit_log
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse, Response
+
+from logging_config import audit_log
 
 logger = logging.getLogger("auth")
 
@@ -114,9 +115,9 @@ _rate_limit_store: Dict[str, list[float]] = defaultdict(list)
 
 
 def _check_rate_limit(ip: str, path: str = "") -> tuple[int, bool, str]:
-    """Rate limit kontrolu. (sayi, limit aşıldı, limit anahtari) dondurur."""
+    """Check the rate limit; returns (count, exceeded, limit key)."""
     now = time.time()
-    # Per-endpoint limit var mı?
+    # any per-endpoint limit?
     ep_limit = ENDPOINT_RATE_LIMITS.get(path)
     if ep_limit:
         limit, window = ep_limit
@@ -143,7 +144,7 @@ def _sanitize_key(key: str) -> str:
 
 
 class AuthMiddleware(BaseHTTPMiddleware):
-    """API key doğrulama + rate limiting middleware'i.
+    """API key validation + rate limiting middleware.
 
     Public endpoint'leri atlar, digerlerinde API key kontrolu yapar
     ve rate limiting uygular.
@@ -159,9 +160,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
         self._api_key = api_key or DEFAULT_API_KEY
         self._rate_limit_enabled = rate_limit_enabled
 
-    async def dispatch(
-        self, request: Request, call_next: Callable[..., Any]
-    ) -> Response:
+    async def dispatch(self, request: Request, call_next: Callable[..., Any]) -> Response:
         path = request.url.path
         client_ip = request.client.host if request.client else "unknown"
 
@@ -181,9 +180,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
             limit_val = ep_limit[0] if ep_limit else RATE_LIMIT_REQUESTS
             window_val = ep_limit[1] if ep_limit else RATE_LIMIT_WINDOW
             if exceeded:
-                logger.warning(
-                    f"Rate limit exceeded: {client_ip} ({count}/{limit_val} in {window_val}s) path={path}"
-                )
+                logger.warning(f"Rate limit exceeded: {client_ip} ({count}/{limit_val} in {window_val}s) path={path}")
                 return JSONResponse(
                     status_code=429,
                     content={
@@ -202,15 +199,11 @@ class AuthMiddleware(BaseHTTPMiddleware):
                 response = await call_next(request)
                 audit_log("auth_success", f"API key auth from {client_ip}", client_ip)
                 if self._rate_limit_enabled:
-                    response.headers["X-RateLimit-Remaining"] = str(
-                        max(0, limit_val - count)
-                    )
+                    response.headers["X-RateLimit-Remaining"] = str(max(0, limit_val - count))
                 return response  # type: ignore[no-any-return]
 
         # API key kontrolu
-        api_key = request.headers.get("X-API-Key") or request.query_params.get(
-            "api_key"
-        )
+        api_key = request.headers.get("X-API-Key") or request.query_params.get("api_key")
 
         if not api_key or api_key != self._api_key:
             logger.warning(f"Unauthorized access attempt from {client_ip}")
@@ -220,8 +213,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
                 content={
                     "error": "Unauthorized",
                     "message": (
-                        "Valid API key required. Use X-API-Key header, "
-                        "?api_key= query param, or Bearer JWT token."
+                        "Valid API key required. Use X-API-Key header, " "?api_key= query param, or Bearer JWT token."
                     ),
                 },
             )
@@ -259,9 +251,7 @@ def rotate_api_key() -> str:
 # ---------------------------------------------------------------------------
 
 
-def generate_jwt_token(
-    subject: str, extra_claims: Optional[Dict[str, Any]] = None
-) -> str:
+def generate_jwt_token(subject: str, extra_claims: Optional[Dict[str, Any]] = None) -> str:
     """JWT token uret.
 
     Args:
@@ -309,7 +299,7 @@ def verify_jwt_token(token: str) -> Optional[Dict[str, Any]]:
 
 
 def _extract_jwt_from_request(request: Request) -> Optional[str]:
-    """Request'ten JWT token'ı cek.
+    """Extract the JWT token from the request.
 
     Args:
         request: FastAPI Request objesi.
@@ -349,7 +339,7 @@ def _get_redis_client() -> Optional[Any]:
 
 
 def blacklist_token(token: str, ttl: Optional[int] = None) -> None:
-    """JWT token'ı kara listeye al (logout).
+    """Blacklist a JWT token (logout).
 
     Args:
         token: Kara listeye alinacak JWT token.
@@ -370,9 +360,7 @@ def blacklist_token(token: str, ttl: Optional[int] = None) -> None:
         remaining = max(int(exp - now), 60)
         ttl = ttl or remaining
     except jwt.InvalidTokenError as e:
-        logger.debug(
-            f"Invalid JWT token structure during blacklisting: {e}", exc_info=True
-        )
+        logger.debug(f"Invalid JWT token structure during blacklisting: {e}", exc_info=True)
         ttl = ttl or 3600
 
     r = _get_redis_client()
@@ -405,9 +393,7 @@ def is_token_blacklisted(token: str) -> bool:
         try:
             return bool(r.exists(f"blacklist:{token_hash}"))
         except Exception as e:
-            logger.debug(
-                f"Redis blacklist check failed, falling back to in-memory: {e}"
-            )
+            logger.debug(f"Redis blacklist check failed, falling back to in-memory: {e}")
     # In-memory fallback
     now = time.time()
     expiry = _in_memory_blacklist.pop(token_hash, 0)
@@ -418,7 +404,7 @@ def is_token_blacklisted(token: str) -> bool:
 
 
 def _cleanup_expired_blacklist() -> None:
-    """In-memory blacklist'te suren dolmus token'ları temizle."""
+    """Purge expired tokens from the in-memory blacklist."""
     now = time.time()
     expired = [k for k, v in _in_memory_blacklist.items() if v <= now]
     for k in expired:

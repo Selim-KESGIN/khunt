@@ -196,5 +196,5 @@ python -m pytest tests/ -q     # 75 tests (smoke + 62-command CLI catalog)
 
 Core: `_test_only` (code-rag-pro v9.1.0) → curated copy in `lib/`.
 Changelog: [`CHANGELOG.md`](CHANGELOG.md) · Fix history:
-`docs/kscan_duzeltme_gecmisi.md` · Plan: `docs/kscan_plani.md` · Landing page:
+`docs/kscan_fix_history.md` · Plan: `docs/kscan_plani.md` · Landing page:
 `docs/index.html`.

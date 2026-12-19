@@ -106,10 +106,7 @@ class DepGraph:
             "module": module_name,
             "total_references": len(importers),
             "file_count": len(by_file),
-            "files": [
-                {"file": f, "functions": sorted(set(funcs))}
-                for f, funcs in sorted(by_file.items())
-            ],
+            "files": [{"file": f, "functions": sorted(set(funcs))} for f, funcs in sorted(by_file.items())],
         }
 
     def call_chain(self, func_name: str, max_depth: int = 3) -> Dict[str, Any]:
@@ -193,15 +190,8 @@ class DepGraph:
                     break
 
         # Ic cagrilar (kendi fonksiyonlari arasinda)
-        my_funcs = {
-            ch.get("function_name", "") for ch in my_chunks if ch.get("function_name")
-        }
-        internal = sum(
-            1
-            for ch in my_chunks
-            for dep in ch.get("dependencies", [])
-            if dep in my_funcs
-        )
+        my_funcs = {ch.get("function_name", "") for ch in my_chunks if ch.get("function_name")}
+        internal = sum(1 for ch in my_chunks for dep in ch.get("dependencies", []) if dep in my_funcs)
 
         return {
             "file": file_path,
@@ -222,9 +212,7 @@ class DepGraph:
         if not tree or tree["total_references"] == 0:
             return f"'{module_name}' hicbir yerde import edilmiyor."
 
-        lines = [
-            f"[bold cyan]{module_name}[/bold cyan] ({tree['total_references']} ref, {tree['file_count']} file)"
-        ]
+        lines = [f"[bold cyan]{module_name}[/bold cyan] ({tree['total_references']} ref, {tree['file_count']} file)"]
         for i, f in enumerate(tree["files"]):
             is_last = i == len(tree["files"]) - 1
             prefix = "└── " if is_last else "├── "
@@ -251,9 +239,7 @@ class DepGraph:
             is_last = i == len(callers) - 1
             new_prefix = prefix.replace("├── ", "│   ").replace("└── ", "    ")
             result += f"{new_prefix}{'└── ' if is_last else '├── '}"
-            result += self._format_chain_node(
-                c, new_prefix + ("    " if is_last else "│   ")
-            )
+            result += self._format_chain_node(c, new_prefix + ("    " if is_last else "│   "))
         return result
 
     def format_ranking(self, items: List[Dict[str, Any]], label_key: str) -> str:
@@ -266,9 +252,7 @@ class DepGraph:
             files = item.get("files", 0)
             bar_len = int(count / max(max_count, 1) * 20)
             bar = "█" * bar_len + "░" * (20 - bar_len)
-            lines.append(
-                f"  [{i:2d}] {bar} [cyan]{name}[/cyan] ({count}, {files} file)"
-            )
+            lines.append(f"  [{i:2d}] {bar} [cyan]{name}[/cyan] ({count}, {files} file)")
         return "\n".join(lines)
 
     @property

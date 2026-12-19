@@ -64,10 +64,7 @@ class ReportGenerator:
         try:
             current_mtime = Path(self.meta_path).stat().st_mtime
             # Yol degisti mi veya dosya modifikasyon zamani guncellendi mi?
-            if (
-                self._cache.get("meta_path") != self.meta_path
-                or self._last_mtime != current_mtime
-            ):
+            if self._cache.get("meta_path") != self.meta_path or self._last_mtime != current_mtime:
                 return False
             return True
         except Exception as e:
@@ -193,9 +190,7 @@ class ReportGenerator:
     def _process_chunks(self, chunks: list[Dict[str, Any]]) -> Dict[str, Any]:
         """Chunk listesinden metrikleri hesaplar."""
         files = len(set(c.get("file", "") for c in chunks))
-        funcs = len(
-            set(c.get("function_name", "") for c in chunks if c.get("function_name"))
-        )
+        funcs = len(set(c.get("function_name", "") for c in chunks if c.get("function_name")))
         cls = len(set(c.get("class_name", "") for c in chunks if c.get("class_name")))
         total_lines = sum(c.get("end_line", 0) - c.get("start_line", 0) for c in chunks)
         total_cc = sum(c.get("complexity", 0) for c in chunks)
@@ -325,8 +320,7 @@ class ReportGenerator:
             [
                 "",
                 "## 4. Complexity",
-                f"**Average:** {s.get('avg_complexity', '?')} | "
-                f"**Total:** {s.get('total_complexity', 0)}",
+                f"**Average:** {s.get('avg_complexity', '?')} | " f"**Total:** {s.get('total_complexity', 0)}",
                 "",
                 "### 🔥 Top Hotspots",
             ]
@@ -360,9 +354,7 @@ class ReportGenerator:
         if ap:
             lines.extend(["", "### ⚠️ Anti-Patterns"])
             for r in ap:
-                lines.append(
-                    f"- **{r.get('pattern', '?')}** @ {r.get('location', '?')}"
-                )
+                lines.append(f"- **{r.get('pattern', '?')}** @ {r.get('location', '?')}")
                 lines.append(f"  {r.get('evidence', '')}")
 
         lines.extend(
@@ -441,9 +433,7 @@ class ReportGenerator:
     def save(self, path: str, fmt: str = "md") -> str:
         """Raporu dosyaya kaydet."""
         if fmt == "json":
-            content = json.dumps(
-                self.collect(), indent=2, ensure_ascii=False, default=str
-            )
+            content = json.dumps(self.collect(), indent=2, ensure_ascii=False, default=str)
         elif fmt == "html":
             content = self.render_html()
         else:

@@ -188,9 +188,7 @@ class CodeParser:
                     calls.add(child.func.attr)
         return sorted(calls)[:20]  # max 20 (siralanmis: deterministik metadata)
 
-    def _get_function_signature(
-        self, node: Union[ast.FunctionDef, ast.AsyncFunctionDef], lines: List[str]
-    ) -> str:
+    def _get_function_signature(self, node: Union[ast.FunctionDef, ast.AsyncFunctionDef], lines: List[str]) -> str:
         """Fonksiyon imzasini (ilk satir) cikar."""
         first = lines[node.lineno - 1].strip()
         # Decorator varsa sonraki satiri al
@@ -215,14 +213,12 @@ class CodeParser:
     # Regex Fallback
     # ------------------------------------------------------------------
 
-    def _parse_regex(
-        self, source: str, file_path: str, language: str
-    ) -> List[Dict[str, Any]]:
+    def _parse_regex(self, source: str, file_path: str, language: str) -> List[Dict[str, Any]]:
         """Regex tabanli chunking (AST olmayan diller veya regex fallback icin)."""
         lines = source.splitlines()
         chunks = []
 
-        # Basit yapısal regex'ler (fonksiyon, sınıf vb. başlangıçları)
+        # simple structural regexes (function, class and similar starts)
         patterns = {
             "py": r"^\s*(def |class )",
             "js": r"^\s*(function |class |const |let |var )",

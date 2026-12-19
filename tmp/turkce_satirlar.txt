@@ -1,0 +1,429 @@
+"""0-100 arası uygunluk skoru hesaplar (kural-bazlı)."""
+14 kural kontrolü (CODING-001 manuel, CODING-002-014 otomatik).
+"""26 analizorlu gerçek tam tarama orkestratörü."""
+- 5 ardışık hata → circuit open (30s cooldown)
+- 5 ardışık hata → open (30s cooldown)
+"""AAA şablonu kontrolü (TEST-003)."""
+action: İşlem türü (auth_failure, auth_success, token_blacklist, config_change, v.b.).
+advice = f"Hata analizi alınamadı: {e}"
+AI kodlama standartlarına uygunluğu tarar, ihlalleri ID'li raporlar.
+# AI Standards — dosya bazlı tarama
+"""ai-coding-standards.md kurallarına uygunluk denetleyicisi.
+"""Aktif tracer'ı döner (None ise tracing devre dışı)."""
+API Authentication — Faz 16 (Güçlendirilmiş) + Token Blacklist.
+"""API key doğrulama + rate limiting middleware'i.
+API key tabanlı kimlik doğrulama + JWT + rate limiting + token blacklist.
+"""API rate limit aşıldığında."""
+# Arama Hataları
+"""Arama sonuçlarını okunabilir metne dönüştür."""
+"""Arama sorguları sırasında oluşan hatalar."""
+*args: Pozisyonel argümanlar
+# *args veya **kwargs gibi önekleri temizle ve sadece gecerli degisken adlarini al
+"# ARRANGE / # ACT / # ASSERT yorumlarını ekleyin.",
+assign_nodes: Set[int] = set()  # id() bazlı
+# AST'deki sadece-string-satırları topla (false positive önleme: RULES tanımları)
+# AST ile yorum/docstring içindeki metni filtrele
+"Async fonksiyon içinde senkron time.sleep() kullanıldı",
+"""Async fonksiyon içinde senkron time.sleep() tespiti (CODING-013)."""
+"asyncio.sleep() kullanın.",
+"""Audit logger döner — kritik işlemler için ayrı format kullanır.
+Audit logger (seviye INFO, özel format).
+"""Bare except kullanımı tespiti (CODING-012)."""
+"""Basarisiz islem kaydet — eşiği asarsa open yap."""
+# Basit yapısal regex'ler (fonksiyon, sınıf vb. başlangıçları)
+Başarılı ise True, başarısız ise False
+# Başlangıçta bir kez:
+"Belirli bir Exception sınıfı belirtin (örn: except Exception:)",
+"""Belirli bir hedef fonksiyon/modül için LLM'li veya normal analizi yürütür."""
+# Belirtilen alt komutlar (search, bugs vb.) veya doğrudan hedef isimleri default işleyiciye yönlendirilir
+# Bilinen non-secret değerleri atla
+- blackit_token() ile token'ı kara listeye al
+bool: Başarılı ise True.
+# Boş CFG
+bug_scanner, owasp_scanner (bugs çıktısını tüketir), standards_checker,
+"""Bug taraması."""
+"""Cache'den değer oku, TTL kontrolü yap."""
+"""Cache'e değer yaz, kapasite aşımında en eskiyi at."""
+callers: List[str] = Field(default_factory=list, description="Çağıran fonksiyonlar")
+cfg: Yapılandırma objesi
+check_node(node, "NotImplementedError", "NotImplementedError fırlatılıyor")
+class_name: str = Field(default="", description="Sınıf adı")
+code_metadata.json dosyasının yapısını Pydantic modelleri ile tanımlar.
+"""code_metadata.json'u okuyup doğrular.
+"""Code-RAG Pro — Araç komutlari (clones, dataflow, cfg, rules, owasp, resource, bug-scan)."""
+Code-RAG Pro — Merkezi Konfigürasyon.
+Code-RAG Pro — Merkezi Logging Yapılandırması.
+"""code-review-protocol.md kurallarına uygunluk denetleyicisi."""
+CODING-001: Kod eksiltme        CODING-008: Fonksiyon uzunluğu
+CODING-002: Magic number        CODING-009: Parametre sayısı
+CODING-004: Type hint eksik     CODING-011: Dosya uzunluğu
+CODING-005: Circular import     CODING-012: Çıplak except
+CODING-007: CC aşımı            CODING-014: Docstring bölüm
+Coding Rules Compliance Analyzer — 19. Analizör.
+"Config'de index_type=IVF yapın veya store.upgrade_to_ivf() çağırın."
+"""config.py'deki dataclass alanlarını tarar, kullanımla karşılaştırır."""
+"""config.py'deki dataclass alanlarını tarar, kullanımla karşılaştırır (REVIEW-001)."""
+"Config sınıfını kontrol edin, doğru attribute adını kullanın.",
+"""Context manager ile trace span oluşturur.
+[cyan]bugs[/cyan]                  - Bug taraması
+[cyan]exit[/cyan] / [cyan]q[/cyan]             - Çıkış""")
+[cyan]help[/cyan]                  - Bu mesajı göster
+[cyan]legal[/cyan]                 - Hukuk/mevzuat taraması
+"Çıklak except (bare except) tespit edildi",
+default="function", description="Parça tipi: function, class, method, module"
+dependencies: List[str] = Field(default_factory=list, description="Bağımlılıklar")
+description="Akıllı risk degerlendirme: rule chain + smart risk modeli. Path: func_name.",
+description="LLM ile RAG tabanlı soru-cevap. Kod tabani uzerinden arama + LLM cevabi.",
+description="OWASP tabanlı guvenlik taramasi: A1-A10 kategorileri.",
+description="Projeleri karsilastirir. Query: names (virgülle ayrilmis).",
+detail: İşlem detayı.
+# Detaylı çıktı
+DEVIATION-001: Onaysız ihlal    DEVIATION-002: Eksik format
+"""DEVIATION yorum formatı ve onaysız ihlal kontrolü."""
+"""DEVIATION yorumlarının format geçerliliğini kontrol eder (DEVIATION-002)."""
+deviation: bool = False  # DEVIATION yorumu ile onaylanmış mı?
+# DeviationChecker — code-review-protocol.md §8 İstisna Süreci
+"Diff modu: degisen dosyalarda metadata parcası yok — tam tarama yapilacak"
+"[dim]  Örnek: search 'authentication' veya ask 'bu kod ne yapıyor?'[/dim]\n"
+# Dizindeki Python dosyalarını topla
+Dizine işleme sonucu
+Dizin istatistiklerini döndürür.
+Dizin metriklerini içeren Dict
+"""Docstring bölüm eksikliği tespiti için AST gezgini (CODING-014)."""
+"Docstring'e eksik bölümleri ekleyin.",
+"Docstring ekleyin (Amaç, Args, Returns, Raises)."
+"Docstring ekleyin (Amaç, Args, Returns, Raises).",
+# Docstring içindeki pattern tariflerini atla
+Doğrulanmış CodeChunk listesi.
+"domain komutları: list, scan <plugin>, enable <plugin>, disable <plugin>"
+"""Domain plugin yönetimi ve analizi."""
+"""Dosya adına göre chunk'ları grupla."""
+# Dosya kilitleme ile güvenli yazma
+"""Dosya uzunluğu kontrolü (CODING-011)."""
+"""Dosyayı güvenli şekilde okur, hatada None döner."""
+"""Dosya yolu manipülasyonu tespit edildiğinde."""
+- elapsed_ms: İşlem süresi (ms)
+else f"Detaylı İhlal Listesi (ilk {display_count} / {len(violations)})"
+else "🟡 Orta" if risk >= 0.4 else "🟢 Düşük"
+"""Embedder modelini bellekten kaldır."""
+Embedding modülü — kod vektörleştirme.
+end_line: int = Field(..., ge=1, description="Bitiş satırı")
+# Endpoint içinde:
+"""EnrichedContext oluşturur."""
+"E-posta adresini kaldırın veya mock/test verisi kullanın.",
+"Erken return (guard clause) kullanarak girintiyi azaltın.",
+# Escape özel karakterler (LLM'in talimat olarak yorumlamasin)
+explanation="Public fonksiyonlarda docstring, kodun anlasilmasini ve IDE desteğini artirir.",
+# Exporter seçimi
+f"Adlandırılmış bir sabit tanımlayın (örn: MAX_RETRIES = {val})",
+Faz 2 — Cross-risk (5 analizör; en riskli top-N fonksiyon):
+Faz 3 — Hedef bazlı (hedefler Faz 2 top-N'den OTOMATİK alınır):
+Faz 4 — LLM katmanı (yalnızca KSCAN_LLM=1): ai_interpreter
+f"Bir önceki denemeniz testleri kirdi ve şu hata oluştu:\n"
+f"cfg.{attr_name} — config.py'de tanımlı değil",
+f"Detaylı İhlal Listesi (toplam {len(violations)})"
+f"  [dim]Mahkeme referansları:[/dim] {result.get('court_references', 0)}"
+f"  [dim]Mevzuat atıfları:[/dim] {result.get('mevzuat_atif', 0)}"
+f"  [dim]PII sorunları:[/dim] {result.get('pii_issues', 0)} "
+f"Dosya uzunluğu limit aşımı: {line_count} satır (Max: 500)",
+f"FAISS: {ntotal} vektor > {self._IVF_AUTO_THRESHOLD} eşiği, "
+f"Fonksiyon uzunluğu limit aşımı: {length} satır (Max: 50)",
+f"Geri kalan tüm değişken isimlerini, metot çağrılarını ve çalışan mantığı AYNEN KORUYUN!"
+f"Index {self.store.count} vektor aştı, IVF önerilir. "
+"""Flat index'i IVF'ye dönüştür (rebuild gerekir).
+f"({len(findings) - 30} bulgu daha... --json ile hepsini görün)"
+f"'{mod}.py' için test dosyası bulunamadı: tests/test_{mod}.py",
+fmt.console.print("[dim]Güle güle![/dim]")
+fmt.console.print(f"  [green]✅ {tool_name} tamamlandı[/green]")
+fmt.console.print(f"  [red]❌ {error_count} mypy hatası[/red]")
+fmt.console.print(f"  [red]❌ {len(issues)} flake8 hatası[/red]")
+fmt.console.print("      [green]✓ DEVIATION onaylı[/green]")
+fmt.console.print("[green]✅ Tüm kontroller başarılı[/green]")
+fmt.console.print("\n[bold cyan]🔍 Domain Analiz Sonuçları[/bold cyan]")
+fmt.console.print("\n[bold]━━ Lint Sonuçları ━━[/bold]")
+fmt.console.print("\n[bold]🔧 Otomatik düzeltme (black + isort)[/bold]")
+fmt.console.print("\n[dim]Güle güle![/dim]")
+fmt.print_error(f"Analiz hatası: {e}")
+fmt.print_error(f"Bilinmeyen komut: {cmd}. 'help' yazın.")
+fmt.print_error(f"Bug taraması hatası: {e}")
+fmt.print_error(f"Dizin bulunamadı: {args.dir}")
+fmt.print_error(f"Domain hatası: {e}")
+fmt.print_error(f"Dosya bulunamadı: {args.file}")
+fmt.print_error(f"Dosya/dizin bulunamadı: {args.scan}")
+fmt.print_error(f"Güvenlik: Dizin ev dizininiz disinda olamaz: {target_path}")
+fmt.print_error(f"Kaynak dizin bulunamadı: {source_dir}")
+fmt.print_error(f"Legal hatası: {e}")
+fmt.print_error(f"Metadata okunamadı: {e}")
+fmt.print_error(f"Modül yüklenemedi: {e}")
+fmt.print_error("Fonksiyon adı gerekli: review <fonksiyon>")
+fmt.print_error(f"Plugin bulunamadı: {args.plugin}")
+fmt.print_error(f"Predict hatası: {e}")
+fmt.print_error(f"RAGEngine başlatılamadı: {e}")
+fmt.print_error(f"Rapor oluşturulamadı: {e}")
+fmt.print_error(f"Review hatası: {e}")
+fmt.print_error(f"Stats hatası: {e}")
+fmt.print_error(f"Yedekleme sırasında hata oluştu: {e}")
+fmt.print_error("Güvenlik: Sorgu reddedildi (prompt injection tespit edildi)")
+fmt.print_error("Metadata bulunamadı.")
+fmt.print_error("Metadata bulunamadı. Önce indexleyin.")
+fmt.print_error("Plugin adı gerekli: domain disable <plugin>")
+fmt.print_error("Plugin adı gerekli: domain enable <plugin>")
+fmt.print_error("Plugin adı gerekli: domain scan <plugin>")
+fmt.print_info(f"🔍 Hukuk/Mevzuat taraması: {target_desc}")
+fmt.print_info(f"📊 Rapor üretiliyor: type={args.type}, format={args.format}")
+fmt.print_info(f"Yedekleme yapılıyor: {source_dir} -> {backup_file_path}")
+fmt.print_info("Hiç plugin bulunamadı.")
+fmt.print_info("Kaydetmek için --output bayrağını kullanın.")
+fmt.print_info("Plugin bulunamadı.")
+fmt.print_info("Risk verisi bulunamadı.")
+fmt.print_success("✅ Bug bulunamadı.")
+fmt.print_success(f"✅ {count} plugin keşfedildi.")
+fmt.print_success(f"✅ Plugin devre dışı bırakıldı: {args.plugin}")
+fmt.print_success(f"✅ Plugin etkinleştirildi: {args.plugin}")
+fmt.print_success(f"✅ Rapor oluşturuldu (geçici: {tmp.name})")
+fmt.print_success(f"✅ {sub_arg} devre dışı.")
+fmt.print_success(f"✅ {sub_arg} etkinleştirildi.")
+fmt.print_success(f"Yedekleme başarıyla tamamlandı: {backup_file_path}")
+fmt.print_success("✅ Hiç hukuk/mevzuat bulgusu bulunamadı.")
+fmt.print_success("✅ Legal bulgu bulunamadı.")
+fmt.print_warning("Flake8 bulunamadı, atlanıyor.")
+fmt.print_warning(f"Plugin devre dışı, etkinleştiriliyor: {args.plugin}")
+fmt.print_warning(f"Plugin keşfi sırasında hata (önemsiz): {e}")
+fmt.print_warning(f"{tool_name} bulunamadı, atlanıyor.")
+fmt.print_warning("Mypy bulunamadı, atlanıyor.")
+f"Nesting depth limit aşımı: {max_depth} (Max: 3)",
+f"'{node.name}()' docstring bölüm eksik: {', '.join(missing_sections)}",
+"""Fonksiyon adına göre chunk'ları grupla."""
+"Fonksiyonu daha küçük yardımcı fonksiyonlara bölün.",
+"""Fonksiyonun satır sayısı."""
+"""Fonksiyon uzunluğu kontrolü (CODING-008)."""
+f"OpenTelemetry tracing başlatıldı: service={service_name}, sampling={sampling_rate}"
+f"Parametre sayısı limit aşımı: {args_count} (Max: 5)",
+f"Public async fonksiyon '{node.name}()' docstring içermiyor",
+f"Public fonksiyon '{node.name}()' docstring içermiyor",
+f"Public sınıf '{node.name}' docstring içermiyor",
+f"Sadece ve sadece yukarıdaki hataya sebep olan kısmı analiz edip orayı düzeltin. "
+f"({self._consecutive_failures} ardışık hata)"
+f"{sev_counts.get('warning', 0)} uyarı, "
+f"TALİMAT: Lütfen tüm kodu baştan yazmaya veya algoritmayı değiştirmeye çalışmayın. "
+f"Test fonksiyonu '{node.name}()' 'test_' ile başlamıyor",
+f"Test '{node.name}()' AAA pattern yorumları eksik: "
+function_name: str = Field(default="", description="Fonksiyon adı")
+"""Geçmiş bug kayıtlarını JSON'dan yükle."""
+"""Gerçek tam tarama (26 analizor).
+"""Gerçek tam tarama (full-scan B): 26 analizorun tamamı tek komutta.
+"""Gerekli yapılandırma eksik olduğunda."""
+# Gereksiz/büyük dosyaları ve dizinleri filtrele
+GPU'da BGE-M3 ~3 GB VRAM kapliyor — birden fazla örnek = OOM.
+# Güvenlik Hataları
+"""Güvenlik kuralları denetleyicisi (PII, injection, hardcoded secret)."""
+# Hata mesajında stack trace sızıntısını engelle
+# Herhangi bir modülde:
+Her hata tipi spesifik bir sorunu temsil eder. Geniş except blokları yerine
+Her modül kendi logger'ını `logging.getLogger(__name__)` ile alır,
+# Her rule_id için skor: 100'den başlar, ihlal başına düşer
+"""Hibrit kod araması: BM25 + vektör + cache + enrichment."""
+# HTML'i tarayıcıda açmak için geçici dosya
+"""Hukuk/mevzuat analizörü (KVKK/GDPR/PII)."""
+# Indexleme Hataları
+"""Index oluşturma veya yükleme sırasında oluşan hatalar."""
+"""In-memory blacklist'te suren dolmus token'ları temizle."""
+# IVF auto-switch: vektor sayisi eşiği aşındıysa uyar
+_IVF_AUTO_THRESHOLD = 10_000  # Flat'ten IVF'ye otomatik gecis eşiği
+"IVF'ye geçiş önerilir"
+"""İhlalleri kural ID'sine göre gruplar."""
+"""İhlalleri önem seviyesine göre gruplar."""
+"""İhlalleri rule_id'ye göre gruplar, özet döner."""
+# # ile başlayan satırları da atla (shebang hariç)
+incremental: Mevcut dizini güncellemek için True
+"İsmi test_ ile başlatın: test_<fonk>_<durum>_<beklenti>",
+# JSON çıktı
+"""JSON formatında tam rapor döner."""
+"""JWT token'ı kara listeye al (logout).
+# Kategori bazlı özet
+"Kayıtlı domain plugin bulunamadı. *_analyzer.py dosyaları keşfediliyor..."
+"""Kaynak kodu AST'ye parse eder, hatada None döner."""
+Kaynakları temizler ve kapatır.
+"""Kimlik doğrulama hataları."""
+"""Kod derinliği (nesting depth) tespiti (CODING-010)."""
+Kod dizinini oluşturur veya günceller.
+Kod Indexleme Modülü v2.
+"""Kod indeksini yükle, BM25'i oluştur veya geri yükle.
+"""Kodlama standartlari uygunluk kontrolu (19. analizör)."""
+"""Kod metadata JSON dosyasını yükle."""
+"""Kod metni boş mu?"""
+"""Kod parçacığından CFG oluşturur."""
+Kod parçacıklarını arar.
+"""Kod parçalama (chunking) sırasında oluşan hatalar."""
+# -- komut -> modul fonksiyon haritası --
+"""Kritik işlemi audit log'a yazar.
+"Kullanıcı girdisini güvenli şekilde işleyin.",
+kullanılmalıdır.
+Kullanım:
+**kwargs: Kelime argümanlari
+"""LLM bağlantısı veya yanıt hatası."""
+"""LLM'e bağlantı kurulamadığında."""
+# LLM Hataları
+"""LLM prompt injection tespit edildiğinde."""
+LLM veya formatlanmış sonuç içeren string
+log_dir: Log dizini (dosya oluşturulacaksa).
+log_file: Log dosyası yolu (None ise sadece stdout).
+"""Logger döner; root henüz yapılandırılmadıysa varsayılan yapılandırma uygular.
+logger.info("Console exporter başlatıldı (endpoint belirtilmedi)")
+logger.info(f"OTLP exporter başlatıldı: {endpoint}")
+logger.warning("ConsoleSpanExporter bulunamadı")
+- logout() endpoint'i ile session sonlandırma
+"""Magic number tespiti için AST gezgini (CODING-002)."""
+# Markdown terminalde göster
+message=f"Onaysız ihlal: {v.rule_id} — {v.message}",
+"Metadata bulunamadı. Önce indexleyin veya --scan/--code kullanın."
+# Metadata'dan tüm kodu tara
+method: Arama yöntemi
+method: Arama yöntemi (hybrid, vector, bm25)
+- method_used: Kullanılan arama yöntemi
+Mevcut dizini yükler.
+# Mevcut handler'ları temizle (tekrar yapılandırma için)
+- Mevzuat atiflari (Kanun, Yönetmelik, Tebliğ...)
+"""Missing docstring tespiti için AST gezgini (CODING-003)."""
+"""Missing type hints tespiti için AST gezgini (CODING-004)."""
+"""Module mapping kontrolü (TEST-004)."""
+"Modülü daha küçük alt modüllere bölün.",
+name="Eksik DEVIATION formatı",
+name: Logger ismi (None ise __name__ kullanılır).
+name="Onaysız kural ihlali",
+node, f"Public async fonksiyon '{node.name}()' docstring içermiyor"
+node, f"Public fonksiyon '{node.name}()' docstring içermiyor"
+node, f"Public sınıf '{node.name}' docstring içermiyor"
+node, "NotImplementedError", "NotImplementedError fırlatılıyor"
+Okapi BM25 formulü:
+"""Onaysız ihlal kontrolü (DEVIATION-001)."""
+"""Onaysız ihlal kontrolü: otomatik ihlal var ama DEVIATION yok mu? (DEVIATION-001)."""
+"opentelemetry-exporter-otlp kurulu değil: "
+"OpenTelemetry kurulu değil: pip install opentelemetry-api opentelemetry-sdk"
+# OpenTelemetry tracing başlat
+"""OpenTelemetry tracing başlatır.
+"Ortam değişkeni (env) veya secrets manager kullanın.",
+"""OWASP güvenlik taraması."""
+# Önce tüm atama düğümlerini topla (hızlı parent lookup için)
+"""Öneriyi doğrular ve sonuç ekran çıktılarını basar."""
+"""Özet rapor döner."""
+"Parametreleri bir dataclass veya dict altında birleştirin.",
+"""Parametre sayısı kontrolü (CODING-009)."""
+Parametre uyumu (farklı girdi sozlesmeleri nasil birlestirilir):
+"Parametre ve dönüş tipi açıklamaları ekleyin.",
+path: Dizine eklenecek kod dosyalarının yolu
+path: Metadata dosyasının yolu.
+# Per-endpoint limit var mı?
+"""Placeholder kod tespiti için AST gezgini (CODING-006)."""
+"Placeholder kodu gerçek implementasyonla değiştirin.",
+"Planlanan işi tamamlayın veya issue oluşturun.",
+print(f"🔍 Iyileştirilecek {len(funcs_to_improve)} adet fonksiyon belirlendi.")
+print(f"⚠️ SQLite'a yazılırken hata oluştu: {e}")
+print("🧪 Testler koşturuluyor...")
+# Production mode: hata mesajlarinda stack trace sızıntısını engelle
+"""Profesyonel çok formatlı rapor üret (HTML/Markdown)."""
+# Projede config attribute kullanımlarını tara
+"""Projedeki tüm DEVIATION yorumlarını toplar.
+"""Proje dizinini sıkıştırıp zaman damgası ile yedekler."""
+"""Proje genelinde circular import kontrolü yapar."""
+"""Proje genelinde circular import kontrolü yapar (CODING-005)."""
+"""Pydantic v2 validation hata formatı."""
+query: Kullanıcı sorgusu
+RAGEngine instance oluşturur.
+"""Rate limit kontrolu. (sayi, limit aşıldı, limit anahtari) dondurur."""
+r"(\d{1,4})\s*(sayili|sayılı|sk\.?|No:?\s*)\s*"
+r"(\d{2,4})\s*(sayili|sayılı|sk\.?)\s*" r"(Yönetmelik|Yönetmeliği|Yön\.)",
+r"(\d{3,5})\s*(sayili|sayılı|sk\.?|No:?\s*)\s*(?:\w+\s+)*"
+"""Relevan kod parçaları bulunamadığında."""
+"""Request'ten JWT token'ı cek.
+result += f"\n\n[LLM devre dışı. LLM URL: {self.cfg.llm.base_url}]"
+- results: Bulunan kod parçacıkları
+return  # Atama içinde — filtreleme
+return "Index boş veya eşleşen kod bulunamadı.\nÖnce: python cli.py index /path/to/project"
+return "Sorgu boş olamaz."
+# Rich çıktı
+r"(Kanun[ui]?|Yasa[sı]?|K\.|KHK|CBK|Cumhurbaşkanlığı Kararnamesi)",
+root logger ise bu modül tarafından yapılandırılır.
+"""Root logger'i yapılandırır.
+r"(Tebliğ|Tebliği|Genelge|Genelgesi)",
+RTX 5090 32GB VRAM için optimize edilmiştir.
+RuntimeError: Indexer kapatılamıyorsa
+r"(Yarg|Yargıtay|Danıştay|AYM|Anayasa Mahkemesi)\s*[\.,]?\s*"
+r"(Yarg|Yargıtay)\s*[\.,]?\s*(\d{1,2})\.\s*HD\s*"
+# Sadece Expr veya tuple/list içindeki string'leri filtrele, atama yapılanları değil
+# Sadece kod satırlarını tara (yorum/docstring değil)
+sampling_rate: 0-1 arası sampling oranı (1.0 = tüm trace'ler).
+SEC-001: PII sızıntı            SEC-003: Hardcoded secret
+self._results[ad] = _fail("hedef yok (Faz 2 sonucu boş)")
+service_name: Servis adı (trace'lerde görünür).
+signature: str = Field(default="", description="Fonksiyon imzası")
+"""Singleton pattern: Tüm modüller aynı embedder örneğini paylasir.
+"""Skora göre harf notu döner."""
+"""Skorlama ağırlıklarını YAML şemadan yükler."""
+"""Skor rengini döner."""
+# Sonraki 3-5 satırda Sebep, Alternatif, Onay ara
+# Sonraki satırlarda eksik alan kontrolü
+Sorguya RAG tabanlı yanıt üretir.
+"""Standard hata formatı — tutarlı error response."""
+# StandardsChecker — Ana Birleştirici Sınıf
+start_line: int = Field(..., ge=1, description="Başlangıç satırı")
+"stderr": f"{name} bulunamadı",
+"stderr": f"{name} zaman aşımına uğradı",
+# String literal içeren satırları atla (false positive: RULES tanımları)
+"""String literalleri ve rules tanımlarını tarayan AST gezgini."""
+suggestion="DEVIATION yorumu ekleyin veya ihlali düzeltin.",
+suggestion="Lazy import kullanın veya ortak arayüze çıkarın.",
+suggestion="Sebep, Alternatif, Onay alanlarını ekleyin.",
+summary="Kapsamlı rapor",
+t.add_column("Açıklama", style="dim")
+"""Tanımlanıp kullanılmayan degiskenleri bul."""
+"""Tanımlanmadan once kullanilan degiskenleri bul."""
+"""Tek bir dosyadaki güvenlik ihlallerini döner."""
+"""Tek bir dosyadaki tüm AI standart ihlallerini döner."""
+"""Tek bir kod parçasının metadata'sı."""
+"""Tek bir kod parçasını tüm bug pattern'lerine karşı tara."""
+"""Tek bir önerinin detaylarını ekrana yazdırır."""
+"""Tek bir öneriyi hedef dosyaya uygular."""
+TEST-001: Test yazılmamış       TEST-003: AAA pattern
+TEST-002: Test isimlendirme     TEST-004: Modül eşleşmesi
+# Test dosyalarında placeholder taraması yapma (test verileri false positive)
+# Test dosyalarını atla (test verileri false positive oluşturur)
+"Test dosyası oluşturun.",
+test etme, ice/dişa aktarma.
+__test__ = False  # pytest: bu sınıf test sınıfı değil
+"""Test isimlendirme kuralları kontrolü (TEST-002)."""
+"""test_standards.md kurallarına uygunluk denetleyicisi."""
+# Test standards — test dizini taraması
+top_k: Arama için maksimum sonuç sayısı
+top_k: Döndürülecek maksimum sonuç sayısı
+_total_kloc = 23  # yaklaşık proje boyutu  # noqa: F841
+"""Tracing yoksa boş context manager."""
+t = Table(title="🐛 Bug Taraması")
+t = Table(title=f"🔒 Hukuk/Mevzuat Tarama Sonuçları ({target_desc})")
+"""Tum analiz servislerinin singleton yöneticisi."""
+Tum analiz servislerinin singleton yöneticisi. Her servis bir kez
+"""Tum konfigürasyonlarin birlesimi."""
+"""Tüm coding rules uygunluk denetimini birleştirir.
+"""Tüm metadata chunk'larını içeren kapsayıcı."""
+"""Tüm proje dosyalarını tarar, tüm ihlalleri döner."""
+"""Tüm projeyi analiz eden işleyici."""
+"""Tüm review protokol ihlallerini döner."""
+"""Tüm test standart ihlallerini döner."""
+use_llm: LLM kullanmak için True
+"""Uygulanacak doğrulanmış öneri listesini hazırlar."""
+Validation, serialization ve IDE desteği sağlar.
+ValueError: Geçersiz method parametresi
+ValueError: Geçersiz path parametresi
+ValueError: LLM kullanılamıyorsa ve use_llm=True ise
+# Varsayılan: metadata'dan tara
+"""Vektor sayisi IVF eşiğini aşmışsa True döner."""
+# veya endpoint bazında:
+visit_Expr = _add_lines  # docstring'ler de Expr — ama altındaki Constant kontrol edilmeli
+vLLM sunucusu ayri bir surecte calisir; bu modül
+"""YAML kural şemasını yükler, RuleDefinition dict olarak döner."""
+"""YAML schema'dan yüklenen kural tanımı."""
+Yapılandırılmış logger.
+# Yapılandırma Hataları
+"""Yapılandırma hataları."""
+"""Yorum ve docstring olmayan kod satırlarının tespiti."""
+"🟠 Yüksek"

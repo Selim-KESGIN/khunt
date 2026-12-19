@@ -126,9 +126,7 @@ class CrossReference:
         results = []
         for ch in self._chunks:
             imports = ch.get("imports", [])
-            if module_name in imports or any(
-                imp.startswith(module_name + ".") for imp in imports
-            ):
+            if module_name in imports or any(imp.startswith(module_name + ".") for imp in imports):
                 results.append(self._summarize(ch))
         return self._deduplicate(results)
 
@@ -306,9 +304,7 @@ class CrossReference:
         for imp in importers:
             by_file[imp["file"]].append(imp)
 
-        lines = [
-            f"\n'{module_name}' — {len(importers)} referans, {len(by_file)} dosya:"
-        ]
+        lines = [f"\n'{module_name}' — {len(importers)} referans, {len(by_file)} dosya:"]
         for fpath, refs in by_file.items():
             fns = [r.get("function_name", "(top)") for r in refs]
             lines.append(f"  {fpath}: {', '.join(fns[:5])}")

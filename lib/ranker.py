@@ -112,13 +112,9 @@ class SmartRanker:
 
         self._total_feedback += 1
         self.save_feedback()
-        logger.debug(
-            f"Feedback recorded: {fpath} ({lang}) → {'useful' if useful else 'not'}"
-        )
+        logger.debug(f"Feedback recorded: {fpath} ({lang}) → {'useful' if useful else 'not'}")
 
-    def record_batch(
-        self, results: List[Dict[str, Any]], useful_indices: List[int]
-    ) -> None:
+    def record_batch(self, results: List[Dict[str, Any]], useful_indices: List[int]) -> None:
         """Birden fazla sonucu toplu isaretle."""
         for i, r in enumerate(results):
             self.record_feedback(r, useful=(i in useful_indices))
@@ -127,9 +123,7 @@ class SmartRanker:
     # Rerank
     # ------------------------------------------------------------------
 
-    def rerank(
-        self, results: List[Dict[str, Any]], query: str = ""
-    ) -> List[Dict[str, Any]]:
+    def rerank(self, results: List[Dict[str, Any]], query: str = "") -> List[Dict[str, Any]]:
         """Sonuclari ogrenilmis agirliklarla yeniden sirala.
 
         Args:
@@ -157,9 +151,7 @@ class SmartRanker:
                 text_terms = set(text.lower().split())
                 overlap = query_terms & text_terms
                 if overlap:
-                    kw_boost = sum(
-                        self._keyword_boost.get(t, 1.0) for t in overlap
-                    ) / max(len(overlap), 1)
+                    kw_boost = sum(self._keyword_boost.get(t, 1.0) for t in overlap) / max(len(overlap), 1)
 
             final = base * file_boost * lang_boost * type_boost * kw_boost
             scored.append((final, r))
@@ -177,11 +169,7 @@ class SmartRanker:
                 reverse=True,
             )[:5],
             "top_languages": sorted(
-                [
-                    (item, round(s, 2))
-                    for item, s in self._language_scores.items()
-                    if s > 1.0
-                ],
+                [(item, round(s, 2)) for item, s in self._language_scores.items() if s > 1.0],
                 key=lambda x: x[1],
                 reverse=True,
             )[:5],
