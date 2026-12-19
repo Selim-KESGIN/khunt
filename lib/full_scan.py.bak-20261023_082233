@@ -1,0 +1,602 @@
+"""Gerçek tam tarama (full-scan B): 26 analizorun tamamı tek komutta.
+
+Fazlar:
+    Faz 1 — Proje seviyesi (hedef gerektirmez):
+        bug_scanner, owasp_scanner (bugs çıktısını tüketir), standards_checker,
+        patterns, clone_detector, legal_analyzer, feature_analyzer, depgraph,
+        xref, architect, insights, git_intel (git deposu varsa)
+    Faz 2 — Cross-risk (5 analizör; en riskli top-N fonksiyon):
+        bug_scanner, reviewer, predictor, git_intel, test_coverage(testgen)
+    Faz 3 — Hedef bazlı (hedefler Faz 2 top-N'den OTOMATİK alınır):
+        dataflow (dosya), cfg_analyzer (dosya), impact (fonksiyon),
+        rule_chain (fonksiyon), trend (fonksiyon), smart_risk (fonksiyon)
+    Faz 4 — LLM katmanı (yalnızca SONAR_LLM=1): ai_interpreter
+
+Parametre uyumu (farklı girdi sozlesmeleri nasil birlestirilir):
+    - Hedefsiz (proje seviyesi) analizorler: dogrudan calistirilir.
+    - owasp_scanner: bug_scanner cikti pipeline icinde verilir.
+    - Hedef bazli analizorler: hedef, Faz 2'nin en riskli top-N fonksiyonundan
+      otomatik secilir; kullanici hedef yazmaz.
+    - git_intel: hedef proje git deposu ise calisir; degilse rapor "calistirilamadi"
+      + neden olarak doner (sessiz 0 degil).
+    - LLM analizorleri (ai_interpreter, self_consistency): SONAR_LLM=1 ise calisir.
+    - self_perfect: dosya YAZAR; tarama sirasinda otomatik calistirilMAZ,
+      raporda "manuel komutla calistirilir" notu verilir.
+    - resource_analyzer: runtime snapshot gerektirir; snapshot yoksa not verilir.
+    - custom_rule_engine: ozel kural dosyasi gerektirir; yoksa not verilir.
+    - domain_plugin: analizor degil, analizorler icin framework; rapor'da not.
+
+Kullanim:
+    suite = FullScanSuite("/abs/proje", top_n=10)
+    rapor = suite.run()
+"""
+
+from __future__ import annotations
+
+import logging
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+logger = logging.getLogger(__name__)
+
+META_PATH = "./data/code_metadata.json"
+
+# 26 resmi analizor (README v9.1.0 §4) — rapor envanteri bu listeye gore doner.
+ANALYZER_26 = [
+    "bug_scanner",
+    "reviewer",
+    "predictor",
+    "smart_risk",
+    "patterns",
+    "dataflow",
+    "cfg_analyzer",
+    "owasp_scanner",
+    "clone_detector",
+    "impact",
+    "depgraph",
+    "xref",
+    "insights",
+    "git_intel",
+    "architect",
+    "domain_plugin",
+    "legal_analyzer",
+    "standards_checker",
+    "resource_analyzer",
+    "ai_interpreter",
+    "feature_analyzer",
+    "custom_rule_engine",
+    "rule_chain",
+    "self_consistency",
+    "self_perfect",
+    "testgen",
+]
+
+
+def _ok(sonuc: Any, not_: str = "") -> Dict[str, Any]:
+    """Basarili analizor sonucu."""
+    return {"durum": "calisti", "not": not_, "sonuc": sonuc}
+
+
+def _fail(not_: str) -> Dict[str, Any]:
+    """Calistirilamayan analizor (neden raporlanir; sessiz 0 degil)."""
+    return {"durum": "calistirilamadi", "not": not_, "sonuc": None}
+
+
+def _skip(not_: str = "kullanici tarafindan atlandi") -> Dict[str, Any]:
+    return {"durum": "atlandi", "not": not_, "sonuc": None}
+
+
+def _note(not_: str) -> Dict[str, Any]:
+    """Tarama kapsamindan bilerek disinda olanlar (nedeniyle)."""
+    return {"durum": "not", "not": not_, "sonuc": None}
+
+
+class FullScanSuite:
+    """26 analizorlu gerçek tam tarama orkestratörü."""
+
+    def __init__(
+        self,
+        project_path: str,
+        top_n: int = 10,
+        skip: Optional[List[str]] = None,
+        llm: bool = False,
+    ) -> None:
+        self.project_path = str(Path(project_path).resolve())
+        self.top_n = top_n
+        self.skip = set(skip or [])
+        self.llm = llm
+        self._results: Dict[str, Dict[str, Any]] = {}
+        self._phase_timings: Dict[str, float] = {}
+        self._bugs: List[Dict[str, Any]] = []
+        self._top_functions: List[Dict[str, Any]] = []
+
+    # ------------------------------------------------------------------
+    # Public
+    # ------------------------------------------------------------------
+
+    def run(self) -> Dict[str, Any]:
+        """Tam taramayi calistirir, entegre rapor dondurur."""
+        t0 = time.time()
+
+        # Faz 0: index (C5: *.py) + metadata kontrolu
+        from indexer import CodeIndexer
+
+        idx = CodeIndexer()
+        index_result = idx.index(self.project_path, glob_pattern="*.py")
+        if "error" in index_result:
+            return {"hata": index_result["error"], "suresi_sn": round(time.time() - t0, 1)}
+
+        if not Path(META_PATH).exists():
+            return {"hata": f"Metadata yazilmadi: {META_PATH}", "suresi_sn": round(time.time() - t0, 1)}
+
+        # Faz 1: proje seviyesi
+        self._t("faz1", self._run_phase1)
+        # Faz 2: cross-risk (5 analizor)
+        self._t("faz2", self._run_phase2)
+        # Faz 3: hedef bazli (hedefler = Faz 2 top-N)
+        self._t("faz3", self._run_phase3)
+        # Faz 4: LLM katmani
+        self._t("faz4", self._run_phase4)
+
+        sure = round(time.time() - t0, 1)
+        return {
+            "proje": self.project_path,
+            "index": {
+                "dosya": index_result.get("files"),
+                "chunk": index_result.get("chunks"),
+                "sure_sn": index_result.get("time_seconds"),
+            },
+            "faza": self._phase_timings,
+            "analizorler": self._results,
+            "envanter": self._envanter(),
+            "suresi_sn": sure,
+        }
+
+    # ------------------------------------------------------------------
+    # Faz 1 — Proje seviyesi
+    # ------------------------------------------------------------------
+
+    def _run_phase1(self) -> None:
+        self._step("bug_scanner", self._f1_bug_scanner)
+        self._step("owasp_scanner", lambda: self._f1_owasp())
+        self._step("standards_checker", self._f1_standards)
+        self._step("patterns", self._f1_patterns)
+        self._step("clone_detector", self._f1_clones)
+        self._step("legal_analyzer", self._f1_legal)
+        self._step("feature_analyzer", self._f1_feature)
+        self._step("depgraph", self._f1_depgraph)
+        self._step("architect", self._f1_architect)
+        self._step("insights", self._f1_insights)
+        self._step("git_intel", self._f1_git_intel)
+        self._results["domain_plugin"] = _note(
+            "analizor degil, analizorler icin framework (DomainPlugin); her analizor bu uzerinden domain baglar"
+        )
+        self._results["resource_analyzer"] = _note(
+            "runtime snapshot gerektirir (calisma aninda bellek/cpu); tarama modunda calistirilamaz — `resource --snapshot` komutuyla"
+        )
+        self._results["custom_rule_engine"] = _note(
+            "ozel kural dosyasi gerektirir; kural dosyasi verilmese varsayilanla calisir — `rules --load <dosya>` komutuyla"
+        )
+        self._results["self_perfect"] = _note(
+            "dosya YAZAR (self-healing); tarama modunda otomatik calistirilmaz — `self-perfect` komutuyla"
+        )
+
+    def _f1_bug_scanner(self) -> Dict[str, Any]:
+        from bug_scanner import BugScanner
+
+        bs = BugScanner()
+        if not bs.load(META_PATH):
+            return _fail("metadata yuklenemedi")
+        bugs = bs.scan()
+        self._bugs = bugs
+        ozet = bs.summary()
+        return _ok(
+            {
+                "toplam": len(bugs),
+                "ozet": ozet,
+                "ornekler": bugs[:20],
+            },
+            f"{len(bugs)} bulgu",
+        )
+
+    def _f1_owasp(self) -> Dict[str, Any]:
+        if not self._bugs:
+            # Bulgu yok = temiz sonuc, hata degil (pipeline dogru calisti).
+            return _ok({"ozet": {"total": 0}, "ornekler": []}, "0 bulgu — siniflandirilacak sey yok")
+        from owasp_scanner import OWASPScanner
+
+        os_ = OWASPScanner()
+        zengin = os_.scan(self._bugs)
+        ozet = os_.summary(self._bugs)
+        return _ok({"ozet": ozet, "ornekler": zengin[:20]}, f"{ozet.get('total', len(zengin))} bulgu siniflandirildi")
+
+    def _f1_standards(self) -> Dict[str, Any]:
+        from standards_checker import StandardsChecker
+
+        sc = StandardsChecker(Path(self.project_path))
+        ihlaller = sc.check_all()
+        ozet = sc.summary()
+        return _ok(
+            {
+                "ozet": {k: v for k, v in ozet.items() if k != "top_violations"},
+                "ornekler": [
+                    {"rule": v.rule_id, "file": v.file, "line": v.line, "msg": v.message}
+                    for v in ozet.get("top_violations", [])
+                ],
+            },
+            f"{ozet.get('total_violations', len(ihlaller))} ihlal, skor {ozet.get('score')}/100 ({ozet.get('grade')})",
+        )
+
+    def _f1_patterns(self) -> Dict[str, Any]:
+        from patterns import PatternDetector
+
+        pd = PatternDetector()
+        if not pd.load(META_PATH):
+            return _fail("metadata yuklenemedi")
+        desenler = pd.detect()
+        return _ok({"toplam": len(desenler), "ornekler": desenler[:20]}, f"{len(desenler)} desen/anti-desen")
+
+    def _f1_clones(self) -> Dict[str, Any]:
+        from clone_detector import CloneDetector
+
+        cd = CloneDetector()
+        if not cd.load(META_PATH):
+            return _fail("metadata yuklenemedi")
+        t1 = cd.detect_type1()
+        t2 = cd.detect_type2()
+        return _ok(
+            {"type1": len(t1), "type2": len(t2), "type1_ornek": t1[:5]},
+            f"type1={len(t1)}, type2={len(t2)}",
+        )
+
+    def _f1_legal(self) -> Dict[str, Any]:
+        import json as _json
+
+        from legal_analyzer import LegalAnalyzer
+
+        meta = Path(META_PATH)
+        if not meta.exists():
+            return _fail("metadata yok")
+        chunks = _json.loads(meta.read_text(encoding="utf-8"))
+        metin = "\n\n".join(ch.get("text", "") for ch in chunks)
+        la = LegalAnalyzer()
+        bulgular = la.analyze(metin, file_path=self.project_path)
+        return _ok({"toplam": len(bulgular), "ornekler": bulgular[:20]}, f"{len(bulgular)} hukuki bulgu")
+
+    def _f1_feature(self) -> Dict[str, Any]:
+        from feature_analyzer import FeatureAnalyzer
+
+        fa = FeatureAnalyzer()
+        if not fa.load(META_PATH):
+            return _fail("metadata yuklenemedi")
+        features = fa.detect_features()
+        return _ok(
+            {"feature_sayisi": len(features), "features": {k: len(v) for k, v in features.items()}},
+            f"{len(features)} feature",
+        )
+
+    def _f1_depgraph(self) -> Dict[str, Any]:
+        from depgraph import DepGraph
+
+        dg = DepGraph()
+        if not dg.load(META_PATH):
+            return _fail("metadata yuklenemedi")
+        en_cok_import = dg.most_imported(top_n=10)
+        en_cok_cagri = dg.most_called(top_n=10)
+        return _ok(
+            {"en_cok_import": en_cok_import, "en_cok_cagri": en_cok_cagri},
+            "top10 import/cagri haritalandi",
+        )
+
+    def _f3_xref(self) -> Dict[str, Any]:
+        from xref import CrossReference
+
+        xr = CrossReference()
+        if not xr.load(META_PATH):
+            return _fail("metadata yuklenemedi")
+        # Hedef bazli: en riskli top fonksiyonlarin cagiran haritasi (Faz 2 bitti)
+        hedefler = [t["function"] for t in self._top_functions[:5]]
+        cagiranlar: Dict[str, Any] = {}
+        for fn in hedefler:
+            try:
+                cagiranlar[fn] = xr.who_calls(fn)
+            except Exception as e:
+                cagiranlar[fn] = {"hata": str(e)}
+        return _ok(
+            {"top_fonksiyon_cagiran": cagiranlar},
+            f"{len(cagiranlar)} fonksiyonun cagiran haritasi",
+        )
+
+    def _f1_architect(self) -> Dict[str, Any]:
+        from architect import ArchitectureAnalyzer
+
+        arch = ArchitectureAnalyzer()
+        if not arch.load(META_PATH):
+            return _fail("metadata yuklenemedi")
+        return _ok(
+            {
+                "katmanlar": arch.layer_summary(),
+                "mimari": arch.detect_architecture(),
+            },
+            "katman + mimari tespiti",
+        )
+
+    def _f1_insights(self) -> Dict[str, Any]:
+        from insights import Insights
+
+        ins = Insights()
+        if not ins.load(META_PATH):
+            return _fail("metadata yuklenemedi")
+        return _ok(
+            {
+                "ozet": ins.summary(),
+                "hotspot": ins.hotspots(top_n=10),
+                "cagrilanmayan": ins.uncalled_functions(top_n=10),
+                "kullanilmayan_import": ins.unused_imports(top_n=15),
+                "docstring": ins.docstring_coverage(),
+            },
+            "ozet + hotspot + cagrilanmayan + kullanilmayan import + docstring",
+        )
+
+    def _f1_git_intel(self) -> Dict[str, Any]:
+        try:
+            from git_intel import GitIntel
+        except ImportError as e:
+            return _fail(f"GitPython yuklenemedi: {e}")
+        try:
+            gi = GitIntel(self.project_path)
+        except Exception as e:
+            return _fail(f"hedef proje git deposu degil ({e.__class__.__name__})")
+        try:
+            churn = gi.churn(top_n=10)
+            yazarlar = gi.author_stats()
+            return _ok(
+                {"en_cok_degisen_dosya": churn, "yazar_istatistik": yazarlar},
+                f"churn top10 + {len(yazarlar)} yazar",
+            )
+        except Exception as e:
+            return _fail(f"git analizi hatasi: {e}")
+
+    # ------------------------------------------------------------------
+    # Faz 2 — Cross-risk (5 analizor, top-N fonksiyon)
+    # ------------------------------------------------------------------
+
+    def _run_phase2(self) -> None:
+        from analyzer_context import AnalyzerContext
+
+        ctx = AnalyzerContext(
+            meta_path=META_PATH,
+            skip=[s for s in self.skip if s in AnalyzerContext.WEIGHTS],
+            project_path=self.project_path,
+        )
+        if not ctx.load():
+            for ad in ("reviewer", "predictor", "testgen"):
+                self._results[ad] = _fail("metadata yuklenemedi")
+            return
+        self._top_functions = ctx.analyze_all(top_n=self.top_n)
+        # Faz 2 icindeki 5 analizorun durumu (tek 5'li olarak raporlanir)
+        aktif = [n for n in AnalyzerContext.WEIGHTS if n not in self.skip]
+        self._results["cross_risk_5"] = _ok(
+            {"fonksiyonlar": self._top_functions, "aktif_analizor": aktif},
+            f"{len(self._top_functions)} fonksiyon x 5 analizor",
+        )
+        if not self._top_functions:
+            self._results["cross_risk_5"] = _fail("analiz edilebilir public fonksiyon bulunamadi")
+
+    # ------------------------------------------------------------------
+    # Faz 3 — Hedef bazli (hedefler = Faz 2 top-N)
+    # ------------------------------------------------------------------
+
+    def _run_phase3(self) -> None:
+        if not self._top_functions:
+            for ad in ("dataflow", "cfg_analyzer", "impact", "rule_chain", "trend", "smart_risk"):
+                self._results[ad] = _fail("hedef yok (Faz 2 sonucu boş)")
+            return
+        self._step("dataflow", self._f3_dataflow)
+        self._step("cfg_analyzer", self._f3_cfg)
+        self._step("xref", self._f3_xref)
+        self._step("impact", self._f3_impact)
+        self._step("rule_chain", self._f3_rule_chain)
+        self._step("trend", self._f3_trend)
+        self._step("smart_risk", self._f3_smart_risk)
+
+    def _f3_dataflow(self) -> Dict[str, Any]:
+        from dataflow import DataFlowAnalyzer
+
+        dosyalar = sorted({t["file"] for t in self._top_functions if t.get("file") and t["file"] != "?"})
+        sonuclar = []
+        for dosya in dosyalar[:5]:
+            try:
+                kod = Path(dosya).read_text(encoding="utf-8", errors="replace")
+                dfa = DataFlowAnalyzer()
+                dfa.analyze(kod)
+                sonuclar.append(
+                    {
+                        "dosya": dosya,
+                        "taint": dfa.find_taint_flows(),
+                        "kullanilmayan": dfa.find_unused_vars(),
+                        "use_before_def": dfa.find_use_before_def(),
+                    }
+                )
+            except Exception as e:
+                sonuclar.append({"dosya": dosya, "hata": str(e)})
+        return _ok(sonuclar, f"{len(sonuclar)} dosya veri akisi analizi")
+
+    def _f3_cfg(self) -> Dict[str, Any]:
+        from cfg_analyzer import CFGAnalyzer
+
+        dosyalar = sorted({t["file"] for t in self._top_functions if t.get("file") and t["file"] != "?"})
+        sonuclar = []
+        for dosya in dosyalar[:5]:
+            try:
+                kod = Path(dosya).read_text(encoding="utf-8", errors="replace")
+                ca = CFGAnalyzer()
+                cfg = ca.build(kod)
+                sonuclar.append(
+                    {
+                        "dosya": dosya,
+                        "basic_block": len(cfg.blocks),
+                        "kenar": len(cfg.edges),
+                        "mccabe": ca.complexity(),
+                        "dead_code": ca.find_dead_code(),
+                    }
+                )
+            except Exception as e:
+                sonuclar.append({"dosya": dosya, "hata": str(e)})
+        return _ok(sonuclar, f"{len(sonuclar)} dosya CFG analizi")
+
+    def _f3_impact(self) -> Dict[str, Any]:
+        from impact import ImpactAnalyzer
+
+        ia = ImpactAnalyzer()
+        if not ia.load(META_PATH):
+            return _fail("metadata yuklenemedi")
+        sonuclar = []
+        for t in self._top_functions:
+            try:
+                sonuclar.append(ia.analyze(t["function"]))
+            except Exception as e:
+                sonuclar.append({"fonksiyon": t["function"], "hata": str(e)})
+        return _ok(sonuclar, f"{len(sonuclar)} fonksiyon blast-radius")
+
+    def _f3_rule_chain(self) -> Dict[str, Any]:
+        from rule_chain import RuleChainEngine
+
+        # Varsayilan kural dosyasi (varsa) — yoksa not doner
+        adaylar = [
+            Path("lib/coding_rules/rules_chain.yaml"),
+            Path("rules_chain.yaml"),
+        ]
+        kural_dosyasi = next((p for p in adaylar if p.exists()), None)
+        if kural_dosyasi is None:
+            return _note(
+                "rule_chain: kural dosyasi yok (rules_chain.yaml); `chain` komutuyla hedef bazli calistirilabilir"
+            )
+        rce = RuleChainEngine()
+        if not rce.load_rules(str(kural_dosyasi)):
+            return _fail(f"kural dosyasi yuklenemedi: {kural_dosyasi}")
+        sonuclar = []
+        for t in self._top_functions:
+            try:
+                sonuclar.append(
+                    {
+                        "fonksiyon": t["function"],
+                        "tetiklenen": rce.evaluate(
+                            {
+                                "function": t["function"],
+                                "combined_risk": t.get("combined_risk", 0),
+                                "risk_level": t.get("risk_level", "low"),
+                            }
+                        ),
+                    }
+                )
+            except Exception as e:
+                sonuclar.append({"fonksiyon": t["function"], "hata": str(e)})
+        return _ok(sonuclar, f"{len(sonuclar)} fonksiyon kural zinciri")
+
+    def _f3_trend(self) -> Dict[str, Any]:
+        from insights import TrendAnalyzer
+
+        ta = TrendAnalyzer()
+        if not ta.load(META_PATH):
+            return _fail("metadata yuklenemedi")
+        sonuclar = []
+        for t in self._top_functions:
+            try:
+                sonuclar.append(ta.get_complexity_trend(t["function"]))
+            except Exception as e:
+                sonuclar.append({"fonksiyon": t["function"], "hata": str(e)})
+        return _ok(sonuclar, f"{len(sonuclar)} fonksiyon komplekslik trendi")
+
+    def _f3_smart_risk(self) -> Dict[str, Any]:
+        from smart_risk import SmartRiskModel
+
+        srm = SmartRiskModel()
+        sonuclar = []
+        for t in self._top_functions:
+            try:
+                sonuclar.append(srm.evaluate(t, []))
+            except Exception as e:
+                sonuclar.append({"fonksiyon": t.get("function"), "hata": str(e)})
+        return _ok(sonuclar, f"{len(sonuclar)} fonksiyon agirlikli+Bayesian risk")
+
+    # ------------------------------------------------------------------
+    # Faz 4 — LLM katmani
+    # ------------------------------------------------------------------
+
+    def _run_phase4(self) -> None:
+        if self.llm:
+            self._step("ai_interpreter", self._f4_ai_interpreter)
+            self._results["self_consistency"] = _note(
+                "LLM acik; self_consistency hedef bazli 3x oylama — `self-consistency <hedef>` komutuyla"
+            )
+        else:
+            self._results["ai_interpreter"] = _note(
+                "LLM kapali (SONAR_LLM=1 ile acilir); LLM'siz modda calistirilmiyor"
+            )
+            self._results["self_consistency"] = _note(
+                "LLM kapali + hedef bazli komut (3x LLM oylamasi) — `self-consistency <hedef>` ile"
+            )
+
+    def _f4_ai_interpreter(self) -> Dict[str, Any]:
+        from ai_interpreter import AIRiskInterpreter
+
+        ai = AIRiskInterpreter()
+        try:
+            girdi = {
+                ad: (v["sonuc"] if v["sonuc"] is not None else {"not": v["not"]}) for ad, v in self._results.items()
+            }
+            rapor = ai.analyze(girdi)
+            donen = {
+                "health_grade": getattr(rapor, "health_grade", "?"),
+                "health_score": getattr(rapor, "health_score", 0.0),
+                "executive_summary": getattr(rapor, "executive_summary", ""),
+                "hidden_killers": getattr(rapor, "hidden_killers", []),
+                "action_plan": getattr(rapor, "action_plan", []),
+            }
+            return _ok(donen, "LLM risk yorumu")
+        except Exception as e:
+            return _fail(f"LLM yorumu alinamadi: {e}")
+
+    # ------------------------------------------------------------------
+    # Yardimcilar
+    # ------------------------------------------------------------------
+
+    def _step(self, ad: str, fn) -> None:
+        """Tek analizori skip kontrolu + hata yakalama ile calistirir."""
+        if ad in self.skip:
+            self._results[ad] = _skip()
+            return
+        try:
+            self._results[ad] = fn()
+        except Exception as e:
+            logger.debug(f"Analizor '{ad}' hatasi", exc_info=True)
+            self._results[ad] = _fail(f"{e.__class__.__name__}: {e}")
+
+    def _t(self, faz: str, fn) -> None:
+        t0 = time.time()
+        fn()
+        self._phase_timings[faz] = round(time.time() - t0, 1)
+
+    def _envanter(self) -> Dict[str, Any]:
+        """26 resmi analizorun her birinin durumu (README §4 listesi)."""
+        harita = {
+            "reviewer": "cross_risk_5",
+            "predictor": "cross_risk_5",
+            "testgen": "cross_risk_5",
+        }
+        envanter = {}
+        for ad in ANALYZER_26:
+            kayit = self._results.get(harita.get(ad, ad))
+            if kayit is None:
+                envanter[ad] = _fail("calistirilamadi (beklenmeyen durum)")
+            else:
+                envanter[ad] = kayit
+        # cross_risk_5 bilesik kaydi da ek
+        if "cross_risk_5" in self._results:
+            envanter["cross_risk_5"] = self._results["cross_risk_5"]
+        sayac: Dict[str, int] = {}
+        for v in envanter.values():
+            sayac[v["durum"]] = sayac.get(v["durum"], 0) + 1
+        return {"liste": envanter, "durum_sayisi": sayac}

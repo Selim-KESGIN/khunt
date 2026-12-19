@@ -1,0 +1,257 @@
+# =============================================================================
+# rules_schema.yaml — standards_checker kural kaydı (A2 düzeltmesi, 22 Eki 2026)
+#
+# standards_checker.py _load_rules_schema() bu dosyayı okur:
+#   - eksikse: kurallar built-in fallback'le çalışır, "Taranan kural: 0" gösterilir
+#   - varsa:  isim/severity/kaynak zenginleşir, "Taranan kural: N" sayılır
+#
+# Kural seti kaynağı: standards_checker.py dosya başlığı (1-25 satır) +
+# /home/gm/_test_only/README.txt §11.2 (CODING-001→014).
+# =============================================================================
+
+rules:
+  # ---------------------------------------------------------------- AI Coding
+  - id: CODING-001
+    name: Kod eksiltme
+    severity: WARN
+    source_doc: ai-coding-standards.md
+    source_section: Kod eksiltme
+    description: Manuel kod eksiltme/özetleme izi (orijinal kodun silinip kısaltılması)
+    check: manual
+    automatable: false
+    params: {}
+  - id: CODING-002
+    name: Magic number
+    severity: WARN
+    source_doc: ai-coding-standards.md
+    source_section: Magic number
+    description: Anlamsız sabit sayısal değer; adlandırılmış sabit kullanılmalı
+    check: ast
+    automatable: true
+    params: {min_value: 2, ignore: [0, 1]}
+  - id: CODING-003
+    name: Docstring eksik
+    severity: WARN
+    source_doc: ai-coding-standards.md
+    source_section: Docstring
+    description: Public fonksiyon/sınıfta docstring yok
+    check: ast
+    automatable: true
+    params: {}
+  - id: CODING-004
+    name: Type hint eksik
+    severity: WARN
+    source_doc: ai-coding-standards.md
+    source_section: Type hint
+    description: Parametre/dönüş tip belirtimi eksik
+    check: ast
+    automatable: true
+    params: {}
+  - id: CODING-005
+    name: Circular import
+    severity: FAIL
+    source_doc: ai-coding-standards.md
+    source_section: Import
+    description: Modüller arası daire import; lazy import veya ortak arayüz önerilir
+    check: graph
+    automatable: true
+    params: {}
+  - id: CODING-006
+    name: Placeholder kod
+    severity: WARN
+    source_doc: ai-coding-standards.md
+    source_section: Placeholder
+    description: pass / ... / NotImplementedError / TODO-FIXME kalıntıları
+    check: regex
+    automatable: true
+    params: {}
+  - id: CODING-007
+    name: CC aşımı
+    severity: WARN
+    source_doc: ai-coding-standards.md
+    source_section: Complexity
+    description: Cyclomatic complexity eşiği aşıldı
+    check: ast
+    automatable: true
+    params: {threshold: 15, warn: 8}
+  - id: CODING-008
+    name: Fonksiyon uzunluğu
+    severity: WARN
+    source_doc: ai-coding-standards.md
+    source_section: Uzunluk
+    description: Fonksiyon satır sayısı eşiği aşıldı
+    check: ast
+    automatable: true
+    params: {threshold: 80, error: 200}
+  - id: CODING-009
+    name: Parametre sayısı
+    severity: INFO
+    source_doc: ai-coding-standards.md
+    source_section: Parametre
+    description: Parametre sayısı eşiği aşıldı; dataclass/obje önerilir
+    check: ast
+    automatable: true
+    params: {threshold: 7}
+  - id: CODING-010
+    name: Nesting depth
+    severity: WARN
+    source_doc: ai-coding-standards.md
+    source_section: Nesting
+    description: İç içe blok derinliği eşiği aşıldı
+    check: ast
+    automatable: true
+    params: {threshold: 5}
+  - id: CODING-011
+    name: Dosya uzunluğu
+    severity: WARN
+    source_doc: ai-coding-standards.md
+    source_section: Dosya uzunluğu
+    description: Dosya satır sayısı eşiği aşıldı
+    check: file
+    automatable: true
+    params: {threshold: 1000, error: 2000}
+  - id: CODING-012
+    name: Çıplak except
+    severity: FAIL
+    source_doc: ai-coding-standards.md
+    source_section: Exception
+    description: 'except: SystemExit/KeyboardInterrupt dahil her şeyi yutar (CWE-396)'
+    check: ast
+    automatable: true
+    params: {}
+  - id: CODING-013
+    name: time.sleep async
+    severity: WARN
+    source_doc: ai-coding-standards.md
+    source_section: Async
+    description: Senkron sleep async fonksiyonda; asyncio.sleep önerilir (CWE-401)
+    check: ast
+    automatable: true
+    params: {}
+  - id: CODING-014
+    name: Docstring bölüm
+    severity: WARN
+    source_doc: ai-coding-standards.md
+    source_section: Docstring bölümleri
+    description: Docstring'de Args/Returns bölüm eksik
+    check: ast
+    automatable: true
+    params: {}
+
+  # ---------------------------------------------------------------- Test
+  - id: TEST-001
+    name: Test yazılmamış
+    severity: WARN
+    source_doc: test_standards.md
+    source_section: Kapsam
+    description: Public fonksiyon için test yok
+    check: file
+    automatable: true
+    params: {}
+  - id: TEST-002
+    name: Test isimlendirme
+    severity: INFO
+    source_doc: test_standards.md
+    source_section: İsimlendirme
+    description: Test dosya/fonksiyon adı test_ ön eki kurallına uymuyor
+    check: regex
+    automatable: true
+    params: {}
+  - id: TEST-003
+    name: AAA pattern
+    severity: INFO
+    source_doc: test_standards.md
+    source_section: AAA
+    description: Arrange-Act-Assert düzeni izlenmemiş
+    check: manual
+    automatable: false
+    params: {}
+  - id: TEST-004
+    name: Modül eşleşmesi
+    severity: WARN
+    source_doc: test_standards.md
+    source_section: Modül
+    description: test_X, X modülüyle eşleşmiyor
+    check: file
+    automatable: true
+    params: {}
+
+  # ---------------------------------------------------------------- Security
+  - id: SEC-001
+    name: PII sızıntı
+    severity: FAIL
+    source_doc: security
+    source_section: PII
+    description: Kişisel veri (TCNo, e-posta, telefon) kod/şablon içinde
+    check: regex
+    automatable: true
+    params: {}
+  - id: SEC-002
+    name: Injection risk
+    severity: FAIL
+    source_doc: security
+    source_section: Injection
+    description: Kullanıcı girdisi SQL/şablon/komuta doğrudan ekleniyor (CWE-89/77)
+    check: ast
+    automatable: true
+    params: {}
+  - id: SEC-003
+    name: Hardcoded secret
+    severity: FAIL
+    source_doc: security
+    source_section: Secret
+    description: Parola/API anahtarı/token kod içinde (CWE-798)
+    check: regex
+    automatable: true
+    params: {}
+
+  # ---------------------------------------------------------------- Review
+  - id: REVIEW-001
+    name: Config attr
+    severity: WARN
+    source_doc: code-review-protocol.md
+    source_section: Config
+    description: Konfigürasyon değeri sabit; config/param üzerinden gelmeli
+    check: ast
+    automatable: true
+    params: {}
+  - id: REVIEW-002
+    name: Metod imza
+    severity: WARN
+    source_doc: code-review-protocol.md
+    source_section: İmza
+    description: Public imza değişimi geriye uyumsuzluk riski taşıyor
+    check: manual
+    automatable: false
+    params: {}
+
+  # ---------------------------------------------------------------- Deviation
+  - id: DEVIATION-001
+    name: Onaysız ihlal
+    severity: WARN
+    source_doc: ""
+    source_section: Deviation process
+    description: Standart sapması onay/kayıt olmaksızın uygulanmış
+    check: manual
+    automatable: false
+    params: {}
+  - id: DEVIATION-002
+    name: Eksik format
+    severity: INFO
+    source_doc: ""
+    source_section: Deviation process
+    description: Deviation kaydı eksik formatlı
+    check: manual
+    automatable: false
+    params: {}
+
+# Skorlama ağırlıkları (_load_scoring_schema; eksikse aynı değerler kodda)
+scoring:
+  fail_deduction: 8
+  warn_deduction: 3
+  info_deduction: 1
+  grade_thresholds:
+    A: 90
+    B: 80
+    C: 65
+    D: 50

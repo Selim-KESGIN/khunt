@@ -1,0 +1,80 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "code-rag-pro"
+version = "9.1.0"
+description = "AI-powered code intelligence platform with hybrid search (BM25 + FAISS)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+
+dependencies = [
+    "fastapi>=0.100",
+    "uvicorn>=0.30",
+    "rich>=13.0",
+    "pydantic>=2.0",
+    "numpy>=1.24",
+    "faiss-cpu>=1.7",
+    "sentence-transformers>=2.7",
+    "gitpython>=3.1",
+    "jinja2>=3.1",
+    "reportlab>=4.0",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+    "openai>=1.0",
+    "filelock>=3.13",
+    "watchdog>=3.0",
+    "redis>=5.0",
+    "httpx>=0.25",
+    "PyJWT>=2.8",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "black>=24.0",
+    "isort>=5.13",
+    "flake8>=7.0",
+    "mypy>=1.10",
+    "pre-commit>=3.6",
+]
+gpu = [
+    "faiss-gpu>=1.7",
+]
+
+[project.scripts]
+code-rag = "cli:main"
+
+[tool.setuptools.packages.find]
+include = ["cli*"]
+
+[tool.setuptools]
+py-modules = ["advisor", "ai_interpreter", "analyzer_context", "api_auth", "architect", "autodoc", "benchmark", "bm25_index", "bug_scanner", "cfg_analyzer", "cli", "clone_detector", "code_parser", "config", "custom_rule_engine", "dashboard", "dataflow", "depgraph", "domain_plugin", "embedder", "exceptions", "feature_analyzer", "git_intel", "hybrid_searcher", "impact", "indexer", "insights", "legal_analyzer", "llm_client", "logging_config", "metadata_schema", "metrics", "output_formatter", "owasp_scanner", "patterns", "pdf_report", "perf_optimizer", "predictor", "professional_report", "profiles", "project_manager", "prompt_engine", "query_history", "rag_engine", "ranker", "refactor", "repl", "report", "resource_analyzer", "retriever", "reviewer", "rule_chain", "self_consistency", "self_perfect", "server", "services", "smart_risk", "standards_checker", "testgen", "tracing", "validator", "vector_store", "watch", "web_routes", "xref"]
+
+[tool.black]
+line-length = 120
+target-version = ["py310", "py311", "py312"]
+
+[tool.isort]
+profile = "black"
+line_length = 120
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+warn_unused_ignores = true
+ignore_missing_imports = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+pythonpath = ["."]

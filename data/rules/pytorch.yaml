@@ -1,0 +1,28 @@
+# kscan PyTorch kural paketi
+#
+# PyTorch/torchao kodunda sık görülen, çalışma-anında patlayan desenler.
+# Kural ekleme = bu dosyaya kural ekleme (kod degisikligi GEREKMEZ;
+# full-scan 'custom_rules' analizoru ./data/rules/ kitapligini otomatik alir).
+
+rules:
+  # index'siz torch.device("cuda"): torch 2.13+ 'cuda.set_device()' ValueError
+  # verir (index veya integer bekler). "cuda:0" kullanilmali.
+  - id: "TORCH-CUDA-NO-INDEX"
+    severity: "error"
+    type: "regex"
+    pattern: "torch\\.device\\(\\s*[\"']cuda[\"']\\s*\\)"
+    message: "index'siz torch.device(\"cuda\") — yeni torch'ta cuda.set_device() ValueError verir; \"cuda:0\" kullan"
+    fix: "dev = torch.device(\"cuda:0\")"
+    cwe: "CWE-697"
+    file_filter: "*.py"
+
+  # FP8 (torchao) convert sessizce bos kalabilir (mimari/sozlesme uymasi);
+  # kod bf16 fallback'e devam ederse bellek ~2x olur -> step-0 OOM.
+  # Convert sonrasi n_fp8 dogrulanmeli VE fallback'in VRAM'e sigacagi kontrol edilmeli.
+  - id: "TORCH-FP8-SILENT-FALLBACK"
+    severity: "warning"
+    type: "keyword"
+    pattern: "convert_to_float8_training"
+    message: "FP8 convert sonrasi: n_fp8 > 0 dogrula VE bf16 fallback'in VRAM'e sigacigindan emin ol (yoksa step-0 OOM). fp8_ok=False ise fail-fast veya bütce kontrolu — sessizce devam etme."
+    fix: "if n_fp8 < esik: raise/SystemExit, ya da bf16 bütçesini once dogrula."
+    file_filter: "*.py"

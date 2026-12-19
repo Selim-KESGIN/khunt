@@ -1,0 +1,18 @@
+[
+  {
+    "timestamp": "2026-10-23T07:33:41.050891",
+    "project": "/home/gm/_krag-v3/tools/sonar",
+    "scores": {
+      "overall": 65.8,
+      "code_quality": 94.6,
+      "bugs_found": 103,
+      "avg_complexity": 2.6,
+      "tech_debt_hours": 91.5
+    },
+    "meta": {
+      "files": 336,
+      "functions": 2335,
+      "chunks": 2776
+    }
+  }
+]

@@ -1,0 +1,97 @@
+# kscan starter kural paketi (E6 — YAML kural kitapligi)
+#
+# Kural formati:
+#   id:            kural kimligi (SARIF ruleId: kscan.<id>)
+#   severity:      error | warning | info
+#   type:          regex | keyword | ast_pattern | composite
+#   pattern:       regex deseni / "kelime1,kelime2" / AST node adi / (composite: alt kurallar)
+#   message:       bulgu mesaji
+#   fix:           duzeltme onerisi (opsiyonel)
+#   cwe:           CWE etiketi (opsiyonel)
+#   file_filter:   glob (varsayilan *; ornek *.py)
+#   max_matches:   dosya basina ust sinir (0 = sinirsiz)
+#   enabled:       true | false
+#   sub_rules:     composite icin alt kurallar (ayni format)
+#   logic:         composite mantigi: AND | OR
+#
+# Kural ekleme = bu dosyaya (veya ayni dizine yeni dosyaya) kural ekleme.
+# Kod degisikligi GEREKMEZ — full-scan 'custom_rules' analizoru otomatik alir.
+
+rules:
+  - id: "STARTER-RAW-SQL-FSTRING"
+    severity: "error"
+    type: "regex"
+    pattern: "execute\\(\\s*f[\"']"
+    message: "SQL f-string — parametrik sorgu kullan (SQL injection riski)"
+    fix: "cursor.execute('... %s', (param,)) seklinde parametrik sorgu yaz"
+    cwe: "CWE-89"
+    file_filter: "*.py"
+
+  - id: "STARTER-EVAL-USE"
+    severity: "error"
+    type: "regex"
+    pattern: "(?<!\\.)\\beval\\(|(?<!\\.)\\bexec\\("
+    message: "eval()/exec() — dinamik kod calistirma (guvenlik riski)"
+    fix: "Guvensiz girdi icin ast.literal_eval veya buyukluk tablosu kullan"
+    cwe: "CWE-95"
+    file_filter: "*.py"
+
+  - id: "STARTER-UNSAFE-PICKLE"
+    severity: "warning"
+    type: "regex"
+    pattern: "pickle\\.loads?\\(|pickle\\.Unpickler\\("
+    message: "pickle serilestirme — guvensiz kaynaktan deserialize riski"
+    fix: "Guvensiz veri icin JSON ya da imzali format kullan"
+    cwe: "CWE-502"
+    file_filter: "*.py"
+
+  - id: "STARTER-EXC-PASS"
+    severity: "warning"
+    type: "regex"
+    pattern: "except[^:]*:\\s*(?:#.*)?\\s*pass"
+    message: "Silinistilan istisna (except: pass) — hata kaydedilmeli"
+    fix: "En azindan logger.exception() ile logla; gerekirse dar except kullan"
+    file_filter: "*.py"
+    max_matches: 30
+
+  - id: "STARTER-MUTABLE-DEFAULT"
+    severity: "warning"
+    type: "regex"
+    pattern: "def\\s+\\w+\\([^)]*=\\s*(\\[|\\{|set\\()"
+    message: "Degisken (mutable) fonksiyon varsayilan degeri"
+    fix: "Varsayilani None yap, fonksiyon icinde olustur: def f(x=None): x = x or []"
+    file_filter: "*.py"
+
+  - id: "STARTER-HARDCODED-ENDPOINT"
+    severity: "info"
+    type: "keyword"
+    pattern: "localhost,127.0.0.1"
+    message: "Sert kodlanmis yerel uc (localhost/127.0.0.1) — ayar dosyasindan okunabilir"
+    file_filter: "*.py"
+    max_matches: 10
+
+  - id: "STARTER-GLOBAL-STATE"
+    severity: "info"
+    type: "ast_pattern"
+    pattern: "Global"
+    message: "global beyani — modul duzeyi durum degisikligi (test edilebilirlik)"
+    file_filter: "*.py"
+    max_matches: 20
+
+  - id: "STARTER-RETRY-NO-BACKOFF"
+    severity: "info"
+    type: "composite"
+    logic: "AND"
+    message: "Retry mantigi sabit bekleyisle — ustel backoff onerilir"
+    fix: "Hesaplanmis gecikme (base * 2^deneme) + jitter kullan"
+    sub_rules:
+      - id: "SUB-RETRY-KEYWORD"
+        severity: "info"
+        type: "keyword"
+        pattern: "retry,backoff"
+        file_filter: "*.py"
+      - id: "SUB-FIXED-SLEEP"
+        severity: "info"
+        type: "regex"
+        pattern: "time\\.sleep\\(\\s*[0-9]+\\s*\\)"
+        file_filter: "*.py"
