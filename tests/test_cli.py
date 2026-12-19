@@ -15,12 +15,12 @@ import pytest
 
 KOK = Path(__file__).resolve().parent.parent
 PY = sys.executable
-KSCAN = [PY, str(KOK / "kscan_cli.py")]
+KHUNT = [PY, str(KOK / "khunt_cli.py")]
 
 
 def _run(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [*KSCAN, *args], capture_output=True, text=True, timeout=120, cwd=KOK
+        [*KHUNT, *args], capture_output=True, text=True, timeout=120, cwd=KOK
     )
 
 
@@ -45,7 +45,7 @@ def test_every_command_help_is_clean(command: str):
 def test_version_flag():
     result = _run("--version")
     assert result.returncode == 0
-    assert "kscan" in result.stdout
+    assert "khunt" in result.stdout
 
 
 def test_bugs_rejects_path_argument():

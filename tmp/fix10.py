@@ -33,7 +33,7 @@ DUSCELTME: dict[str, str] = {
 
 def main() -> int:
     degisen = 0
-    for dosya in sorted((KOK / "kscan").rglob("*.py")):
+    for dosya in sorted((KOK / "khunt").rglob("*.py")):
         if "__pycache__" in str(dosya):
             continue
         satirlar = dosya.read_text(encoding="utf-8").splitlines(keepends=True)

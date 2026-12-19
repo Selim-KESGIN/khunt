@@ -1,4 +1,4 @@
-"""Ornek proje — kscan'in bulmasi icin kasitli kusurlar icerir.
+"""Ornek proje — khunt'in bulmasi icin kasitli kusurlar icerir.
 
 - Mutable default argument
 - Bare except

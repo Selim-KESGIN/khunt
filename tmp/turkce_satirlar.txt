@@ -118,7 +118,7 @@ explanation="Public fonksiyonlarda docstring, kodun anlasilmasini ve IDE desteğ
 f"Adlandırılmış bir sabit tanımlayın (örn: MAX_RETRIES = {val})",
 Faz 2 — Cross-risk (5 analizör; en riskli top-N fonksiyon):
 Faz 3 — Hedef bazlı (hedefler Faz 2 top-N'den OTOMATİK alınır):
-Faz 4 — LLM katmanı (yalnızca KSCAN_LLM=1): ai_interpreter
+Faz 4 — LLM katmanı (yalnızca KHUNT_LLM=1): ai_interpreter
 f"Bir önceki denemeniz testleri kirdi ve şu hata oluştu:\n"
 f"cfg.{attr_name} — config.py'de tanımlı değil",
 f"Detaylı İhlal Listesi (toplam {len(violations)})"

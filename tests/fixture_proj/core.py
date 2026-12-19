@@ -1,4 +1,4 @@
-"""Fixture modulu: kscan smoke testi icin kucuk, kararli bir proje parcası."""
+"""Fixture modulu: khunt smoke testi icin kucuk, kararli bir proje parcası."""
 
 
 def hello(name: str) -> str:

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>kscan — code intelligence without an LLM</title>
+<title>khunt — code intelligence without an LLM</title>
 <style>
   :root{
     --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3;
@@ -48,7 +48,7 @@
 <div class="wrap">
 
 <header>
-  <div class="logo">kscan<span> ▱▱▱</span></div>
+  <div class="logo">khunt<span> ▱▱▱</span></div>
   <p class="tag">Code intelligence without an LLM — deterministic scanning of a Python codebase.</p>
   <p class="lang">🇬🇧 English · <a href="index.tr.html">🇹🇷 Türkçe</a></p>
   <div class="stats">
@@ -63,9 +63,9 @@
   <h2>What is it?</h2>
   <p>Code-quality tools usually come in one of two flavors: either LLM-free and shallow
   (pattern matching), or LLM-powered but expensive, slow and <b>different on every
-  run</b>. <b>kscan</b> separates the two: 26 deterministic analyzers work on the AST and
+  run</b>. <b>khunt</b> separates the two: 26 deterministic analyzers work on the AST and
   data flow — <b>same code, same findings</b> — and the large language model joins only
-  when you ask, behind a single flag (<code>KSCAN_LLM=1</code>), for semantic work.</p>
+  when you ask, behind a single flag (<code>KHUNT_LLM=1</code>), for semantic work.</p>
   <p>A 339-file project is indexed in <b>0.7 seconds</b>; when the code is unchanged, a
   full 26-analyzer scan takes <b>0.5 seconds</b>. Feed SARIF 2.1.0 to CI; see only new
   findings against a baseline. With the LLM off, <b>your data never leaves the
@@ -80,7 +80,7 @@
 
 <section>
   <h2>Specs</h2>
-  <p><b>62 commands · 26 analyzers · 87 rules · 4 output formats.</b> All documented in <code>kscan --help</code>.</p>
+  <p><b>62 commands · 26 analyzers · 87 rules · 4 output formats.</b> All documented in <code>khunt --help</code>.</p>
   <details open><summary>Commands (62, categorized)</summary>
     <ul>
       <li><b>Index &amp; search:</b> index · stats · search · files · status · history · projects · profiles</li>
@@ -110,31 +110,31 @@
 
 <section>
   <h2>Quick start</h2>
-  <pre>kscan index /abs/project          # build index (0.7 s)
-kscan bugs                        # bug summary (whole project)
-kscan full-scan /abs/project      # 26 analyzers, parallel (9-16 s)
-kscan search "retry logic"        # BM25 search
-kscan rules --list                # rule library
-kscan status                      # system status</pre>
+  <pre>khunt index /abs/project          # build index (0.7 s)
+khunt bugs                        # bug summary (whole project)
+khunt full-scan /abs/project      # 26 analyzers, parallel (9-16 s)
+khunt search "retry logic"        # BM25 search
+khunt rules --list                # rule library
+khunt status                      # system status</pre>
   <p>Target paths are absolute. Unless the code changed, the second scan takes <b>0.5 s</b> (content-hash cache).</p>
 </section>
 
 <section>
   <h2>CI / IDE integration</h2>
-  <pre>kscan full-scan /abs/project --sarif           # SARIF 2.1.0 → GitHub Code Scanning
-kscan full-scan /abs/project --save-baseline   # store a reference
-kscan full-scan /abs/project --baseline        # only NEW findings
-kscan full-scan /abs/project --strictness 8    # confidence 8-9 only
-kscan full-scan /abs/project --base HEAD~1     # diff mode: changed .py only</pre>
+  <pre>khunt full-scan /abs/project --sarif           # SARIF 2.1.0 → GitHub Code Scanning
+khunt full-scan /abs/project --save-baseline   # store a reference
+khunt full-scan /abs/project --baseline        # only NEW findings
+khunt full-scan /abs/project --strictness 8    # confidence 8-9 only
+khunt full-scan /abs/project --base HEAD~1     # diff mode: changed .py only</pre>
 </section>
 
 <section>
   <h2>LLM policy</h2>
   <div class="note">The LLM is <b>off</b> by default. Scanning is LLM-free, fast and deterministic;
-  the LLM is used only on request (<code>KSCAN_LLM=1</code>) and only for semantic tasks.
+  the LLM is used only on request (<code>KHUNT_LLM=1</code>) and only for semantic tasks.
   With the LLM off, your data never leaves the machine.</div>
-  <pre>KSCAN_LLM=1 kscan ask "where is error handling?"   # RAG question
-KSCAN_LLM=1 kscan files "retry logic"              # natural-language file ranking</pre>
+  <pre>KHUNT_LLM=1 khunt ask "where is error handling?"   # RAG question
+KHUNT_LLM=1 khunt files "retry logic"              # natural-language file ranking</pre>
   <p>Server address comes from <code>LLM_BASE_URL</code> (default <code>http://localhost:8080/v1</code>).</p>
 </section>
 

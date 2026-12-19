@@ -1,10 +1,10 @@
-"""i18n guard: kscan/ source must stay English (release requirement, 19 Ara).
+"""i18n guard: khunt/ source must stay English (release requirement, 19 Ara).
 
 Fails if any distinctive Turkish token appears in the shipped source.
 Legal-citation regexes (Kanun, Yargitay, Teblig, KHK ...) are functional
 data patterns: a line containing a raw-string regex marker (r" / r') is
 whitelisted.  This file's own token list is Turkish on purpose; the guard
-only scans kscan/ (not tests/).
+only scans khunt/ (not tests/).
 
     /home/gm/_python_313_venv/bin/python -m pytest tests/test_i18n.py -q
 """
@@ -13,7 +13,7 @@ import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
-KAYNAK = KOK / "kscan"
+KAYNAK = KOK / "khunt"
 
 # Distinctive Turkish stems.  Each entry matches itself plus the regular
 # Turkish suffix set (vowel-harmony is ignored on purpose — overmatching
@@ -76,7 +76,7 @@ def _raw_regex_satiri(satir: str) -> bool:
 
 
 def test_source_is_english():
-    """kscan/ sources must not contain distinctive Turkish words."""
+    """khunt/ sources must not contain distinctive Turkish words."""
     ihlaller = []
     for dosya in sorted(KAYNAK.rglob("*.py")):
         if "__pycache__" in str(dosya):

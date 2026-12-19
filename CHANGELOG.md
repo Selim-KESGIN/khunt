@@ -1,13 +1,13 @@
-# Changelog — kscan
+# Changelog — khunt
 
 Format: Keep a Changelog · Versioning: SemVer
 
 ## [2.0.0] — 2026-12-19
 
 ### Changed
-- **Name:** `sonar` → **`kscan`** (project, folder, launcher, SARIF rule-ID prefix
-  `kscan.*`, `KSCAN_LLM`); every `sonar` trace removed from code and docs.
-- **Standalone repository:** `/home/gm/_kscan` — history carried over from krag-v3 via
+- **Name:** `sonar` → **`khunt`** (project, folder, launcher, SARIF rule-ID prefix
+  `khunt.*`, `KHUNT_LLM`); every `sonar` trace removed from code and docs.
+- **Standalone repository:** `/home/gm/_khunt` — history carried over from krag-v3 via
   `git filter-branch` (no commit lost).
 - **License:** MIT, © 2026 Selim Keskin.
 - README rewritten: intro, Specs (62 commands / 26 analyzers / 87 rules), profiles,
@@ -16,11 +16,11 @@ Format: Keep a Changelog · Versioning: SemVer
 - `docs/index.html` landing page (no external dependencies).
 
 ### Fixed
-- `--version` flag (`__version__` existed but was not wired to the CLI) → `kscan 2.0.0`.
+- `--version` flag (`__version__` existed but was not wired to the CLI) → `khunt 2.0.0`.
 - Dead `--config` flag made functional: loads a `KEY=VALUE` env file.
 - Exit codes: `bugs` rejects a path argument and `full-scan` rejects a missing path →
   **exit 2** (previously a silent 0 — misleading for CI).
-- `self_perfect` backup directory made portable via `KSCAN_BACKUP_DIR`.
+- `self_perfect` backup directory made portable via `KHUNT_BACKUP_DIR`.
 
 ## [1.x] — 2026-10-22 / 10-24 (sonar era, summary)
 
@@ -33,4 +33,4 @@ Format: Keep a Changelog · Versioning: SemVer
   embedder BGE-M3 (local HF cache).
 - Fixes: `bug-scan --file` value was ignored; `xref` ran in Phase 1 and returned 0
   results; owasp reported "0 findings" as a failure; metadata nondeterminism resolved
-  via `sorted`. Details: `docs/kscan_fix_history.md`.
+  via `sorted`. Details: `docs/khunt_fix_history.md`.

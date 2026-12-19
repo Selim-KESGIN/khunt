@@ -1,4 +1,4 @@
-# kscan — dogrudan bagimliliklar
+# khunt — dogrudan bagimliliklar
 # Dogrulanmis surumler: /home/gm/_python_313_venv (Python 3.13.14, uv kilitli, 23-10-2026)
 faiss-cpu==1.14.3
 numpy==2.4.6

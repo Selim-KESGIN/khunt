@@ -230,7 +230,7 @@ digest.update(dosya.read_bytes())
 # Docstring taslagi olustur
 """Docstring ve cok satirli string'leri temizle, sadece kodu birak."""
 """Dogal dilde dosya siralamasi — "bu soruyla ilgili dosyalar hangileri?"
-'Dogal dil siralama icin: KSCAN_LLM=1 kscan files "soru"'
+'Dogal dil siralama icin: KHUNT_LLM=1 khunt files "soru"'
 - domain_plugin: analizor degil, analizorler icin framework; rapor'da not.
 Doner: {yeni: [...], duzeltildi: [...], degisim_yok: int, ozet: str}
 - Dosya agirligi (hangi dosyalar daha cok ise yariyor)
@@ -326,7 +326,7 @@ f"[dim]{ist.get('chunk', 0)} chunk / {ist.get('toplam_dosya', 0)} dosya | "
 f"{d['skor']:.3f}",
 # Feature pattern'leri: dizin/dosya adindaki anahtar kelimeler → feature adi
 # Feature Toggle: sadece TEST/benchmark ortaminda aktif
-f"Hedef dosya metadata'da bulunamadi: {args.file} " "(once 'kscan index <proje>' calistirin)"
+f"Hedef dosya metadata'da bulunamadi: {args.file} " "(once 'khunt index <proje>' calistirin)"
 - file_doc(path)         → Dosya dokumani (tum fonksiyonlar)
 file_imports: Dosyanin import satirlari (eksik import kontrolu icin).
 FileNotFoundError: Dosya bulunamazsa.
@@ -383,7 +383,7 @@ fmt.print_error(f"Sablon bulunamadi: {args.show}")
 fmt.print_error(f"SARIF disari modul yuklenemedi: {e}")
 fmt.print_error(f"Sorgu #{args.query_id} bulunamadi")
 fmt.print_error(f"Sorgu #{args.replay} bulunamadi")
-fmt.print_error("Hedef fonksiyon adi olmali, yol degil; tum proje icin: kscan bugs")
+fmt.print_error("Hedef fonksiyon adi olmali, yol degil; tum proje icin: khunt bugs")
 fmt.print_error("Index bulunamadi! Once 'python cli.py index /path' calistirin.")
 fmt.print_error("Index bulunamadi! python cli.py index /path/to/project")
 fmt.print_error("Metadata bulunamadi.")
@@ -625,7 +625,7 @@ lines = [f"\n'{module_name}' — {len(importers)} referans, {len(by_file)} dosya
 "LLM acik; self_consistency hedef bazli 3x oylama — `self-consistency <hedef>` komutuyla"
 """LLM context window'a sigmasi icin raporu ozetle."""
 "LLM kapali + hedef bazli komut (3x LLM oylamasi) — `self-consistency <hedef>` ile"
-"LLM kapali (KSCAN_LLM=1 ile acilir); LLM'siz modda calistirilmiyor"
+"LLM kapali (KHUNT_LLM=1 ile acilir); LLM'siz modda calistirilmiyor"
 "[LLM KULLANILAMIYOR] vLLM sunucusu yanit vermiyor.\n"
 # LLM'siz/BM25-only modda bu normal durumdur; durum 'status' komutu gosterir.
 LLM'siz mod: BM25 vektor sayisindan bagimsiz yuklenir (0 vektor + N dokuman
@@ -861,7 +861,7 @@ rss_mb: float  # Python surec RSS (MB)
 RTX 5090'da: GPU FAISS ~10x daha hizli arama.
 rule_chain (fonksiyon), trend (fonksiyon), smart_risk (fonksiyon)
 "rule_chain: kural dosyasi yok (rules_chain.yaml); `chain` komutuyla hedef bazli calistirilabilir"
-"ruleId": f"kscan.{kural}",
+"ruleId": f"khunt.{kural}",
 {rule, severity, location: "dosya:satir", message, fix?, cwe?}
 Runtime Resource Behavior Analyzer — Yeni Modul.
 Sabah brifingi gibi: "Iste bugun bilmeniz gerekenler."

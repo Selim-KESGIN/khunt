@@ -648,7 +648,7 @@ def cmd_fullscan(args: argparse.Namespace) -> int:
 
         from full_scan import FullScanSuite
 
-        llm_acik = os.environ.get("KSCAN_LLM") == "1"
+        llm_acik = os.environ.get("KHUNT_LLM") == "1"
         use_cache = not bool(getattr(args, "no_cache", False))
 
         # E4: diff/merge-review modu — yalniz degisen .py dosyalarini tara
@@ -666,7 +666,7 @@ def cmd_fullscan(args: argparse.Namespace) -> int:
             else:
                 meta_ana = Path("./data/code_metadata.json")
                 if not meta_ana.exists():
-                    fmt.print_error("Diff modu: metadata none — once `kscan index <proje>` run")
+                    fmt.print_error("Diff modu: metadata none — once `khunt index <proje>` run")
                     return 1
                 meta_listesi = _json.loads(meta_ana.read_text(encoding="utf-8"))
                 kume = set(diff_dosyalar)

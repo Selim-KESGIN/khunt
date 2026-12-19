@@ -130,7 +130,7 @@ class FileRanker:
         if self._meta_loaded:
             return
         if not self.meta_path.exists():
-            raise FileNotFoundError(f"Metadata none: {self.meta_path} (once `kscan index <proje>` run)")
+            raise FileNotFoundError(f"Metadata none: {self.meta_path} (once `khunt index <proje>` run)")
         veri = json.loads(self.meta_path.read_text(encoding="utf-8"))
         if not isinstance(veri, list):
             raise ValueError(f"Metadata beklenen tip list, bulunan: {type(veri).__name__}")

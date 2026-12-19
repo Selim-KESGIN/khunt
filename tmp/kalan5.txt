@@ -1,66 +1,66 @@
-kscan/legal_analyzer.py:225|"Veri processing sureclerinin KVKK/GDPR uyumlu oldugundan emin olun. "
-kscan/legal_analyzer.py:256|f"{pii_count} PII sorunu ({pii_errors} kritik). "
-kscan/llm_client.py:84|logger.info("LLM_DISABLED=1 — LLM askiya alindi")
-kscan/llm_client.py:208|"""Kullanici sorgusunu prompt injection ve tehlikeli kod kaliplarindan arindirir."""
-kscan/llm_client.py:325|# Content bossa, reasoning'i answer olarak kullan
-kscan/llm_client.py:358|# Fazla uzunsa kisalt
-kscan/metrics.py:64|# HELP ve TYPE aciklamalari
-kscan/output_formatter.py:217|"""Sistem durumunu yazdir."""
-kscan/owasp_scanner.py:3|Guvenlik aciklarini OWASP kategorilerine gore siniflandirir,
-kscan/owasp_scanner.py:61|"description": "Kimlik dogrulama ve oturum yonetimi hatalari",
-kscan/owasp_scanner.py:144|"""CVSS skorundan severity belirle."""
-kscan/perf_optimizer.py:37|Same function tekrar analizini onler.
-kscan/predictor.py:165|"""Risk skorunu seviyeye cevir."""
-kscan/project_manager.py:220|"""Active projenin skorunu dondur."""
-kscan/prompt_engine.py:47|"""Kullanici girdisini prompt injection'a karsi kontrol et.
-kscan/prompt_engine.py:53|Temizlenmis query (boyle a tehdit yoksa orijinal).
-kscan/prompt_engine.py:342|"""LLM yanitindan JSON cikarmaya calis (many asamali fallback)."""
-kscan/prompt_engine.py:372|- JSON parse edilebiliyor mu? (JSON bekleniyorsa)
-kscan/prompt_engine.py:410|"""Mevcut template isimlerini listele."""
-kscan/ranker.py:7|2. Sonuclardan birini "faydali" isaretler
-kscan/ranker.py:8|3. Sistem o chunk'in ozelliklerini ogrenir
-kscan/ranker.py:127|"""Sonuclari ogrenilmis agirliklarla again sirala.
-kscan/ranker.py:183|"""Metinden key kelimeleri cikar."""
-kscan/refactor.py:3|Reviewer tarafindan tespit edilen sorunlara karsi aksiyon alinabilir
-kscan/refactor.py:192|"""LLM yanitindan RefactorSuggestion listesi cikarir."""
-kscan/refactor.py:429|explanation="PEP8: function isimleri snake_case olmalidir.",
-kscan/refactor.py:505|"""Function imzasindan parametre isimlerini cikar."""
-kscan/repl.py:47|"""Kullanici sorgusunu prompt injection'a karsi kontrol eder."""
-kscan/report.py:4|Tek komutla tum analizleri combining kapsamli report.
-kscan/report.py:39|Tum analysis modullerini sirayla cagirir,
-kscan/report.py:61|"""Cache durumunun valid olup olmadigini kontrol eder."""
-kscan/report.py:143|# Digerleri senkron cagirilir (CPU-bound)
-kscan/resource_analyzer.py:83|Feature Toggle: RESOURCE_ANALYZER_ENABLED=true degilse sifir overhead.
-kscan/resource_analyzer.py:114|# Feature toggle: enabled degilse sifir overhead
-kscan/resource_analyzer.py:214|"""Anlik sistem durumunu save."""
-kscan/resource_analyzer.py:400|"Paralel islemeyi gozden gecirin. "
-kscan/reviewer.py:8|- Missing docstring (public fonksiyonlarda)
-kscan/reviewer.py:18|Esik Degerleri (Faz 2.2 — sektor benchmark: Google, Microsoft):
-kscan/reviewer.py:43|# Faz 2.2: Sektor benchmark esik degerleri (Google, Microsoft internal)
-kscan/rule_chain.py:50|# Built-in rule zincirleri
-kscan/sarif_export.py:1|"""SARIF 2.1.0 disari — full-scan raporunu standart forma cevirir.
-kscan/sarif_export.py:41|"""'/a/b.py:85' -> ('/a/b.py', 85); line yoksa 0."""
-kscan/sarif_export.py:66|# Proje kokundeki (file seviyesi olmayan) bulgularda relative URI empty kalir;
-kscan/scripts/scan_target.py:12|- OWASPScanner      (OWASP Top 10; BugScanner ciktilari uzerinde)
-kscan/scripts/scan_target.py:102|# OWASP: BugScanner ciktilari uzerinde (post-processor)
-kscan/self_consistency.py:103|"""LLM yanitindan kod blogunu cikar."""
-kscan/server.py:457|description="Uygulama health statusnu, LLM, Redis ve Tracing durumunu dondurur.",
-kscan/server.py:956|description="Self-perfect iyilestirme islemini arka planda baslatir.",
-kscan/server.py:1604|description="Domain plugin listesi ve durumlari.",
-kscan/server.py:1793|description="Active rule zincirini ve rule listesini dondurur.",
-kscan/smart_risk.py:50|"""Gecmis risk skorlarini yukle ve Bayesian prior hesapla."""
-kscan/strictness.py:64|properties.confidence eksikse finding korunur (old reports uyum).
-kscan/testgen.py:34|- Docstring'ten anlamli test isimleri
-kscan/testgen.py:269|"""Bagimliliklardan mock fixture suggestions."""
-kscan/validator.py:2|Refactoring Validator — LLM onerilerini dogrular.
-kscan/validator.py:26|"""LLM refaktoring onerilerini dogrulama motoru."""
-kscan/validator.py:44|"""Refaktoring onerisini tum kontrollerden gecir.
-kscan/validator.py:135|return True  # Error durumunda false positive verme
-kscan/validator.py:187|"""Suggested kodda missing import var mi? Orijinal kodda used isimleri referans al."""
-kscan/validator.py:194|# Orijinal kodda used tum isimleri topla (bunlar zaten import edilmis)
-kscan/validator.py:200|# Suggested kodda used new isimleri bul
-kscan/vector_store.py:115|"""Vektorleri ve metadata'lari add.
-kscan/vector_store.py:143|"""En yakin vektorleri ara.
-kscan/vector_store.py:179|# FAISS index (vector yoksa file yazilmasin: LLM'siz modda _index None kalir)
-kscan/xref.py:239|"""Same bagimliliklari paylasan similar functions bul.
-kscan/xref.py:318|"""A chunk'in ozetini cikar."""
+khunt/legal_analyzer.py:225|"Veri processing sureclerinin KVKK/GDPR uyumlu oldugundan emin olun. "
+khunt/legal_analyzer.py:256|f"{pii_count} PII sorunu ({pii_errors} kritik). "
+khunt/llm_client.py:84|logger.info("LLM_DISABLED=1 — LLM askiya alindi")
+khunt/llm_client.py:208|"""Kullanici sorgusunu prompt injection ve tehlikeli kod kaliplarindan arindirir."""
+khunt/llm_client.py:325|# Content bossa, reasoning'i answer olarak kullan
+khunt/llm_client.py:358|# Fazla uzunsa kisalt
+khunt/metrics.py:64|# HELP ve TYPE aciklamalari
+khunt/output_formatter.py:217|"""Sistem durumunu yazdir."""
+khunt/owasp_scanner.py:3|Guvenlik aciklarini OWASP kategorilerine gore siniflandirir,
+khunt/owasp_scanner.py:61|"description": "Kimlik dogrulama ve oturum yonetimi hatalari",
+khunt/owasp_scanner.py:144|"""CVSS skorundan severity belirle."""
+khunt/perf_optimizer.py:37|Same function tekrar analizini onler.
+khunt/predictor.py:165|"""Risk skorunu seviyeye cevir."""
+khunt/project_manager.py:220|"""Active projenin skorunu dondur."""
+khunt/prompt_engine.py:47|"""Kullanici girdisini prompt injection'a karsi kontrol et.
+khunt/prompt_engine.py:53|Temizlenmis query (boyle a tehdit yoksa orijinal).
+khunt/prompt_engine.py:342|"""LLM yanitindan JSON cikarmaya calis (many asamali fallback)."""
+khunt/prompt_engine.py:372|- JSON parse edilebiliyor mu? (JSON bekleniyorsa)
+khunt/prompt_engine.py:410|"""Mevcut template isimlerini listele."""
+khunt/ranker.py:7|2. Sonuclardan birini "faydali" isaretler
+khunt/ranker.py:8|3. Sistem o chunk'in ozelliklerini ogrenir
+khunt/ranker.py:127|"""Sonuclari ogrenilmis agirliklarla again sirala.
+khunt/ranker.py:183|"""Metinden key kelimeleri cikar."""
+khunt/refactor.py:3|Reviewer tarafindan tespit edilen sorunlara karsi aksiyon alinabilir
+khunt/refactor.py:192|"""LLM yanitindan RefactorSuggestion listesi cikarir."""
+khunt/refactor.py:429|explanation="PEP8: function isimleri snake_case olmalidir.",
+khunt/refactor.py:505|"""Function imzasindan parametre isimlerini cikar."""
+khunt/repl.py:47|"""Kullanici sorgusunu prompt injection'a karsi kontrol eder."""
+khunt/report.py:4|Tek komutla tum analizleri combining kapsamli report.
+khunt/report.py:39|Tum analysis modullerini sirayla cagirir,
+khunt/report.py:61|"""Cache durumunun valid olup olmadigini kontrol eder."""
+khunt/report.py:143|# Digerleri senkron cagirilir (CPU-bound)
+khunt/resource_analyzer.py:83|Feature Toggle: RESOURCE_ANALYZER_ENABLED=true degilse sifir overhead.
+khunt/resource_analyzer.py:114|# Feature toggle: enabled degilse sifir overhead
+khunt/resource_analyzer.py:214|"""Anlik sistem durumunu save."""
+khunt/resource_analyzer.py:400|"Paralel islemeyi gozden gecirin. "
+khunt/reviewer.py:8|- Missing docstring (public fonksiyonlarda)
+khunt/reviewer.py:18|Esik Degerleri (Faz 2.2 — sektor benchmark: Google, Microsoft):
+khunt/reviewer.py:43|# Faz 2.2: Sektor benchmark esik degerleri (Google, Microsoft internal)
+khunt/rule_chain.py:50|# Built-in rule zincirleri
+khunt/sarif_export.py:1|"""SARIF 2.1.0 disari — full-scan raporunu standart forma cevirir.
+khunt/sarif_export.py:41|"""'/a/b.py:85' -> ('/a/b.py', 85); line yoksa 0."""
+khunt/sarif_export.py:66|# Proje kokundeki (file seviyesi olmayan) bulgularda relative URI empty kalir;
+khunt/scripts/scan_target.py:12|- OWASPScanner      (OWASP Top 10; BugScanner ciktilari uzerinde)
+khunt/scripts/scan_target.py:102|# OWASP: BugScanner ciktilari uzerinde (post-processor)
+khunt/self_consistency.py:103|"""LLM yanitindan kod blogunu cikar."""
+khunt/server.py:457|description="Uygulama health statusnu, LLM, Redis ve Tracing durumunu dondurur.",
+khunt/server.py:956|description="Self-perfect iyilestirme islemini arka planda baslatir.",
+khunt/server.py:1604|description="Domain plugin listesi ve durumlari.",
+khunt/server.py:1793|description="Active rule zincirini ve rule listesini dondurur.",
+khunt/smart_risk.py:50|"""Gecmis risk skorlarini yukle ve Bayesian prior hesapla."""
+khunt/strictness.py:64|properties.confidence eksikse finding korunur (old reports uyum).
+khunt/testgen.py:34|- Docstring'ten anlamli test isimleri
+khunt/testgen.py:269|"""Bagimliliklardan mock fixture suggestions."""
+khunt/validator.py:2|Refactoring Validator — LLM onerilerini dogrular.
+khunt/validator.py:26|"""LLM refaktoring onerilerini dogrulama motoru."""
+khunt/validator.py:44|"""Refaktoring onerisini tum kontrollerden gecir.
+khunt/validator.py:135|return True  # Error durumunda false positive verme
+khunt/validator.py:187|"""Suggested kodda missing import var mi? Orijinal kodda used isimleri referans al."""
+khunt/validator.py:194|# Orijinal kodda used tum isimleri topla (bunlar zaten import edilmis)
+khunt/validator.py:200|# Suggested kodda used new isimleri bul
+khunt/vector_store.py:115|"""Vektorleri ve metadata'lari add.
+khunt/vector_store.py:143|"""En yakin vektorleri ara.
+khunt/vector_store.py:179|# FAISS index (vector yoksa file yazilmasin: LLM'siz modda _index None kalir)
+khunt/xref.py:239|"""Same bagimliliklari paylasan similar functions bul.
+khunt/xref.py:318|"""A chunk'in ozetini cikar."""

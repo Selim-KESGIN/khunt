@@ -47,20 +47,20 @@ _REGISTRARS = [
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="coderag",
-        description="Code-RAG Pro (kscan) — smart code analysis & RAG system",
+        description="Code-RAG Pro (khunt) — smart code analysis & RAG system",
     )
     parser.add_argument("--profile", default=None, help="Project profile")
     parser.add_argument("--config", default=None, help="Config file (env KEY=VALUE format)")
     parser.add_argument("--verbose", "-v", action="store_true")
     parser.add_argument("--quiet", "-q", action="store_true")
     try:
-        from cli import __version__ as _kscan_version
+        from cli import __version__ as _khunt_version
     except Exception:
-        _kscan_version = "2.0.0"
+        _khunt_version = "0.1.0"
     parser.add_argument(
         "--version",
         action="version",
-        version=f"kscan {_kscan_version}",
+        version=f"khunt {_khunt_version}",
     )
 
     subparsers = parser.add_subparsers(dest="command")

@@ -60,8 +60,8 @@ DUSCELTME: dict[str, str] = {
         "# write back to the report file (with the baseline section)",
     "# `target` function ADIDIR, path degil; yanlis in use sessiz 0 yerine":
         "# `target` is a function NAME, not a path; instead of a silent 0 on misuse",
-    'fmt.print_error("Target function name olmali, path degil; tum proje icin: kscan bugs")':
-        'fmt.print_error("target must be a function name, not a path; for the whole project: kscan bugs")',
+    'fmt.print_error("Target function name olmali, path degil; tum proje icin: khunt bugs")':
+        'fmt.print_error("target must be a function name, not a path; for the whole project: khunt bugs")',
     'fmt.print_error("Kod belirtilmedi (--file veya --code).")':
         'fmt.print_error("no code given (--file or --code).")',
 }
@@ -69,7 +69,7 @@ DUSCELTME: dict[str, str] = {
 
 def main() -> int:
     degisen = 0
-    for dosya in sorted((KOK / "kscan").rglob("*.py")):
+    for dosya in sorted((KOK / "khunt").rglob("*.py")):
         if "__pycache__" in str(dosya):
             continue
         satirlar = dosya.read_text(encoding="utf-8").splitlines(keepends=True)

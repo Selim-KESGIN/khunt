@@ -1,0 +1,2 @@
+[console_scripts]
+khunt = khunt.entry:main

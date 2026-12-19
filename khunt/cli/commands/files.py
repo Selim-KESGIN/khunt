@@ -25,7 +25,7 @@ def cmd_files(args: argparse.Namespace) -> int:
         if "suspended" in str(e):
             fmt.print_error(
                 "Embedder suspended: the LLM layer is closed (C1 default). "
-                'For natural-language ranking: KSCAN_LLM=1 kscan files "question"'
+                'For natural-language ranking: KHUNT_LLM=1 khunt files "question"'
             )
         else:
             fmt.print_error(f"Embedding yapilamadi: {e}")

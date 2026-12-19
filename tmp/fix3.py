@@ -12,8 +12,8 @@ DUSCELTME: dict[str, str] = {
         'fmt.print_error("no code given (--file or --code).")',
     'fmt.print_info(f"🔍 {args.plugin} plugin ile {len(chunks)} chunk analysis ediliyor...")':
         'fmt.print_info(f"🔍 analyzing {len(chunks)} chunks with the {args.plugin} plugin...")',
-    '\'Natural language ranking icin: KSCAN_LLM=1 kscan files "question"\'':
-        '\'For natural-language ranking: KSCAN_LLM=1 kscan files "question"\'',
+    '\'Natural language ranking icin: KHUNT_LLM=1 khunt files "question"\'':
+        '\'For natural-language ranking: KHUNT_LLM=1 khunt files "question"\'',
     'fmt.print_error("Eslesme bulunamadi (metadata empty veya --min esigi high olabilir).")':
         'fmt.print_error("no matches found (metadata may be empty or the --min threshold too high).")',
     'return f"\'{args.target}\' bulunamadi veya metadata yuklu degil."':
@@ -65,7 +65,7 @@ DUSCELTME: dict[str, str] = {
 
 def main() -> int:
     degisen = 0
-    for dosya in sorted((KOK / "kscan").rglob("*.py")):
+    for dosya in sorted((KOK / "khunt").rglob("*.py")):
         if "__pycache__" in str(dosya):
             continue
         satirlar = dosya.read_text(encoding="utf-8").splitlines(keepends=True)

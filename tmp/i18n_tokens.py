@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
-KAYNAK = KOK / "kscan"
+KAYNAK = KOK / "khunt"
 
 # Once deyimler (case-insensitive; bas harf korunur)
 DEYMLER = [

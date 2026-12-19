@@ -1,7 +1,7 @@
-# kscan starter kural paketi (E6 — YAML kural kitapligi)
+# khunt starter kural paketi (E6 — YAML kural kitapligi)
 #
 # Kural formati:
-#   id:            kural kimligi (SARIF ruleId: kscan.<id>)
+#   id:            kural kimligi (SARIF ruleId: khunt.<id>)
 #   severity:      error | warning | info
 #   type:          regex | keyword | ast_pattern | composite
 #   pattern:       regex deseni / "kelime1,kelime2" / AST node adi / (composite: alt kurallar)

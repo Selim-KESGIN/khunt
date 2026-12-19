@@ -1,4 +1,4 @@
-"""kscan package.
+"""khunt package.
 
 The internal modules were written as a flat tree and import each other by
 bare names (``from config import get_config``).  Rather than rewriting 137

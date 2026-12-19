@@ -1,10 +1,10 @@
 Metadata-Version: 2.4
-Name: kscan
+Name: khunt
 Version: 0.1.0
 Summary: LLM-free code intelligence for Python: 26 deterministic analyzers, BM25 search, SARIF/CI integration, YAML rule library
 Author: Selim Keskin
 License: MIT
-Project-URL: Homepage, https://github.com/Selim-KESGIN/kscan
+Project-URL: Homepage, https://github.com/Selim-KESGIN/khunt
 Keywords: static-analysis,code-quality,sarif,ci,cli,linter,rag
 Classifier: Development Status :: 4 - Beta
 Classifier: Environment :: Console
@@ -42,15 +42,15 @@ Requires-Dist: transformers>=4.40; extra == "embeddings"
 Requires-Dist: torch>=2.1; extra == "embeddings"
 Dynamic: license-file
 
-# kscan — code intelligence without an LLM
+# khunt — code intelligence without an LLM
 
 🇬🇧 English · 🇹🇷 [Türkçe](README.tr.md)
 
 **Intro.** Code-quality tools usually come in one of two flavors: either LLM-free and
 shallow (pattern matching), or LLM-powered but expensive, slow, and different on every
-run. kscan separates the two: 26 deterministic analyzers work on the AST and data flow
+run. khunt separates the two: 26 deterministic analyzers work on the AST and data flow
 — **same code, same findings** — and the large language model joins only when you ask,
-behind a single flag (`KSCAN_LLM=1`), for semantic work. A 339-file project is indexed
+behind a single flag (`KHUNT_LLM=1`), for semantic work. A 339-file project is indexed
 in 0.7 seconds; when the code is unchanged, a full 26-analyzer scan takes **0.5
 seconds**. Feed SARIF 2.1.0 to CI; see only new findings against a baseline.
 
@@ -61,24 +61,24 @@ seconds**. Feed SARIF 2.1.0 to CI; see only new findings against a baseline.
 /home/gm/_python_313_venv/bin/pip install -r requirements.txt
 
 # Launcher (PATH):
-#   ~/.local/bin/kscan -> /home/gm/_kscan/kscan.py
+#   ~/.local/bin/khunt -> /home/gm/_khunt/khunt_cli.py
 ```
 
 ## Quick start
 
 ```bash
-kscan index /abs/project          # BM25 + FAISS index (339 files ~0.7 s)
-kscan bugs                        # bug summary (whole project)
-kscan bugs function_name          # bugs of a single function
-kscan full-scan /abs/project      # 26 analyzers, parallel (~9-16 s)
-kscan search "retry logic"        # BM25 search (requires an index)
-kscan rules --list                # rule library
-kscan status                      # system status
-kscan --version                   # version
-kscan --help                      # 62 commands
+khunt index /abs/project          # BM25 + FAISS index (339 files ~0.7 s)
+khunt bugs                        # bug summary (whole project)
+khunt bugs function_name          # bugs of a single function
+khunt full-scan /abs/project      # 26 analyzers, parallel (~9-16 s)
+khunt search "retry logic"        # BM25 search (requires an index)
+khunt rules --list                # rule library
+khunt status                      # system status
+khunt --version                   # version
+khunt --help                      # 62 commands
 ```
 
-Target paths are given as **absolute** paths. Data lives under `/home/gm/_kscan/data/`.
+Target paths are given as **absolute** paths. Data lives under `/home/gm/_khunt/data/`.
 
 ## Specs
 
@@ -123,11 +123,11 @@ Console (color, `rich`) · `--json` · **SARIF 2.1.0** (`--sarif`) · PDF (`pdf-
 ## CI / IDE integration
 
 ```bash
-kscan full-scan /abs/project --sarif            # SARIF 2.1.0 (GitHub Code Scanning)
-kscan full-scan /abs/project --save-baseline    # store a reference
-kscan full-scan /abs/project --baseline         # only NEW findings
-kscan full-scan /abs/project --strictness 8     # confidence threshold (below)
-kscan full-scan /abs/project --base HEAD~1      # diff mode (git)
+khunt full-scan /abs/project --sarif            # SARIF 2.1.0 (GitHub Code Scanning)
+khunt full-scan /abs/project --save-baseline    # store a reference
+khunt full-scan /abs/project --baseline         # only NEW findings
+khunt full-scan /abs/project --strictness 8     # confidence threshold (below)
+khunt full-scan /abs/project --base HEAD~1      # diff mode (git)
 ```
 
 `--strictness` levels: **9** error+CWE/CVSS≥9 · **8** error · **7** warning+high-risk
@@ -140,8 +140,8 @@ leaves the machine**. When enabled, only semantic commands (`ask`/`files`) send
 requests to `LLM_BASE_URL`.
 
 ```bash
-KSCAN_LLM=1 kscan ask "where is error handling?"   # RAG question
-KSCAN_LLM=1 kscan files "retry logic"              # natural-language file ranking
+KHUNT_LLM=1 khunt ask "where is error handling?"   # RAG question
+KHUNT_LLM=1 khunt files "retry logic"              # natural-language file ranking
 ```
 
 ## Multi-project (profiles)
@@ -149,17 +149,17 @@ KSCAN_LLM=1 kscan files "retry logic"              # natural-language file ranki
 Each project lives in its own named index; indexes never overwrite each other:
 
 ```bash
-kscan profiles create project-a /abs/project-a
-kscan profiles switch project-a
-kscan --profile project-a index /abs/project-a
-kscan profiles delete project-a
-kscan projects                    # registered projects
+khunt profiles create project-a /abs/project-a
+khunt profiles switch project-a
+khunt --profile project-a index /abs/project-a
+khunt profiles delete project-a
+khunt projects                    # registered projects
 ```
 
 ## serve — REST API
 
 ```bash
-kscan serve                       # 127.0.0.1:8001 (change with --host/--port)
+khunt serve                       # 127.0.0.1:8001 (change with --host/--port)
 ```
 
 Authentication: `CODE_RAG_API_KEY` environment variable (or `?api_key=`);
@@ -169,11 +169,11 @@ Authentication: `CODE_RAG_API_KEY` environment variable (or `?api_key=`);
 
 | Variable | Meaning | Default |
 |---|---|---|
-| `KSCAN_LLM` | `1` enables the LLM layer | off |
+| `KHUNT_LLM` | `1` enables the LLM layer | off |
 | `LLM_BASE_URL` | OpenAI-compatible server URL | `http://localhost:8080/v1` |
 | `LLM_MODEL` | model name on the server | server-dependent |
 | `EMBEDDER_MODEL` | embedding model path/name | local BGE-M3 → HF cache |
-| `KSCAN_BACKUP_DIR` | `self-perfect` backup directory | `/home/gm/_project_backups` |
+| `KHUNT_BACKUP_DIR` | `self-perfect` backup directory | `/home/gm/_project_backups` |
 | `CODE_RAG_API_KEY` | `serve` API key | `code-rag-pro-dev-key` |
 
 ## Global flags
@@ -212,7 +212,7 @@ Rules are data, not code: `data/rules/*.yaml` is enough.
   in 0.7 s).
 - **Data cleanup:** everything under `data/` is generated — safe to delete and rebuild
   with `index`; except `data/rules/` and `data/profiles/`.
-- **Without FAISS** kscan warns and continues BM25-only (search still works).
+- **Without FAISS** khunt warns and continues BM25-only (search still works).
 - **With the LLM off**, `ask`/`files`/`self-consistency` fail honestly.
 
 ## Development
@@ -240,5 +240,5 @@ python -m pytest tests/ -q     # 75 tests (smoke + 62-command CLI catalog)
 
 Core: `_test_only` (code-rag-pro v9.1.0) → curated copy in `lib/`.
 Changelog: [`CHANGELOG.md`](CHANGELOG.md) · Fix history:
-`docs/kscan_fix_history.md` · Plan: `docs/kscan_plani.md` · Landing page:
+`docs/khunt_fix_history.md` · Plan: `docs/khunt_plani.md` · Landing page:
 `docs/index.html`.

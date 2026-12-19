@@ -10,7 +10,7 @@ Fazlar:
     Phase 3 — target-based (targets taken AUTOMATICALLY from Phase 2 top-N):
         dataflow (file), cfg_analyzer (file), impact (function),
         rule_chain (function), trend (function), smart_risk (function)
-    Phase 4 — LLM layer (only with KSCAN_LLM=1): ai_interpreter
+    Phase 4 — LLM layer (only with KHUNT_LLM=1): ai_interpreter
 
 Parameter compatibility (how different input contracts are merged):
     - Without target (proje seviyesi) analizorler: dogrudan calistirilir.
@@ -19,7 +19,7 @@ Parameter compatibility (how different input contracts are merged):
       otomatik secilir; kullanici target yazmaz.
     - git_intel: runs when the target project is a git repo; otherwise the report says "could not run"
       + returns with a reason (not a silent 0).
-    - LLM analizorleri (ai_interpreter, self_consistency): KSCAN_LLM=1 ise calisir.
+    - LLM analizorleri (ai_interpreter, self_consistency): KHUNT_LLM=1 ise calisir.
     - self_perfect: file Author; scan sirasinda otomatik is not run,
       raporda "manuel komutla calistirilir" notu verilir.
     - resource_analyzer: requires a runtime snapshot; noted when none exists.
@@ -665,7 +665,7 @@ class FullScanSuite:
             )
         else:
             self._results["ai_interpreter"] = _note(
-                "LLM kapali (KSCAN_LLM=1 ile acilir); LLM'siz modda calistirilmiyor"
+                "LLM kapali (KHUNT_LLM=1 ile acilir); LLM'siz modda calistirilmiyor"
             )
             self._results["self_consistency"] = _note(
                 "LLM off + target-based command (3x LLM voting) — run via self-consistency <target>"

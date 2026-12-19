@@ -52,15 +52,15 @@ embeddings = [
 ]
 
 [project.scripts]
-kscan = "kscan.entry:main"
+khunt = "khunt.entry:main"
 
 [project.urls]
 Homepage = "https://github.com/Selim-KESGIN/khunt"
 
 [tool.setuptools.packages.find]
-include = ["kscan*"]
+include = ["khunt*"]
 namespaces = true
 
 [tool.setuptools.package-data]
-"kscan.coding_rules" = ["*.yaml"]
-"kscan.rules" = ["*.yaml"]
+"khunt.coding_rules" = ["*.yaml"]
+"khunt.rules" = ["*.yaml"]

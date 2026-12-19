@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>kscan — LLM'siz kod istihbaratı</title>
+<title>khunt — LLM'siz kod istihbaratı</title>
 <style>
   :root{
     --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3;
@@ -44,7 +44,7 @@
 <div class="wrap">
 
 <header>
-  <div class="logo">kscan<span> ▱▱▱</span></div>
+  <div class="logo">khunt<span> ▱▱▱</span></div>
   <p class="tag">LLM'siz kod istihbaratı — bir Python kod tabanını deterministik olarak tarar.</p>
   <div class="stats">
     <div class="stat"><b>26</b><small>analizör</small></div>
@@ -57,9 +57,9 @@
 <section>
   <h2>Nedir?</h2>
   <p>Kalite araçları genellikle iki tülden biridir: ya LLM'siz ve yüzeysel, ya da LLM'li ama
-  pahalı, yavaş ve <b>her koşumda farklı sonuç veren</b>. <b>kscan</b> bu ikisini ayırır:
+  pahalı, yavaş ve <b>her koşumda farklı sonuç veren</b>. <b>khunt</b> bu ikisini ayırır:
   26 deterministik analizör AST ve veri akışı üzerinde çalışır — <b>aynı kod, aynı sonuç</b> —
-  ve büyük dil modeli yalnız istediğinde, tek bayrakla (<code>KSCAN_LLM=1</code>) semantik
+  ve büyük dil modeli yalnız istediğinde, tek bayrakla (<code>KHUNT_LLM=1</code>) semantik
   iş için devreye girer.</p>
   <p>339 dosyalık proje <b>0,7 saniyede</b> indekslenir; kod değişmediğinde 26 analizörlük
   tam tarama <b>0,5 saniye</b> sürer. CI'a SARIF 2.1.0 verirsiniz; baseline'la yalnız yeni
@@ -74,7 +74,7 @@
 
 <section>
   <h2>Specs</h2>
-  <p><b>62 komut · 26 analizör · 87 kural · 4 çıktı biçimi.</b> Tamamı <code>kscan --help</code>'te açıklamalıdır.</p>
+  <p><b>62 komut · 26 analizör · 87 kural · 4 çıktı biçimi.</b> Tamamı <code>khunt --help</code>'te açıklamalıdır.</p>
   <details open><summary>Komutlar (62, kategorili)</summary>
     <ul>
       <li><b>İndeks &amp; arama:</b> index · stats · search · files · status · history · projects · profiles</li>
@@ -104,30 +104,30 @@
 
 <section>
   <h2>Hızlı başlangıç</h2>
-  <pre>kscan index /abs/proje            # index kur (0,7 sn)
-kscan bugs /abs/proje             # bug taraması
-kscan full-scan /abs/proje        # 26 analizör, paralel (9-16 sn)
-kscan search "retry mantigi"      # BM25 arama
-kscan rules --list                # kural kitapligi
-kscan status                      # sistem durumu</pre>
+  <pre>khunt index /abs/proje            # index kur (0,7 sn)
+khunt bugs /abs/proje             # bug taraması
+khunt full-scan /abs/proje        # 26 analizör, paralel (9-16 sn)
+khunt search "retry mantigi"      # BM25 arama
+khunt rules --list                # kural kitapligi
+khunt status                      # sistem durumu</pre>
   <p>Hedef yollar mutlak verilir. Kod değişmedikçe ikinci tarama <b>0,5 sn</b> (içerik-hash önbelleği).</p>
 </section>
 
 <section>
   <h2>CI / IDE entegrasyonu</h2>
-  <pre>kscan full-scan /abs/proje --sarif           # SARIF 2.1.0 → GitHub Code Scanning
-kscan full-scan /abs/proje --save-baseline   # referans kaydet
-kscan full-scan /abs/proje --baseline        # yalniz YENI sorunlari vurgula
-kscan full-scan /abs/proje --strictness 8    # yalniz guven 8-9 arasi bulgular
-kscan full-scan /abs/proje --base HEAD~1     # diff modu: yalniz degisen .py</pre>
+  <pre>khunt full-scan /abs/proje --sarif           # SARIF 2.1.0 → GitHub Code Scanning
+khunt full-scan /abs/proje --save-baseline   # referans kaydet
+khunt full-scan /abs/proje --baseline        # yalniz YENI sorunlari vurgula
+khunt full-scan /abs/proje --strictness 8    # yalniz guven 8-9 arasi bulgular
+khunt full-scan /abs/proje --base HEAD~1     # diff modu: yalniz degisen .py</pre>
 </section>
 
 <section>
   <h2>LLM politikası</h2>
   <div class="note">LLM varsayılan olarak <b>KAPALI</b>. Tarama LLM'siz, hızlı ve deterministiktir;
-  LLM yalnız istek üzerine (<code>KSCAN_LLM=1</code>) ve yalnız semantik işlerde çalışır.</div>
-  <pre>KSCAN_LLM=1 kscan ask "hata yönetimi nerede?"   # RAG sorusu
-KSCAN_LLM=1 kscan files "retry mantigi"         # dogal dilde dosya siralamasi</pre>
+  LLM yalnız istek üzerine (<code>KHUNT_LLM=1</code>) ve yalnız semantik işlerde çalışır.</div>
+  <pre>KHUNT_LLM=1 khunt ask "hata yönetimi nerede?"   # RAG sorusu
+KHUNT_LLM=1 khunt files "retry mantigi"         # dogal dilde dosya siralamasi</pre>
   <p>Sunucu adresi <code>LLM_BASE_URL</code> ile verilir (varsayılan <code>http://localhost:8080/v1</code>).</p>
 </section>
 
@@ -163,7 +163,7 @@ KSCAN_LLM=1 kscan files "retry mantigi"         # dogal dilde dosya siralamasi</
 </section>
 
 <footer>
-  Kaynak: code-rag-pro v9.1.0 kuratlı çekirdek · <b>Lisans: MIT</b> — © 2026 Selim Keskin · Düzeltme geçmişi: <code>docs/kscan_fix_history.md</code>
+  Kaynak: code-rag-pro v9.1.0 kuratlı çekirdek · <b>Lisans: MIT</b> — © 2026 Selim Keskin · Düzeltme geçmişi: <code>docs/khunt_fix_history.md</code>
 </footer>
 
 </div>

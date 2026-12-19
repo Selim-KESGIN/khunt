@@ -230,8 +230,8 @@ CEVIRI: dict[str, str] = {
         "Phase 2 — cross-risk (5 analyzers; top-N riskiest functions):",
     "Faz 3 — Hedef bazlı (hedefler Faz 2 top-N'den OTOMATİK alınır):":
         "Phase 3 — target-based (targets taken AUTOMATICALLY from Phase 2 top-N):",
-    "Faz 4 — LLM katmanı (yalnızca KSCAN_LLM=1): ai_interpreter":
-        "Phase 4 — LLM layer (only with KSCAN_LLM=1): ai_interpreter",
+    "Faz 4 — LLM katmanı (yalnızca KHUNT_LLM=1): ai_interpreter":
+        "Phase 4 — LLM layer (only with KHUNT_LLM=1): ai_interpreter",
     'f"Bir önceki denemeniz testleri kirdi ve şu hata oluştu:\\n"':
         'f"Your previous attempt broke the tests with this error:\\n"',
     'f"cfg.{attr_name} — config.py\'de tanımlı değil",':

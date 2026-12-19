@@ -1,4 +1,4 @@
-"""kscan smoke test (e02): startup + local commands + state.
+"""khunt smoke test (e02): startup + local commands + state.
 
 Run:
     /home/gm/_python_313_venv/bin/python -m pytest tests/test_smoke.py -q
@@ -12,13 +12,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-KSCAN = Path(__file__).resolve().parent.parent / "kscan_cli.py"
+KHUNT = Path(__file__).resolve().parent.parent / "khunt_cli.py"
 PY = sys.executable
 
 
 def _run(*args: str, timeout: int = 120) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [PY, str(KSCAN), *args], capture_output=True, text=True, timeout=timeout
+        [PY, str(KHUNT), *args], capture_output=True, text=True, timeout=timeout
     )
 
 
@@ -97,7 +97,7 @@ def test_index_metadata_no_accumulation() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         os.chdir(tmp)
         try:
-            sys.path.insert(0, str(KSCAN.parent / "kscan"))
+            sys.path.insert(0, str(KHUNT.parent / "khunt"))
             os.environ["LLM_DISABLED"] = "1"
             from indexer import CodeIndexer  # noqa: PLC0415
 
@@ -120,13 +120,13 @@ def test_index_metadata_no_accumulation() -> None:
             ), f"accumulation on second index: {len(entries2)} entries != {r2['chunks']} chunks (trap #9)"
 
         finally:
-            os.chdir(KSCAN.parent)
+            os.chdir(KHUNT.parent)
 
 
 def test_index_search_chain() -> None:
     """Value chain (LLM-free): index -> persistent BM25 file -> search result.
 
-    Search is kscan's core value in LLM-free mode; if this chain breaks,
+    Search is khunt's core value in LLM-free mode; if this chain breaks,
     commands like search/bugs/ask silently return nothing.
     """
     import os
@@ -138,7 +138,7 @@ def test_index_search_chain() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         os.chdir(tmp)
         try:
-            sys.path.insert(0, str(KSCAN.parent / "kscan"))
+            sys.path.insert(0, str(KHUNT.parent / "khunt"))
             os.environ["LLM_DISABLED"] = "1"
             from indexer import CodeIndexer  # noqa: PLC0415
 
@@ -155,27 +155,27 @@ def test_index_search_chain() -> None:
             result = bm.search("hello merhaba", top_k=3)
             assert result, "BM25 search returned nothing (value chain broken)"
         finally:
-            os.chdir(KSCAN.parent)
+            os.chdir(KHUNT.parent)
 
 
 def test_llm_policy() -> None:
-    """C1 regression: KSCAN_LLM=1 opens the LLM layer; default is closed."""
+    """C1 regression: KHUNT_LLM=1 opens the LLM layer; default is closed."""
     import os
 
-    sys.path.insert(0, str(KSCAN.parent))
-    import kscan_cli as kscan_mod  # noqa: PLC0415
+    sys.path.insert(0, str(KHUNT.parent))
+    import khunt_cli as kscan_mod  # noqa: PLC0415
 
     try:
-        os.environ.pop("KSCAN_LLM", None)
+        os.environ.pop("KHUNT_LLM", None)
         os.environ.pop("LLM_DISABLED", None)
         assert kscan_mod.apply_llm_policy() == "off"
         assert os.environ.get("LLM_DISABLED") == "1", "default is not closed"
 
-        os.environ["KSCAN_LLM"] = "1"
+        os.environ["KHUNT_LLM"] = "1"
         assert kscan_mod.apply_llm_policy() == "on"
-        assert "LLM_DISABLED" not in os.environ, "LLM_DISABLED survived KSCAN_LLM=1"
+        assert "LLM_DISABLED" not in os.environ, "LLM_DISABLED survived KHUNT_LLM=1"
     finally:
-        os.environ.pop("KSCAN_LLM", None)
+        os.environ.pop("KHUNT_LLM", None)
         os.environ["LLM_DISABLED"] = "1"
 
 
@@ -194,7 +194,7 @@ def test_fullscan_skip_flag() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         os.chdir(tmp)
         try:
-            sys.path.insert(0, str(KSCAN.parent / "kscan"))
+            sys.path.insert(0, str(KHUNT.parent / "khunt"))
             os.environ["LLM_DISABLED"] = "1"
             from analyzer_context import AnalyzerContext  # noqa: PLC0415
             from indexer import CodeIndexer  # noqa: PLC0415
@@ -219,4 +219,4 @@ def test_fullscan_skip_flag() -> None:
                 0.0 <= result["combined_risk"] <= 1.0
             ), f"score out of range after normalization: {result['combined_risk']}"
         finally:
-            os.chdir(KSCAN.parent)
+            os.chdir(KHUNT.parent)

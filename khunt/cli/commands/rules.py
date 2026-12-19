@@ -24,9 +24,9 @@ def _load_engine(args: "argparse.Namespace") -> CustomRuleEngine:
     # the user library wins when present; otherwise fall back to the starter
     # library shipped inside the package (no warning noise for installs)
     if not user_lib.is_dir() or engine.load_dir(str(user_lib)) == 0:
-        import kscan
+        import khunt
 
-        engine.load_dir(str(Path(kscan.__file__).parent / "rules"))
+        engine.load_dir(str(Path(khunt.__file__).parent / "rules"))
     if getattr(args, "load", None):
         p = validate_path(args.load)
         if p.is_dir():

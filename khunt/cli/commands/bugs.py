@@ -11,7 +11,7 @@ def cmd_bugs(args: "argparse.Namespace") -> int:
     # `target` is a function NAME, not a path; instead of a silent 0 on misuse
     # CI'in gorebilecegi a cikis kodu ver (exit-code denetimi, 19 Ara).
     if args.target and args.target.startswith("/"):
-        fmt.print_error("target must be a function name, not a path; for the whole project: kscan bugs")
+        fmt.print_error("target must be a function name, not a path; for the whole project: khunt bugs")
         return 2
     from bug_scanner import BugScanner
 

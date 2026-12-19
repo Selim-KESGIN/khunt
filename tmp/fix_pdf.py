@@ -10,7 +10,7 @@ mesajini basiyor — tasarimla tutarli.
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
-DOSYA = KOK / "kscan" / "pdf_report.py"
+DOSYA = KOK / "khunt" / "pdf_report.py"
 
 BLOK_SON = 'SEV_COLORS = {"error": C_RED, "warning": C_YELLOW, "info": C_CYAN}'
 

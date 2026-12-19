@@ -185,7 +185,7 @@ CEVIRI: dict[str, str] = {
     "Yedek dizini": "Backup directory",
     "Zengin baglam analizi": "Rich context analysis",
     "Code-RAG Pro — Akıllı Kod Analizi ve RAG Sistemi":
-        "Code-RAG Pro (kscan) — smart code analysis & RAG system",
+        "Code-RAG Pro (khunt) — smart code analysis & RAG system",
 }
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Modül docstring'lerine yazar satırı ekler: Author: Selim Keskin.
 
-Hedefler: kscan_cli.py + kscan/__init__.py + kscan/*.py (üst seviye
-algoritma modülleri) + kscan/cli/cli_main.py + kscan/entry.py.
+Hedefler: khunt_cli.py + khunt/__init__.py + khunt/*.py (üst seviye
+algoritma modülleri) + khunt/cli/cli_main.py + khunt/entry.py.
 Docstring'i olmayan ya da zaten "Selim Keskin" içeren dosya atlanır.
 """
 
@@ -12,9 +12,9 @@ KOK = Path(__file__).resolve().parent.parent
 AUTH = "Author: Selim Keskin"
 
 HEDEFLER = [
-    KOK / "kscan_cli.py",
-    *sorted((KOK / "kscan").glob("*.py")),
-    KOK / "kscan" / "cli" / "cli_main.py",
+    KOK / "khunt_cli.py",
+    *sorted((KOK / "khunt").glob("*.py")),
+    KOK / "khunt" / "cli" / "cli_main.py",
 ]
 
 

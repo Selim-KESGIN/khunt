@@ -303,7 +303,7 @@ def cmd_bugscan(args: argparse.Namespace) -> int:
         result: list[dict[str, Any]] | dict[str, Any]
         if args.file:
             if not bs.file_in_metadata(args.file):
-                fmt.print_error(f"Target file metadata'da bulunamadi: {args.file} " "(once 'kscan index <proje>' run)")
+                fmt.print_error(f"Target file metadata'da bulunamadi: {args.file} " "(once 'khunt index <proje>' run)")
                 return 1
             result = bs.scan_file(args.file)
         else:

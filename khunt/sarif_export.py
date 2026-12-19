@@ -24,7 +24,7 @@ from strictness import confidence_level
 
 SARIF_VERSION = "2.1.0"
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
-TOOL_NAME = "kscan"
+TOOL_NAME = "khunt"
 TOOL_VERSION = "9.2.0"
 
 _SEVERITY_MAP = {
@@ -74,7 +74,7 @@ def _normalize_finding(ad: str, f: Dict[str, Any], base_uri: str) -> Optional[Di
             artifact = {"uri": relative, "uriBaseId": "ROOT"}
 
     result: Dict[str, Any] = {
-        "ruleId": f"kscan.{rule}",
+        "ruleId": f"khunt.{rule}",
         "level": _SEVERITY_MAP.get(severity, "warning"),
         "message": {"text": f"[{ad}] {mesaj}"},
         "locations": [
@@ -135,7 +135,7 @@ def build_sarif(report: Dict[str, Any]) -> Dict[str, Any]:
             kural_kitapligi[rid] = {
                 "id": rid,
                 "name": rid.split(".", 1)[1] if "." in rid else rid,
-                "shortDescription": {"text": f"kscan rule: {rid}"},
+                "shortDescription": {"text": f"khunt rule: {rid}"},
                 "defaultConfiguration": {"level": "warning"},
             }
     rules = list(kural_kitapligi.values())

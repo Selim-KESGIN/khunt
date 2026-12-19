@@ -16,7 +16,7 @@
 ```
 
 🔍 Full Scan (fast, 5 analizor): 3 bulgu
-  [1] okuyucu @ /home/gm/_kscan/examples/demo/demo.py:17 (risk:0.295)
-  [2] topla @ /home/gm/_kscan/examples/demo/demo.py:12 (risk:0.221)
-  [3] hesapla @ /home/gm/_kscan/examples/demo/demo.py:24 (risk:0.19)
+  [1] okuyucu @ /home/gm/_khunt/examples/demo/demo.py:17 (risk:0.295)
+  [2] topla @ /home/gm/_khunt/examples/demo/demo.py:12 (risk:0.221)
+  [3] hesapla @ /home/gm/_khunt/examples/demo/demo.py:24 (risk:0.19)
 ```
