@@ -9,3 +9,4 @@ data/*
 !data/rules/**
 !data/profiles/
 !data/profiles/**
+tmp/
