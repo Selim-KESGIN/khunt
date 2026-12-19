@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 class ResultCache:
     """TTL tabanli analysis sonuc cache'i.
 
-    Same function tekrar analizini onler.
+    Prevents re-analyzing the same function.
     Memory usage: bounded by max_size (LRU eviction).
     """
 

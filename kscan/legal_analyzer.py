@@ -40,7 +40,7 @@ class LegalAnalyzer(DomainPlugin):
     @property
     def description(self) -> str:
         return (
-            "Kanun, yonetmelik, teblig atiflarini tespit eder. "
+            "Detects citations of laws, regulations and communiqués. "
             "Yargitay/Danistay karar referanslarini analysis eder. "
             "KVKK/GDPR uyumluluk risklerini scans."
         )
@@ -104,7 +104,7 @@ class LegalAnalyzer(DomainPlugin):
         (r"\b(\d{16})\b", "kredi_karti", "Kredi karti numarasi"),
     ]
 
-    # KVKK/GDPR key kelimeleri
+    # KVKK/GDPR keywords
     COMPLIANCE_KEYWORDS = [
         "veri sorumlusu",
         "explicit consent",
@@ -145,7 +145,7 @@ class LegalAnalyzer(DomainPlugin):
         return findings
 
     def _check_mevzuat(self, text: str, file_path: str) -> List[Dict[str, Any]]:
-        """Mevzuat atiflarini tespit et."""
+        """Detect regulatory citations."""
         findings = []
         for pattern, mevzuat_type in self.MEVZUAT_PATTERNS:
             for m in re.finditer(pattern, text, re.IGNORECASE):
@@ -175,7 +175,7 @@ class LegalAnalyzer(DomainPlugin):
                         "severity": "info",
                         "message": f"Mahkeme karar referansi: {m.group(0).strip()}",
                         "location": f"{file_path}:{line_no}",
-                        "suggestion": "Kararin guncelligini ve emsal degerini kontrol et",
+                        "suggestion": "check the currency and precedential value of the decision",
                         "ref_type": ref_type,
                     }
                 )
@@ -222,7 +222,7 @@ class LegalAnalyzer(DomainPlugin):
                     "message": f"KVKK/GDPR related terimler: {', '.join(found_keywords[:5])}",
                     "location": f"{file_path}:{line_no}",
                     "suggestion": (
-                        "Veri processing sureclerinin KVKK/GDPR uyumlu oldugundan emin olun. "
+                        "Make sure the data processing steps are KVKK/GDPR compliant. "
                         "Disclosure text, explicit consent ve VERBIS kaydi kontrol edin."
                     ),
                 }
@@ -253,7 +253,7 @@ class LegalAnalyzer(DomainPlugin):
             "kvkk_terms": compliance_count,
             "summary": (
                 f"{mevzuat_count} mevzuat atfi, {court_count} mahkeme referansi, "
-                f"{pii_count} PII sorunu ({pii_errors} kritik). "
+                f"{pii_count} PII issues ({pii_errors} critical). "
                 f"KVKK/GDPR uyumluluk: {'high' if compliance_count > 0 else 'kontrol edilmedi'}."
             ),
         }

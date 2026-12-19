@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 
 class CodeParser:
-    """Dil-farkinda kod parser.
+    """Language-aware code parser.
 
     Uses real ASTs for Python files.
     Diger diller icin regex tabanli CodeChunker'a fallback yapar.
@@ -178,7 +178,7 @@ class CodeParser:
         return imports
 
     def _extract_calls(self, node: ast.AST) -> List[str]:
-        """Function icindeki tum cagrilarin isimlerini cikar."""
+        """Extract the names of all calls inside a function."""
         calls: Set[str] = set()
         for child in ast.walk(node):
             if isinstance(child, ast.Call):

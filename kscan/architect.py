@@ -2,7 +2,7 @@
 Architecture Analyzer — Kod mimarisini otomatik tespit ve gorsellestir.
 
 Tespit edilen mimari desenler:
-  - Layered: presentation → business → data (import zincirinden)
+  - Layered: presentation → business → data (from the import chain)
   - MVC: models, views, controllers ayrimi
   - Service-oriented: servis katmani tespiti
   - Pipeline: chain-of-responsibility data flow

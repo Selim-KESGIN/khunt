@@ -323,7 +323,7 @@ class AnalyzerContext:
     def analyze_all(self, top_n: int = 20, parallel: bool = True) -> List[Dict[str, Any]]:
         """En riskli functions tara.
 
-        parallel=True (varsayilan): her cekirdege 1 function task; bosalan
+        parallel=True (default): one function task per core; freed
         cekirdege in order task dinamik assigned (ProcessPoolExecutor kuyrugu).
         parallel=False: old seri davranis.
         """

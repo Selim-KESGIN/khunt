@@ -454,7 +454,7 @@ class ProjectResponse(BaseModel):
     response_model=HealthResponse,
     tags=["Health"],
     summary="Health kontrolu",
-    description="Uygulama health statusnu, LLM, Redis ve Tracing durumunu dondurur.",
+    description="Returns the application health status, LLM, Redis and Tracing state.",
 )
 async def health(state: AppState = Depends(get_app_state)) -> dict[str, Any]:
     engine = state.engine
@@ -953,7 +953,7 @@ async def _run_self_perfect() -> None:
     "/api/v1/self-perfect",
     tags=["Analysis"],
     summary="Self-perfect tetikle",
-    description="Self-perfect iyilestirme islemini arka planda baslatir.",
+    description="Starts the self-perfect improvement job in the background.",
 )
 async def trigger_self_perfect(bg: BackgroundTasks) -> dict[str, Any]:
     bg.add_task(_run_self_perfect)
@@ -1601,7 +1601,7 @@ async def api_perf() -> GenericResponse:
     response_model=GenericResponse,
     tags=["Analysis"],
     summary="Domain plugin'leri",
-    description="Domain plugin listesi ve durumlari.",
+    description="List of domain plugins and their states.",
 )
 async def api_domain(action: str = "list", plugin: str = "") -> GenericResponse:
     from domain_plugin import get_registry
@@ -1790,7 +1790,7 @@ async def api_lint() -> GenericResponse:
     response_model=GenericResponse,
     tags=["Analysis"],
     summary="Rule chain",
-    description="Active rule zincirini ve rule listesini dondurur.",
+    description="Returns the active rule chain and the rule list.",
 )
 async def api_rules() -> GenericResponse:
     try:

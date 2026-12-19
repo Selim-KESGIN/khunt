@@ -100,7 +100,7 @@ class SelfConsistentRefactor:
 
     @staticmethod
     def _extract_code(response: str) -> str:
-        """LLM yanitindan kod blogunu cikar."""
+        """Extract the code block from the LLM response."""
         import re
 
         m = re.search(r"```python\s*\n(.*?)```", response, re.DOTALL)

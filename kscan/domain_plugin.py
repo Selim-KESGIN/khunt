@@ -69,7 +69,7 @@ class DomainPlugin(ABC):
         ...
 
     def get_rules(self) -> List[Dict[str, str]]:
-        """Bu plugin'in kurallarini dondur."""
+        """Return this plugin's rules."""
         return []
 
     def __repr__(self) -> str:

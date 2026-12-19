@@ -13,39 +13,62 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List
 
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.lib.units import mm
-from reportlab.platypus import (
-    Flowable,
-    HRFlowable,
-    PageBreak,
-    Paragraph,
-    SimpleDocTemplate,
-    Spacer,
-    Table,
-    TableStyle,
-)
+try:
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import mm
+    from reportlab.platypus import (
+        Flowable,
+        HRFlowable,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
 
-logger = logging.getLogger(__name__)
+    logger = logging.getLogger(__name__)
 
-# ── Color palette (dark theme) ──
-C_BG = colors.HexColor("#0d1117")
-C_PANEL = colors.HexColor("#161b22")
-C_BORDER = colors.HexColor("#30363d")
-C_TEXT = colors.HexColor("#c9d1d9")
-C_DIM = colors.HexColor("#8b949e")
-C_CYAN = colors.HexColor("#58a6ff")
-C_GREEN = colors.HexColor("#3fb950")
-C_YELLOW = colors.HexColor("#d2991d")
-C_RED = colors.HexColor("#f85149")
-C_ORANGE = colors.HexColor("#db6d28")
-C_WHITE = colors.white
+    # ── Color palette (dark theme) ──
+    C_BG = colors.HexColor("#0d1117")
+    C_PANEL = colors.HexColor("#161b22")
+    C_BORDER = colors.HexColor("#30363d")
+    C_TEXT = colors.HexColor("#c9d1d9")
+    C_DIM = colors.HexColor("#8b949e")
+    C_CYAN = colors.HexColor("#58a6ff")
+    C_GREEN = colors.HexColor("#3fb950")
+    C_YELLOW = colors.HexColor("#d2991d")
+    C_RED = colors.HexColor("#f85149")
+    C_ORANGE = colors.HexColor("#db6d28")
+    C_WHITE = colors.white
 
-GRADE_COLORS = {"A": C_GREEN, "B": C_YELLOW, "C": C_ORANGE, "D": C_RED, "F": C_RED}
-SEV_COLORS = {"error": C_RED, "warning": C_YELLOW, "info": C_CYAN}
+    GRADE_COLORS = {"A": C_GREEN, "B": C_YELLOW, "C": C_ORANGE, "D": C_RED, "F": C_RED}
+    SEV_COLORS = {"error": C_RED, "warning": C_YELLOW, "info": C_CYAN}
+    REPORTLAB_AVAILABLE = True
+except ImportError:  # reportlab is an optional dependency (pdf extra)
+    REPORTLAB_AVAILABLE = False
+    colors = None
+    (
+        C_BG,
+        C_PANEL,
+        C_BORDER,
+        C_TEXT,
+        C_DIM,
+        C_CYAN,
+        C_GREEN,
+        C_YELLOW,
+        C_RED,
+        C_ORANGE,
+        C_WHITE,
+    ) = (None,) * 11
+    GRADE_COLORS: dict = {}  # type: ignore[no-redef]
+    SEV_COLORS: dict = {}  # type: ignore[no-redef]
+    # annotations are evaluated at def time — keep the names resolvable
+    HRFlowable = TableStyle = Table = Paragraph = Spacer = Any
+    PageBreak = SimpleDocTemplate = Flowable = Any
 
 # ── Styles (created once, reused) ──
 _STYLES = None
@@ -113,6 +136,8 @@ class PDFReportGenerator:
     """Professional PDF report generator."""
 
     def __init__(self) -> None:
+        if not REPORTLAB_AVAILABLE:
+            raise ImportError("reportlab is not installed: pip install reportlab")
         self._data: Dict[str, Any] = {}
         self._collected = False
 

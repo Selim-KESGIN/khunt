@@ -214,7 +214,7 @@ class OutputFormatter:
         llm_ready: bool,
         bm25_count: int = 0,
     ) -> None:
-        """Sistem durumunu yazdir."""
+        """Print the system status."""
         import torch
 
         table = Table(title="Code-RAG Pro — Sistem State", box=box.ROUNDED)

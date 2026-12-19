@@ -505,7 +505,7 @@ def _check_placeholder(self, tree: ast.AST, source: str, fname: str) -> List[Vio
             parent_map[id(c)] = p
 
     def find_parent_name(node: ast.AST) -> str:
-        """Node'un parent function/class adini bul."""
+        """Find the parent function/class name of a node."""
         for parent in ast.walk(tree):
             for child in ast.iter_child_nodes(parent):
                 if child != node:
@@ -870,7 +870,7 @@ class ReviewProtocolChecker:
 
     @staticmethod
     def _collect_config_fields(tree: ast.AST) -> Dict[str, Set[str]]:
-        """AST'den Config siniflarinin alanlarini topla."""
+        """Collect Config class fields from the AST."""
         config_fields: Dict[str, Set[str]] = {}
         for node in ast.walk(tree):
             if not isinstance(node, ast.ClassDef):
@@ -888,7 +888,7 @@ class ReviewProtocolChecker:
 
 
 class _ConfigFieldCollector:
-    """Config sinifindan field isimlerini toplayan AST visitor."""
+    """AST visitor that collects field names from the Config class."""
 
     @staticmethod
     def collect(class_node: ast.ClassDef) -> Set[str]:

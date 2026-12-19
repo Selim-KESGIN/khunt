@@ -346,7 +346,7 @@ class GitIntel:
     # ------------------------------------------------------------------
 
     def _find_function_file(self, func_name: str, hint: Optional[str] = None) -> Optional[str]:
-        """Function adini dosyalarda ara."""
+        """Search for a function name across files."""
         if hint and (self.repo_root / hint).exists():
             return str(self.repo_root / hint)
 

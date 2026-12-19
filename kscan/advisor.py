@@ -1,6 +1,6 @@
 """
 Proactive Intelligence Advisor — Gunluk kod tabani brifingi.
-Tum analysis modullerini combines, aksiyon alinabilir report uretir.
+Combines all analysis modules and produces an actionable report.
 
 Report bolumleri:
   - Executive Summary (tek cumle)
@@ -51,7 +51,7 @@ class ProactiveAdvisor:
     # ------------------------------------------------------------------
 
     def _collect_all(self) -> Dict[str, Any]:
-        """Tum analysis modullerinden veri topla."""
+        """Collect data from all analysis modules."""
         data = {
             "bugs": self._safe_import("bug_scanner", "BugScanner"),
             "review": self._safe_import("reviewer", "CodeReviewer"),

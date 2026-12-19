@@ -18,7 +18,7 @@ def _load_engine(args: "argparse.Namespace") -> CustomRuleEngine:
     """built-in + kitaplik (./data/rules) + --load (file/dizin)."""
     engine = CustomRuleEngine()
     engine.load_builtin()
-    engine.load_dir("./data/rules")  # kitaplik yoksa 0 doner (sessiz)
+    engine.load_dir("./data/rules")  # returns 0 when the library is missing (silent)
     if getattr(args, "load", None):
         p = validate_path(args.load)
         if p.is_dir():
@@ -83,7 +83,7 @@ def cmd_rules(args: "argparse.Namespace") -> int:
 
 
 def _print_bulgular(fmt: OutputFormatter, findings: list, args: "argparse.Namespace") -> int:
-    """Bulgulari show (limit'li) + summary; --json ise JSON dumper."""
+    """Show findings (limited) + summary; dumps JSON with --json."""
     if getattr(args, "json", False):
         print(json.dumps(findings, indent=2, ensure_ascii=False))
         return 0

@@ -141,7 +141,7 @@ class DataFlowAnalyzer:
         self._flows.clear()
 
     def _walk(self, node: ast.AST, scope: Set[str], parent: Optional[ast.AST] = None) -> None:
-        """Rekursif AST yuruyusuyle var tanim ve kullanimlarini topla."""
+        """Collect variable definitions and uses via a recursive AST walk."""
 
         # Assignment: x = ...
         if isinstance(node, ast.Assign):
@@ -171,7 +171,7 @@ class DataFlowAnalyzer:
             self._walk(child, scope, node)
 
     def _handle_assign_target(self, target: ast.AST, value: Optional[ast.AST], lineno: int) -> None:
-        """Assignment hedefini isle."""
+        """Handle an assignment target."""
         if not isinstance(target, ast.Name):
             return
         name = target.id
@@ -185,7 +185,7 @@ class DataFlowAnalyzer:
             self._sanitized_vars.add(name)
 
     def _check_value_taint(self, value: Optional[ast.AST]) -> tuple[bool, bool]:
-        """Value'dan taint ve sanitize durumunu kontrol et."""
+        """Check taint and sanitize status from a value."""
         if not isinstance(value, ast.Call):
             return (False, False)
         call_str = self._call_to_str(value)
@@ -194,7 +194,7 @@ class DataFlowAnalyzer:
         return (is_tainted, is_sanitized)
 
     def _infer_source(self, value: Optional[ast.AST]) -> str:
-        """Assignment degerinden source tipini cikar."""
+        """Extract the source type from an assignment value."""
         if isinstance(value, ast.Constant):
             return f"literal:{type(value.value).__name__}"
         if value is None:
@@ -239,7 +239,7 @@ class DataFlowAnalyzer:
             if var_name in self._sanitized_vars:
                 continue
             # Bu var a sink'te kullaniliyor mu?
-            # Uses zaten call analizinde it alindi — here ek kontrol gerekmez.
+            # Uses were already collected in the call analysis — no extra check here.
 
     def _call_to_str(self, node: ast.Call) -> str:
         """AST Call node'unu string temsiline cevir."""
@@ -250,7 +250,7 @@ class DataFlowAnalyzer:
             return ""
 
     def _extract_vars(self, node: ast.AST) -> Set[str]:
-        """AST dugumunden var isimlerini cikar."""
+        """Extract variable names from an AST node."""
         vars_found: Set[str] = set()
         for child in ast.walk(node):
             if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Load):
@@ -267,7 +267,7 @@ class DataFlowAnalyzer:
     # ------------------------------------------------------------------
 
     def find_taint_flows(self) -> List[Dict[str, Any]]:
-        """Taint akislarini dict olarak dondur."""
+        """Return the taint flows as a dict."""
         return [
             {
                 "source_var": f.source_var,

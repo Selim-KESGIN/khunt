@@ -61,7 +61,7 @@ def confidence_level(finding: Dict[str, Any]) -> int:
 def filter_by_strictness(results: List[Dict[str, Any]], level: int) -> List[Dict[str, Any]]:
     """SARIF results listesini guven esigine gore filtrele.
 
-    properties.confidence eksikse finding korunur (old reports uyum).
+    When properties.confidence is missing the finding is kept (compat with old reports).
     """
     if level <= 1:
         return results

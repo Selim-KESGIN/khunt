@@ -236,7 +236,7 @@ class CrossReference:
         return result
 
     def find_similar(self, func_name: str, top_k: int = 5) -> List[Dict[str, Any]]:
-        """Same bagimliliklari paylasan similar functions bul.
+        """Find functions that share the same dependencies.
 
         Jaccard similarity: paylasilan dependencies / tum dependencies.
 
@@ -315,7 +315,7 @@ class CrossReference:
     # ------------------------------------------------------------------
 
     def _summarize(self, ch: Dict[str, Any]) -> Dict[str, Any]:
-        """A chunk'in ozetini cikar."""
+        """Summarize a chunk."""
         return {
             "file": ch.get("file", "?"),
             "start_line": ch.get("start_line", 0),

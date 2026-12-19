@@ -55,13 +55,14 @@ MASUA = {"on", "ara", "ani", "ada", "adet", "alt", "okur", "sirin", "yil",
 TEMLER += [
     "bir", "icin", "ile", "degil", "hic", "daha", "yani", "diye", "oysa",
     "bulgu", "yuklu", "cakism", "belirtilm", "ediliyor", "yapiliyor", "verilir",
+    "kapat", "askiya", "askida", "bulunama",
     "veya", "yok", "ana", "ama",
 ]
 
 # Exact English words the stems would otherwise overmatch.
 INGILIZCE = {"module", "modules", "main", "it", "a", "none", "little", "area"}
 
-SUFFIX = r"(lar|ler|da|de|ta|te|dan|den|tan|ten|nin|un|nun|ya|ye|yi|yu|si|su|la|le|ca|ce|yi|yu|in|an|en|n|s|a|e|i|u|ü|o)?\b"
+SUFFIX = r"(lar|ler|da|de|ta|te|dan|den|tan|ten|nin|un|nun|ya|ye|yi|yu|si|su|la|le|ca|ce|yi|yu|in|an|en|n|s|a|e|i|u|ü|o)*\b"
 
 DESEN = re.compile(
     r"\b(" + "|".join(sorted(set(TEMLER) - MASUA)) + r")" + SUFFIX,

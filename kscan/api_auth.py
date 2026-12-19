@@ -24,7 +24,7 @@ JWT:
 Token Blacklist:
   - blacklist the token via blackit_token()
   - end sessions via the logout() endpoint
-  - Redis varsa Redis, yoksa in-memory blacklist kullanilir
+  - Uses Redis when present, otherwise an in-memory blacklist
 
 Rate Limiting:
   - Varsayilan: 100 istek / dakika / IP
@@ -146,7 +146,7 @@ def _sanitize_key(key: str) -> str:
 class AuthMiddleware(BaseHTTPMiddleware):
     """API key validation + rate limiting middleware.
 
-    Public endpoint'leri skips, digerlerinde API key kontrolu yapar
+    Skips public endpoints, checks the API key on the rest
     ve rate limiting uygular.
     """
 
@@ -322,7 +322,7 @@ _in_memory_blacklist: Dict[str, float] = {}  # token_hash -> expiry_time
 
 
 def _get_redis_client() -> Optional[Any]:
-    """Redis connection al. Connection yoksa None dondurur."""
+    """Get a Redis connection. Returns None when there is no connection."""
     global _redis_client
     if _redis_client is not None:
         return _redis_client

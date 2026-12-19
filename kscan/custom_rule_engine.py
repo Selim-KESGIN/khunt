@@ -150,7 +150,7 @@ class CustomRuleEngine:
         """Dizindeki tum rule dosyalarini yukler (kitaplik).
 
         *.yaml / *.yml / *.json; sirali (deterministik). Donus: loaded
-        rule adedi. Bozuk file uzerine gecilir (kayit tutulur, digerleri
+        number of rules. A broken file is moved past (recorded, the others
         yuklenmeye devam eder).
         """
         p = Path(path)
@@ -210,7 +210,7 @@ class CustomRuleEngine:
         return count
 
     def scan(self, text: str, file_path: str = "") -> List[Dict[str, Any]]:
-        """Metni tum kurallarla tara (rule basina TUM eslesmeler)."""
+        """Scan the text with all rules (ALL matches per rule)."""
         findings: List[Dict[str, Any]] = []
         filename = Path(file_path).name if file_path else ""
 

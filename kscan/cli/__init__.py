@@ -1,6 +1,6 @@
 """Code-RAG Pro — CLI Paket Module.
 
-Komutlar `cli.commands` alt paketinde modullere ayrilmistir.
+Commands are split into modules under the `cli.commands` subpackage.
 """
 
 from typing import Any, List, Optional

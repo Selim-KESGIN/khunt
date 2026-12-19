@@ -40,7 +40,7 @@ def _xref_similar(xref: Any, target: str) -> str:
     sim = xref.find_similar(target, top_k=5)
     if not sim:
         return f"'{target}' similar bulunamadi."
-    result = f"\n'{target}' benzerleri:\n"
+    result = f"\nsimilar to '{target}':\n"
     for s in sim:
         result += f"  [{s['similarity']:.3f}] {s['file']}:{s['start_line']}"
         if s.get("function_name"):

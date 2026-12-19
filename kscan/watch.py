@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-File Watcher — Kod degisikliklerini izle ve otomatik reindex.
-watchdog kutuphanesi gerektirir.
+File Watcher — watch code changes and reindex automatically.
+Requires the watchdog library (optional dependency).
 
 Usage:
-  python watch.py /path/to/project        # Izle ve otomatik indexle
-  python watch.py /path/to/project --debounce 5  # 5 sn debounce
+  python watch.py /path/to/project        # watch and auto-index
+  python watch.py /path/to/project --debounce 5  # 5 s debounce
 """
 
 import logging
@@ -13,7 +13,10 @@ import time
 from pathlib import Path
 from typing import Any, Set
 
-from watchdog.events import FileSystemEvent
+try:
+    from watchdog.events import FileSystemEvent
+except ImportError:  # watchdog is an optional dependency (watch command)
+    FileSystemEvent = Any
 
 from bm25_index import BM25Index
 from code_parser import CodeParser

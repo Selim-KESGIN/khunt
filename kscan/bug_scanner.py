@@ -9,7 +9,7 @@ Tespit edilen pattern'ler:
   - Dangerous except: except: pass (sessiz error yutma)
   - Unused import detection (via metadata)
   - Overly broad except: except Exception: pass
-  - Shadowing: builtin isimlerini golgeleme (list, dict, id, type)
+  - Shadowing: shadowing built-in names (list, dict, id, type)
   - Eval/exec usage: guvenlik riski
   - Hardcoded secrets: password = "..." pattern
 
@@ -1548,7 +1548,7 @@ def _bug(
 
 
 class BugHistory:
-    """Gecmis bug taramalarini takip eder, trend analysis yapar."""
+    """Tracks past bug scans and performs trend analysis."""
 
     def __init__(self, history_path: str = "./data/bug_history.json") -> None:
         self.path = history_path

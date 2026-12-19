@@ -162,7 +162,7 @@ class RiskPredictor:
         return round(min(score, 1.0), 3)
 
     def risk_level(self, score: float) -> str:
-        """Risk skorunu seviyeye cevir."""
+        """Map the risk score to a level."""
         for level, threshold in sorted(self.THRESHOLDS.items(), key=lambda x: -x[1]):
             if score >= threshold:
                 return level

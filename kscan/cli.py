@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Code-RAG Pro — CLI (ince dispatcher).
 
-Tum komutlar `cli/commands/` paketinde modullere ayrilmistir.
+All commands are split into modules under the `cli/commands/` package.
 """
 
 import sys

@@ -112,7 +112,7 @@ class VectorStore:
         self._create_index(dim, force_ivf=True)
 
     def add(self, vectors: np.ndarray, metadatas: List[Dict[str, Any]]) -> int:
-        """Vektorleri ve metadata'lari add.
+        """Add vectors and metadata.
 
         Args:
             vectors: (N, D) float32 numpy array.
@@ -140,7 +140,7 @@ class VectorStore:
         return int(self._index.ntotal if self._index is not None else 0)
 
     def search(self, query_vector: np.ndarray, top_k: Optional[int] = None) -> List[Dict[str, Any]]:
-        """En yakin vektorleri ara.
+        """Search for the nearest vectors.
 
         Args:
             query_vector: (D,) float32 query vector.
@@ -176,7 +176,7 @@ class VectorStore:
 
     def save(self, index_path: Optional[str] = None, meta_path: Optional[str] = None) -> None:
         """Index ve metadata'yi diske save."""
-        # FAISS index (vector yoksa file yazilmasin: LLM'siz modda _index None kalir)
+        # FAISS index (do not write the file without vectors: _index stays None in LLM-free mode)
         if self._index is None:
             logger.info("FAISS yazilmedi: vector none (BM25-only mod)")
         else:

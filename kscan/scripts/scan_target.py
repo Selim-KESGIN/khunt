@@ -9,7 +9,7 @@ Analizorler (tumu target file uzerinde):
     - BugScanner        (31 _check_*; 26 RULES active, 21 CWE)
     - AIStandardsChecker (14 CODING rule)
     - CodeReviewer      (10 _check_*)
-    - OWASPScanner      (OWASP Top 10; BugScanner ciktilari uzerinde)
+    - OWASPScanner      (OWASP Top 10; over BugScanner output)
 
 Output: analizor bazinda finding + toplam (CWE bug vs kod-stili ayrimi).
 A running analyzer's import error does not affect the others (each has try/except).
@@ -99,7 +99,7 @@ def run(target: Path) -> dict[str, Any]:
             results[name] = fn()  # type: ignore[no-untyped-call]
         except Exception as e:  # noqa: BLE001 - analizor error others durdurmasin
             results[name] = {"error": f"{type(e).__name__}: {e}"}
-    # OWASP: BugScanner ciktilari uzerinde (post-processor)
+    # OWASP: over BugScanner output (post-processor)
     bs_bugs = (results.get("BugScanner") or {}).get("detay", []) or []
     try:
         results["OWASPScanner"] = _run_owasp(bs_bugs)

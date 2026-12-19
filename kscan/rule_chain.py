@@ -47,7 +47,7 @@ class ChainRule:
 class RuleChainEngine:
     """Rule chain motoru. Analizor sonuclarini combines."""
 
-    # Built-in rule zincirleri
+    # Built-in rule chains
     BUILTIN_RULES = [
         ChainRule(
             rule_id="CRITICAL-SQL-CHURN",

@@ -33,7 +33,7 @@ CACHE_KEYS_NAME = "embed_keys.json"
 CACHE_VECS_NAME = "embed_cache.npy"
 SNIPPET_UZUNLUK = 120
 # Embedding source metni ust siniri (karakter). p95 chunk ~4.1K karakter;
-# 4096 kesim p99'u kapsar ve GPU activation bellegini sinirli holds.
+# The 4096 truncation covers p99 and keeps GPU activation memory bounded.
 EMBED_MAX_CHAR = 4096
 DAEMON_URL = "http://localhost:8091"
 DAEMON_TIMEOUT = 3  # sn — /health query
@@ -67,7 +67,7 @@ class FileRanker:
     # ------------------------------------------------------------------
 
     def _probe_daemon(self) -> Optional[Dict[str, Any]]:
-        """embed daemon :8091 sagligi — yukluyse health dict'i, yoksa None."""
+        """Health of the embed daemon on :8091 — a health dict when loaded, else None."""
         try:
             req = urllib.request.Request(DAEMON_URL + "/health", method="GET")
             with urllib.request.urlopen(req, timeout=DAEMON_TIMEOUT) as resp:
@@ -174,7 +174,7 @@ class FileRanker:
              istatistik: {chunk, ornek/new, sure_sn, source, model}}
 
         Raises:
-            FileNotFoundError: Metadata yoksa.
+            FileNotFoundError: when metadata is missing.
             RuntimeError: Embedding sources calismiyorsa.
         """
         t0 = time.time()

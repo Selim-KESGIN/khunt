@@ -2,7 +2,7 @@
 Embedding module — code vectorization.
 BGE-M3 (default) or any sentence-transformers model.
 
-RTX 5090'da BGE-M3: ~3 GB VRAM, batch=32, ~200 kod piece/sn.
+On the RTX 5090: BGE-M3 ~3 GB VRAM, batch=32, ~200 code pieces/s.
 """
 
 import logging
@@ -10,12 +10,16 @@ import os
 import time
 from typing import List, Optional
 
-# HuggingFace Hub telemetri ve uyarilarini kapat (offline proje)
+# Disable HuggingFace Hub telemetry and warnings (offline project)
 os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
 os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
 
 import numpy as np
-import torch
+
+try:
+    import torch
+except ImportError:  # torch is an optional dependency (embeddings extra)
+    torch = None  # type: ignore[assignment]
 
 from config import EmbedderConfig, get_config
 
@@ -23,9 +27,9 @@ logger = logging.getLogger(__name__)
 
 
 class CodeEmbedder:
-    """Kod embedding motoru.
+    """Code embedding engine.
 
-    BGE-M3 instruction-aware embedding uses.
+    Uses instruction-aware BGE-M3 embedding.
     Different instruction prefixes are applied for code and queries.
 
     Usage:
@@ -58,30 +62,30 @@ class CodeEmbedder:
         # _model ve _loaded zaten __new__'da ayarlandi
 
     def _load(self) -> None:
-        """Modeli lazy yukle. GPU yoksa CPU'ya otomatik fallback."""
+        """Load the model lazily. Fall back to CPU automatically when no GPU."""
         if self._loaded:
             return
         if os.getenv("LLM_DISABLED") == "1":
-            logger.info("LLM_DISABLED=1 — Embedder askiya alindi")
+            logger.info("LLM_DISABLED=1 — Embedder suspended")
             self._loaded = True
             return
         import torch
         from sentence_transformers import SentenceTransformer
 
-        # GPU kontrolu: CUDA yoksa CPU'ya gec
+        # GPU check: switch to CPU when CUDA is missing
         device = self.cfg.device
         if device == "cuda" and not torch.cuda.is_available():
-            logger.warning("CUDA bulunamadi, CPU moduna geciliyor")
+            logger.warning("CUDA not found, switching to CPU mode")
             device = "cpu"
 
         t0 = time.time()
-        logger.info(f"Embedding model yukleniyor: {self.cfg.model_name} @ {device}")
+        logger.info(f"loading embedding model: {self.cfg.model_name} @ {device}")
         self._model = SentenceTransformer(
             self.cfg.model_name,
             device=device,
         )
         self._loaded = True
-        logger.info(f"Model yuklendi ({time.time()-t0:.1f}s) | " f"device={device}, max_seq={self.cfg.max_seq_length}")
+        logger.info(f"model loaded ({time.time()-t0:.1f}s) | " f"device={device}, max_seq={self.cfg.max_seq_length}")
 
     def encode_code(
         self,
@@ -89,27 +93,27 @@ class CodeEmbedder:
         batch_size: Optional[int] = None,
         adaptive: bool = True,
     ) -> np.ndarray:
-        """Kod parcalarini vektorlestir.
+        """Vectorize code pieces.
 
         Args:
             texts: Kod metinleri listesi.
-            batch_size: Batch boyutu (None = config'den).
-            adaptive: True ise GPU VRAM'e gore batch boyutunu ayarla.
+            batch_size: Batch size (None = from config).
+            adaptive: If True, adjust batch size according to GPU VRAM.
 
         Returns:
             np.ndarray: (N, 1024) float32 vectors.
         """
         self._load()
         if self._model is None:
-            raise RuntimeError("Embedder askiyada (LLM_DISABLED=1)")
+            raise RuntimeError("Embedder suspended (LLM_DISABLED=1)")
         bs = batch_size or self.cfg.batch_size
 
         if adaptive and self.cfg.device == "cuda" and batch_size is None:
             try:
                 free_mem = torch.cuda.mem_get_info()[0] / (1024**3)  # GB
                 # BGE-M3: ~3GB model + batch memory. Safe: 1GB per 32 batch items
-                # max(1, ...) kritik: empty VRAM <0,03 GB iken int() 0 doner,
-                # encode(batch_size=0) ValueError atar (23-10 10:18 dogrulandi)
+                # max(1, ...) is critical: with <0.03 GB free VRAM int() returns 0,
+                # encode(batch_size=0) raises ValueError (verified 23-10 10:18)
                 safe_batch = max(1, min(bs, int(free_mem * 32)))
                 if safe_batch < bs:
                     logger.info(f"Adaptive batch: {bs} -> {safe_batch} " f"(free VRAM: {free_mem:.1f}GB)")
@@ -158,7 +162,7 @@ class CodeEmbedder:
         """
         self._load()
         if self._model is None:
-            raise RuntimeError("Embedder askiyada (LLM_DISABLED=1)")
+            raise RuntimeError("Embedder suspended (LLM_DISABLED=1)")
         prefixed = f"Represent this query for retrieving relevant code: {query}"
         vec = self._model.encode(  # type: ignore[attr-defined]
             [prefixed],
@@ -173,7 +177,7 @@ class CodeEmbedder:
         return 1024  # BGE-M3
 
     def unload(self) -> None:
-        """GPU bellegini temizle."""
+        """Clear GPU memory."""
         if self._model is not None:
             del self._model
             self._model = None

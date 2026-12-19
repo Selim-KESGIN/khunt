@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Comprehensive Project Report Generator.
-Tek komutla tum analizleri combining kapsamli report.
+A comprehensive report that combines all analyses in one command.
 
 Output formatlari:
   - Markdown (varsayilan)
@@ -36,7 +36,7 @@ logger = logging.getLogger(__name__)
 class ReportGenerator:
     """Kapsamli proje report olusturucu.
 
-    Tum analysis modullerini sirayla cagirir,
+    Calls all analysis modules in order,
     sonuclari combines, formatlanmis report uretir.
     """
 
@@ -58,7 +58,7 @@ class ReportGenerator:
     # ------------------------------------------------------------------
 
     def _is_cache_valid(self) -> bool:
-        """Cache durumunun valid olup olmadigini kontrol eder."""
+        """Checks whether the cache state is valid."""
         if not self._cache:
             return False
         try:
@@ -140,7 +140,7 @@ class ReportGenerator:
         # Stats asenkron olarak toplanir
         data["stats"] = await self._collect_stats_async()
 
-        # Digerleri senkron cagirilir (CPU-bound)
+        # The rest are called synchronously (CPU-bound)
         data["architecture"] = self._safe_call("_collect_arch")
         data["health"] = self._safe_call("_collect_health")
         data["bugs"] = self._safe_call("_collect_bugs")

@@ -44,13 +44,13 @@ _PROMPT_INJECTION_RE = re.compile("|".join(_PROMPT_INJECTION_PATTERNS), re.IGNOR
 
 
 def sanitize_user_input(query: str) -> str:
-    """Kullanici girdisini prompt injection'a karsi kontrol et.
+    """Check user input against prompt injection.
 
     Args:
         query: Kullanici query.
 
     Returns:
-        Temizlenmis query (boyle a tehdit yoksa orijinal).
+        The sanitized query (the original when no threat is present).
 
     Raises:
         PromptInjectionError: Injection pattern'i tespit edildiyse.
@@ -339,7 +339,7 @@ class PromptEngine:
         }
 
     def extract_json(self, response: str) -> Optional[Dict[str, Any]]:
-        """LLM yanitindan JSON cikarmaya calis (many asamali fallback)."""
+        """Try to extract JSON from the LLM response (multi-stage fallback)."""
         import re
 
         # 1. JSON code block
@@ -369,7 +369,7 @@ class PromptEngine:
 
         Kontroller:
           - Answer empty mu?
-          - JSON parse edilebiliyor mu? (JSON bekleniyorsa)
+          - Is the JSON parseable? (when JSON is expected)
           - Many short mi? (< 20 karakter)
           - Tekrar eden cumle var mi?
         """
@@ -407,5 +407,5 @@ class PromptEngine:
         }
 
     def list_templates(self) -> List[str]:
-        """Mevcut template isimlerini listele."""
+        """List the available template names."""
         return list(self.TEMPLATES.keys())

@@ -61,7 +61,7 @@ class Metrics:
         lines = []
         uptime = time.time() - self._start_time
 
-        # HELP ve TYPE aciklamalari
+        # HELP and TYPE descriptions
         lines.append("# HELP code_rag_uptime_seconds Server uptime in seconds.")
         lines.append("# TYPE code_rag_uptime_seconds gauge")
         lines.append(f"code_rag_uptime_seconds {uptime:.2f}")

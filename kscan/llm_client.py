@@ -81,7 +81,7 @@ class LLMClient:
         self._consecutive_failures = 0
         self._circuit_opened_at: float = 0
         if os.getenv("LLM_DISABLED") == "1":
-            logger.info("LLM_DISABLED=1 — LLM askiya alindi")
+            logger.info("LLM_DISABLED=1 — LLM suspended")
             return
         self._init_client()
 
@@ -205,7 +205,7 @@ class LLMClient:
         raise LLMConnectionError("LLM connection basarisiz")
 
     def _sanitize_input(self, query: str) -> str:
-        """Kullanici sorgusunu prompt injection ve tehlikeli kod kaliplarindan arindirir."""
+        """Sanitizes a user query against prompt injection and dangerous code patterns."""
         import re
 
         dangerous_patterns = [
@@ -322,7 +322,7 @@ class LLMClient:
                 logger.info(
                     f"Reasoning model tespit edildi: " f"reasoning={len(reasoning)} chars, content={len(answer)} chars"
                 )
-                # Content bossa, reasoning'i answer olarak kullan
+                # When content is empty, use the reasoning as the answer
                 if not answer.strip():
                     answer = reasoning.strip()
                 else:
@@ -355,7 +355,7 @@ class LLMClient:
             header += f" ({ch.get('language', '?')})\n"
 
             text = ch["text"]
-            # Fazla uzunsa kisalt
+            # Shorten when too long
             remaining = max_chars - total - len(header) - 20
             if remaining <= 0:
                 break

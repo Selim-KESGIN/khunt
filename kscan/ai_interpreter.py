@@ -9,7 +9,7 @@ Solution: Local LLM, tum reports birlestirip "CTO Assistant" like yorumlar.
 Uc output:
   1. Executive Summary — a one-page summary + health note for managers
   2. Hidden Killers — low-severity risks that would crash the system in production
-  3. Action Plan — onceliklendirilmis, somut duzeltme adimlari
+  3. Action Plan — prioritized, concrete fix steps
 
 Usage:
     interpreter = AIRiskInterpreter()
@@ -100,7 +100,7 @@ class AIRiskInterpreter:
     """Smart layer that interprets raw analyzer reports with an LLM.
 
     Pipeline'in sonunda Gatekeeper olarak calisir.
-    16 analizorun JSON ciktisini alir, LLM'e yorumlatir.
+    Takes the JSON output of 16 analyzers and has the LLM interpret it.
     """
 
     SYSTEM_PROMPT = (
@@ -298,7 +298,7 @@ class AIRiskInterpreter:
         )
 
     def _parse_response(self, response: str) -> Dict[str, Any]:
-        """LLM yanitindan JSON cikar (many asamali fallback)."""
+        """Extract JSON from the LLM response (multi-stage fallback)."""
         import re
 
         if not response:
@@ -339,7 +339,7 @@ class AIRiskInterpreter:
         warnings = summary.get("warnings", 0)
         avg_cvss = summary.get("avg_cvss", 0)
 
-        # Basit kurallarla summary uret
+        # Produce a summary with simple rules
         owasp_cats = reports.get("owasp", {}).get("categories", {})
         has_injection = "A3-Injection" in owasp_cats
         injection_count = owasp_cats.get("A3-Injection", 0)

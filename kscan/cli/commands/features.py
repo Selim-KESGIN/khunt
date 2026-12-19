@@ -44,7 +44,7 @@ def cmd_features(args: "argparse.Namespace") -> int:
 
         if args.deps:
             deps = fa.cross_feature_deps()
-            fmt.console.print("\n[bold]🔗 Feature Bagimliliklari[/bold]")
+            fmt.console.print("\n[bold]🔗 Feature dependencies[/bold]")
             for feat, dep_list in deps.items():
                 if dep_list:
                     fmt.console.print(f"  [cyan]{feat}[/cyan] → {', '.join(dep_list[:5])}")

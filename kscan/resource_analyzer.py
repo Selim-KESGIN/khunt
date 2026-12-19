@@ -80,7 +80,7 @@ class ResourceAnalyzer:
     Context manager, decorator ve manuel modda calisabilir.
     Tum finding'ler standart formatta (rule_id, severity, message, fix).
 
-    Feature Toggle: RESOURCE_ANALYZER_ENABLED=true degilse sifir overhead.
+    Feature toggle: zero overhead unless RESOURCE_ANALYZER_ENABLED=true.
     Production'da enable edilmezse hicbir olcum yapilmaz.
     """
 
@@ -111,7 +111,7 @@ class ResourceAnalyzer:
         self._peak_rss: float = 0.0
         self._peak_cache: float = 0.0
 
-        # Feature toggle: enabled degilse sifir overhead
+        # Feature toggle: zero overhead when disabled
         self._enabled = _FEATURE_ENABLED
         if not self._enabled:
             logger.debug("ResourceAnalyzer disabled. " "To enable: export RESOURCE_ANALYZER_ENABLED=true")
@@ -211,7 +211,7 @@ class ResourceAnalyzer:
             time.sleep(self.interval)
 
     def _take_snapshot(self, step_name: str = "") -> None:
-        """Anlik sistem durumunu save."""
+        """Save the current system state."""
         try:
             mem = self._process.memory_info()
             cpu = self._process.cpu_percent(interval=0.05)
@@ -397,7 +397,7 @@ class ResourceAnalyzer:
                     "severity": "info",
                     "message": (f"CPU doygunlugu: ortalama %{avg_cpu:.0f} " f"({len(self._snapshots)} ornekleme)"),
                     "fix": (
-                        "Paralel islemeyi gozden gecirin. "
+                        "Review the parallel processing. "
                         "threading yerine multiprocessing, "
                         "or split the operations into smaller pieces."
                     ),

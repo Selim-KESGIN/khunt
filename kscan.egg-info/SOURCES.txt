@@ -148,4 +148,5 @@ kscan/cli/commands/xref.py
 kscan/coding_rules/rules_schema.yaml
 kscan/scripts/scan_target.py
 tests/test_cli.py
+tests/test_i18n.py
 tests/test_smoke.py

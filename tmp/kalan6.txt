@@ -1,0 +1,26 @@
+kscan/sarif_export.py:1|"""SARIF 2.1.0 disari — full-scan raporunu standart forma cevirir.
+kscan/sarif_export.py:41|"""'/a/b.py:85' -> ('/a/b.py', 85); line yoksa 0."""
+kscan/sarif_export.py:66|# Proje kokundeki (file seviyesi olmayan) bulgularda relative URI empty kalir;
+kscan/scripts/scan_target.py:12|- OWASPScanner      (OWASP Top 10; BugScanner ciktilari uzerinde)
+kscan/scripts/scan_target.py:102|# OWASP: BugScanner ciktilari uzerinde (post-processor)
+kscan/self_consistency.py:103|"""LLM yanitindan kod blogunu cikar."""
+kscan/server.py:457|description="Uygulama health statusnu, LLM, Redis ve Tracing durumunu dondurur.",
+kscan/server.py:956|description="Self-perfect iyilestirme islemini arka planda baslatir.",
+kscan/server.py:1604|description="Domain plugin listesi ve durumlari.",
+kscan/server.py:1793|description="Active rule zincirini ve rule listesini dondurur.",
+kscan/smart_risk.py:50|"""Gecmis risk skorlarini yukle ve Bayesian prior hesapla."""
+kscan/strictness.py:64|properties.confidence eksikse finding korunur (old reports uyum).
+kscan/testgen.py:34|- Docstring'ten anlamli test isimleri
+kscan/testgen.py:269|"""Bagimliliklardan mock fixture suggestions."""
+kscan/validator.py:2|Refactoring Validator — LLM onerilerini dogrular.
+kscan/validator.py:26|"""LLM refaktoring onerilerini dogrulama motoru."""
+kscan/validator.py:44|"""Refaktoring onerisini tum kontrollerden gecir.
+kscan/validator.py:135|return True  # Error durumunda false positive verme
+kscan/validator.py:187|"""Suggested kodda missing import var mi? Orijinal kodda used isimleri referans al."""
+kscan/validator.py:194|# Orijinal kodda used tum isimleri topla (bunlar zaten import edilmis)
+kscan/validator.py:200|# Suggested kodda used new isimleri bul
+kscan/vector_store.py:115|"""Vektorleri ve metadata'lari add.
+kscan/vector_store.py:143|"""En yakin vektorleri ara.
+kscan/vector_store.py:179|# FAISS index (vector yoksa file yazilmasin: LLM'siz modda _index None kalir)
+kscan/xref.py:239|"""Same bagimliliklari paylasan similar functions bul.
+kscan/xref.py:318|"""A chunk'in ozetini cikar."""

@@ -6,7 +6,7 @@ from rag_engine import RAGEngine
 
 
 def cmd_status(args: argparse.Namespace) -> int:
-    """Sistem durumunu shows."""
+    """Shows the system status."""
     fmt = OutputFormatter()
     cfg = get_config()
     engine = RAGEngine()

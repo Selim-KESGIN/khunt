@@ -15,9 +15,9 @@ Fazlar:
 Parameter compatibility (how different input contracts are merged):
     - Without target (proje seviyesi) analizorler: dogrudan calistirilir.
     - owasp_scanner: fed inside the bug_scanner output pipeline.
-    - Target bazli analizorler: target, Faz 2'nin en riskli top-N fonksiyonundan
+    - Target-based analyzers: targets come from Phase 2's top-N riskiest functions
       otomatik secilir; kullanici target yazmaz.
-    - git_intel: target proje git deposu ise calisir; degilse report "could not run"
+    - git_intel: runs when the target project is a git repo; otherwise the report says "could not run"
       + returns with a reason (not a silent 0).
     - LLM analizorleri (ai_interpreter, self_consistency): KSCAN_LLM=1 ise calisir.
     - self_perfect: file Author; scan sirasinda otomatik is not run,
@@ -201,7 +201,7 @@ class FullScanSuite:
     # ------------------------------------------------------------------
 
     def _run_phase1(self) -> None:
-        # 10 independent analizor: cekirdek basina 1 task, bosalan cekirdege dinamik assignment
+        # 10 independent analyzers: 1 task per core, dynamic assignment to freed cores
         self._run_steps_parallel(
             [
                 ("bug_scanner", "_f1_bug_scanner"),
@@ -217,7 +217,7 @@ class FullScanSuite:
                 ("custom_rules", "_f1_custom_rules"),
             ]
         )
-        # owasp, bug_scanner ciktisini tuketir → paralel grup sonrasinda main in process
+        # owasp consumes bug_scanner output -> runs in the main process after the parallel group
         if "owasp_scanner" in self.skip:
             self._results["owasp_scanner"] = _skip()
         else:
@@ -475,8 +475,8 @@ class FullScanSuite:
             churn = gi.churn(top_n=10)
             authors = gi.author_stats()
             return _ok(
-                {"en_cok_degisen_dosya": churn, "yazar_istatistik": authors},
-                f"churn top10 + {len(yazarlar)} yazar",
+                {"most_changed_files": churn, "author_stats": authors},
+                f"churn top10 + {len(authors)} authors",
             )
         except Exception as e:
             return _fail(f"git analysis error: {e}")
@@ -593,7 +593,7 @@ class FullScanSuite:
     def _f3_rule_chain(self) -> Dict[str, Any]:
         from rule_chain import RuleChainEngine
 
-        # Varsayilan rule dosyasi (varsa) — yoksa not doner
+        # Default rule file (when present) — returns a note when missing
         candidates = [
             Path("lib/coding_rules/rules_chain.yaml"),
             Path("rules_chain.yaml"),
@@ -701,7 +701,7 @@ class FullScanSuite:
         """Metadata icerik hash'i + rule kitapligi hash'i + skip listesi.
 
         E6: rule degisikligi (YAML adding/duzenleme) de key degistirir;
-        yoksa old rule findings cache'ten donerdi.
+        otherwise stale rule findings would come back from the cache.
         """
         import hashlib
 
@@ -768,7 +768,7 @@ class FullScanSuite:
     def _run_steps_parallel(self, steps: List[tuple]) -> None:
         """Analizorleri cekirdek basina 1 task olarak es zamanli runs.
 
-        Her (ad, metot_adi) cifti ayri running in process kosar; bosalan cekirdege
+        Each (name, method) pair runs in its own process; freed cores
         in order task dinamik olarak assigned (ProcessPoolExecutor kuyrugu).
         Skip'li analizorler main in process isaretlenir, havuza verilmez.
         """
@@ -801,7 +801,7 @@ class FullScanSuite:
         self._phase_timings[faz] = round(time.time() - t0, 1)
 
     def _envanter(self) -> Dict[str, Any]:
-        """26 resmi analizorun her birinin state (README §4 listesi)."""
+        """Status of each of the 26 official analyzers (README section 4 list)."""
         harita = {
             "reviewer": "cross_risk_5",
             "predictor": "cross_risk_5",

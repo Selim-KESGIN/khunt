@@ -336,7 +336,7 @@ class Insights:
         return results[:top_n]
 
     def docstring_coverage(self) -> Dict[str, Any]:
-        """Public fonksiyonlarda docstring kapsamini report."""
+        """Report docstring coverage of public functions."""
         if not self._loaded:
             return {}
         total = 0
@@ -412,7 +412,7 @@ class TrendAnalyzer:
     def get_complexity_trend(self, function_name: str, commits_back: int = 10) -> Dict[str, Any]:
         """Function son N commit'te complexity trendi.
 
-        Not: Tam git entegrasyonu yoksa, her commit'te complexity simule edilir.
+        Note: without full git integration, complexity is simulated per commit.
         Real trends require git_intel integration.
         """
         ch = None

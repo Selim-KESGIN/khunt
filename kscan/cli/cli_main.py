@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Code-RAG Pro — CLI Main Input Noktasi (dispatcher).
 
-Tum komutlar from here loads. Her komut grubu kendi modulinde
+All commands are loaded from here. Each command group lives in its own module
 defined here; registered via register_subparsers().
 """
 

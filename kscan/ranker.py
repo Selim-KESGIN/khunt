@@ -4,8 +4,8 @@ Improves search results using user feedback.
 
 Mekanizma:
   1. Kullanici search yapar
-  2. Sonuclardan birini "faydali" isaretler
-  3. Sistem o chunk'in ozelliklerini ogrenir
+  2. The user marks one of the results as "useful"
+  3. The system learns the features of that chunk
   4. Next searches similar chunk'lar yukseltilir
 
 Ogrenilen features:
@@ -124,7 +124,7 @@ class SmartRanker:
     # ------------------------------------------------------------------
 
     def rerank(self, results: List[Dict[str, Any]], query: str = "") -> List[Dict[str, Any]]:
-        """Sonuclari ogrenilmis agirliklarla again sirala.
+        """Re-rank the results with the learned weights.
 
         Args:
             results: Ham search sonuclari.
@@ -180,7 +180,7 @@ class SmartRanker:
     # ------------------------------------------------------------------
 
     def _extract_keywords(self, text: str, top_n: int = 10) -> List[str]:
-        """Metinden key kelimeleri cikar."""
+        """Extract keywords from the text."""
         import re
 
         words = re.findall(r"[a-zA-Z_]{3,}", text.lower())

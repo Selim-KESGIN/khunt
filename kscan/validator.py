@@ -1,5 +1,5 @@
 """
-Refactoring Validator — LLM onerilerini dogrular.
+Refactoring Validator — validates LLM suggestions.
 Faz 1: Halusinasyon azaltma.
 
 Kontroller:
@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 
 class RefactoringValidator:
-    """LLM refaktoring onerilerini dogrulama motoru."""
+    """Validation engine for LLM refactoring suggestions."""
 
     def __init__(self) -> None:
         self._bug_scanner: Optional[Any] = None
@@ -41,7 +41,7 @@ class RefactoringValidator:
     # ------------------------------------------------------------------
 
     def validate(self, original_code: str, suggested_code: str, file_imports: str = "") -> Dict[str, Any]:
-        """Refaktoring onerisini tum kontrollerden gecir.
+        """Run a refactoring suggestion through all checks.
 
         Args:
             original_code: Orijinal function kodu.
@@ -132,7 +132,7 @@ class RefactoringValidator:
             return sugg_bugs <= orig_bugs
         except Exception as e:
             logger.warning(f"Bug scanner error: {e}")
-            return True  # Error durumunda false positive verme
+            return True  # do not raise false positives on errors
 
     # ------------------------------------------------------------------
     # Rule 3: Behavior Preservation
@@ -184,20 +184,20 @@ class RefactoringValidator:
 
     @staticmethod
     def _check_imports(original_code: str, suggested_code: str) -> bool:
-        """Suggested kodda missing import var mi? Orijinal kodda used isimleri referans al."""
+        """Are there missing imports in the suggested code? Uses names from the original code."""
         try:
             orig_tree = ast.parse(original_code)
             sugg_tree = ast.parse(suggested_code)
         except SyntaxError:
             return False
 
-        # Orijinal kodda used tum isimleri topla (bunlar zaten import edilmis)
+        # collect all names used in the original code (they are already imported)
         orig_names = set()
         for node in ast.walk(orig_tree):
             if isinstance(node, ast.Name):
                 orig_names.add(node.id)
 
-        # Suggested kodda used new isimleri bul
+        # find the new names used in the suggested code
         for node in ast.walk(sugg_tree):
             if isinstance(node, ast.Name) and node.id not in orig_names:
                 # Only large harfle baslayan new names potansiyel missing import

@@ -47,7 +47,7 @@ class SmartRiskModel:
         self._bayes_priors: Dict[str, Tuple[float, int]] = {}
 
     def load_history(self, path: str = HISTORY_PATH) -> bool:
-        """Gecmis risk skorlarini yukle ve Bayesian prior hesapla."""
+        """Load past risk scores and compute the Bayesian prior."""
         try:
             p = Path(path)
             if p.exists():

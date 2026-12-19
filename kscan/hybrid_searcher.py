@@ -8,7 +8,7 @@ Pipeline:
     1. Query → BM25 search → top 50 candidate
     2. Query → BGE-M3 encode → FAISS cosine → top 50 candidate
     3. RRF: score = Σ 1/(k + rank_i), k=60
-    4. RRF skoruna gore sirala → top-k
+    4. Sort by RRF score → top-k
 
 Usage:
     from bm25_index import BM25Index
@@ -136,7 +136,7 @@ class HybridSearcher:
             rrf = rrf_scores[idx][0] + 1.0 / (self.rrf_k + rank + 1)
             rrf_scores[idx] = (rrf, rrf_scores[idx][1], vm["score"])
 
-        # RRF skoruna gore sirala
+        # Sort by RRF score
         sorted_items = sorted(rrf_scores.items(), key=lambda x: x[1][0], reverse=True)
 
         # Sonuclari create

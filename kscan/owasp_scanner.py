@@ -1,6 +1,6 @@
 """
 OWASP Top 10 + CVSS Scanner — Faz 6.
-Guvenlik aciklarini OWASP kategorilerine gore siniflandirir,
+Classifies security vulnerabilities by OWASP categories,
 CVSS v3.1 base score hesaplar.
 
 Usage:
@@ -58,7 +58,7 @@ OWASP_CWE_MAP = {
     },
     "A7-Auth Failures": {
         "cwe_ids": ["CWE-287", "CWE-384", "CWE-798", "CWE-307", "CWE-613"],
-        "description": "Kimlik dogrulama ve oturum yonetimi hatalari",
+        "description": "authentication and session management failures",
     },
     "A8-Software Integrity": {
         "cwe_ids": ["CWE-502", "CWE-494", "CWE-829"],
@@ -141,7 +141,7 @@ class CVSSScorer:
         )
 
     def severity(self, score: float) -> str:
-        """CVSS skorundan severity belirle."""
+        """Determine the severity from a CVSS score."""
         if score >= 9.0:
             return "CRITICAL"
         elif score >= 7.0:

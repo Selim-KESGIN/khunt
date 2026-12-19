@@ -1,13 +1,13 @@
 """
 BM25 Keyword Search Index.
-Vector aramasini (FAISS) keyword aramasiyla birlestirerek
+Combines vector search (FAISS) with keyword search
 hibrit search (hybrid search) saglar.
 
 Algoritma:
     1. BM25: keyword frekans + ters dokuman frekansi (IDF)
     2. Vector: FAISS cosine similarity
     3. RRF Fusion: score = Σ 1/(k + rank_i), k=60
-    4. Final: RRF siralamasina gore top-k
+    4. Final: top-k by RRF ranking
 
 Bellek usage: ~1-5 MB / 10K chunk (only token index).
 
@@ -105,7 +105,7 @@ class BM25Index:
     # ------------------------------------------------------------------
 
     def search(self, query: str, top_k: int = 20) -> List[Tuple[int, float]]:
-        """BM25 skoruna gore en iyi k dokumani dondur.
+        """Return the best k documents by BM25 score.
 
         Args:
             query: Search query.
@@ -129,7 +129,7 @@ class BM25Index:
         return scores[:top_k]
 
     def _score(self, query_tokens: List[str], doc_tokens: List[str]) -> float:
-        """BM25 skorunu hesapla."""
+        """Compute the BM25 score."""
         score = 0.0
         doc_len = len(doc_tokens)
         dl_factor = 1 - self.b + self.b * (doc_len / max(self._avgdl, 1))

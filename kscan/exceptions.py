@@ -39,7 +39,7 @@ class RAGChunkError(RAGIndexError):
 
 
 class RAGEmbeddingError(RAGIndexError):
-    """Embedding modelinden kaynaklanan errors."""
+    """Errors originating from the embedding model."""
 
 
 # ============================================================
@@ -90,7 +90,7 @@ class PathTraversalError(RAGError):
 
 
 def validate_path(user_path: str, base_dir: Optional[str] = None) -> Path:
-    """Kullanici girdisinden gelen file yolunu path traversal'a karsi kontrol et.
+    """Check a file path coming from user input against path traversal.
 
     Args:
         user_path: Kullanici tarafindan gelen file yolu.

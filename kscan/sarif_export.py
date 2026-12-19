@@ -1,4 +1,4 @@
-"""SARIF 2.1.0 disari — full-scan raporunu standart forma cevirir.
+"""SARIF 2.1.0 export — converts the full-scan report to the standard format.
 
 For GitHub Code Scanning, CI gates and IDE integrations.
 Source deseni: loomscan --sarif (23-10-2026 karsilastirma).
@@ -38,7 +38,7 @@ _SEVERITY_MAP = {
 
 
 def _split_location(loc: str) -> Tuple[str, int]:
-    """'/a/b.py:85' -> ('/a/b.py', 85); line yoksa 0."""
+    """'/a/b.py:85' -> ('/a/b.py', 85); 0 when no line."""
     if ":" in loc:
         file, _, line = loc.rpartition(":")
         if line.isdigit():
@@ -63,7 +63,7 @@ def _normalize_finding(ad: str, f: Dict[str, Any], base_uri: str) -> Optional[Di
     if not rule or not mesaj:
         return None
 
-    # Proje kokundeki (file seviyesi olmayan) bulgularda relative URI empty kalir;
+    # For findings at the project root (not file-level) the relative URI stays empty;
     # o zaman absolute URI kullanilir ve uriBaseId verilmez (SARIF: uri empty olamaz).
     artifact: Dict[str, Any] = {"uri": file}
     if base_uri and file.startswith(base_uri):

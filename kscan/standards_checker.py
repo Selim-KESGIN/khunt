@@ -1152,7 +1152,7 @@ class ReviewProtocolChecker:
 
     @staticmethod
     def _collect_config_fields(tree: ast.AST) -> Dict[str, Set[str]]:
-        """AST'den Config siniflarinin alanlarini topla."""
+        """Collect Config class fields from the AST."""
         config_fields: Dict[str, Set[str]] = {}
         for node in ast.walk(tree):
             if not isinstance(node, ast.ClassDef):
@@ -1170,7 +1170,7 @@ class ReviewProtocolChecker:
 
 
 class _ConfigFieldCollector:
-    """Config sinifindan field isimlerini toplayan AST visitor."""
+    """AST visitor that collects field names from the Config class."""
 
     @staticmethod
     def collect(class_node: ast.ClassDef) -> Set[str]:

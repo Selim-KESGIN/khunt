@@ -5,7 +5,7 @@ Function ve file bazinda derinlemesine analysis yapar.
 Kontroller:
   - Cyclomatic complexity (CC > 15: error, CC > 10: warning — sektor benchmark)
   - Cognitive complexity (nesting + boolean ops + recursion)
-  - Missing docstring (public fonksiyonlarda)
+  - Missing docstring (on public functions)
   - Long parameter list (>7: warning, >5: info)
   - Deep nesting (>4: error, >3: warning)
   - Long function (>300: error, >200: warning, >100: info)
@@ -15,7 +15,7 @@ Kontroller:
   - God class detection (>15 metod)
   - Coupling density
 
-Esik Degerleri (Faz 2.2 — sektor benchmark: Google, Microsoft):
+Threshold values (Phase 2.2 — industry benchmarks: Google, Microsoft):
   THRESHOLDS = {
       cyclomatic_complexity:  warning=10, error=15
       cognitive_complexity:   warning=15, error=25
@@ -40,7 +40,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
-# Faz 2.2: Sektor benchmark esik degerleri (Google, Microsoft internal)
+# Phase 2.2: industry benchmark thresholds (Google, Microsoft internal)
 THRESHOLDS = {
     "cyclomatic_complexity": {"warning": 10, "error": 15},
     "cognitive_complexity": {"warning": 20, "error": 35},

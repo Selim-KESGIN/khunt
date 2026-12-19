@@ -1,6 +1,6 @@
 """
 Dependency Graph Engine — dependency analysis with Rich Tree + networkx.
-Import zincirleri, call zincirleri, cls_name hiyerarsileri.
+Import chains, call chains, class hierarchies.
 
 Usage:
     dg = DepGraph()
@@ -110,7 +110,7 @@ class DepGraph:
         }
 
     def call_chain(self, func_name: str, max_depth: int = 3) -> Dict[str, Any]:
-        """A function cagiranlarin zincirini cikar.
+        """Extract the chain of callers for a function.
 
         Returns:
             Recursive {name, callers: [{name, file, callers: [...]}]}
@@ -207,7 +207,7 @@ class DepGraph:
     # ------------------------------------------------------------------
 
     def format_import_tree(self, module_name: str) -> str:
-        """Import agacini Rich Tree formatinda dondur."""
+        """Return the import tree in Rich Tree format."""
         tree = self.import_tree(module_name)
         if not tree or tree["total_references"] == 0:
             return f"'{module_name}' hicbir yerde import edilmiyor."
@@ -224,7 +224,7 @@ class DepGraph:
         return "\n".join(lines)
 
     def format_call_chain(self, func_name: str, max_depth: int = 3) -> str:
-        """Cagri zincirini Rich Tree formatinda dondur."""
+        """Return the call chain in Rich Tree format."""
         chain = self.call_chain(func_name, max_depth)
         return self._format_chain_node(chain, "")
 

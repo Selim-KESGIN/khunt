@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 class HealthDashboard:
     """Proje health gostergesi.
 
-    Tum analysis modullerini combines:
+    Combines all analysis modules:
       - reviewer, bug_scanner, patterns, depgraph, insights, git_intel
     Tek a Rich dashboard'da gorsellestirir.
     """
@@ -109,7 +109,7 @@ class HealthDashboard:
             }
 
     def _classify_complexity(self, cc: int) -> str:
-        """Karmasiklik skorunu siniflandir."""
+        """Classify the complexity score."""
         if cc <= 3:
             return "A (1-3)"
         if cc <= 7:

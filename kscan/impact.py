@@ -1,6 +1,6 @@
 """
 Change Impact Analyzer — "X'i degistirirsem ne kirilir?"
-Cagri grafi kullanarak degisikligin etki alanini (blast radius) hesaplar.
+Computes the blast radius of a change using the call graph.
 
 Analyses:
   - downstream: X'in cagirdigi tum functions (etkilenebilir)

@@ -18,7 +18,7 @@ def cmd_interpret(args: "argparse.Namespace") -> int:
     fmt = OutputFormatter()
     try:
 
-        # Tum analizor raporlarini topla
+        # Collect all analyzer reports
         fmt.print_info("📊 Analizor reports toplaniyor...")
 
         reports: Dict[str, Any] = {}

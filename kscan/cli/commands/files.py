@@ -22,9 +22,9 @@ def cmd_files(args: argparse.Namespace) -> int:
         fmt.print_error(str(e))
         return 1
     except RuntimeError as e:
-        if "askiyada" in str(e):
+        if "suspended" in str(e):
             fmt.print_error(
-                "Embedder askida: LLM katmani closed (C1 varsayilani). "
+                "Embedder suspended: the LLM layer is closed (C1 default). "
                 'For natural-language ranking: KSCAN_LLM=1 kscan files "question"'
             )
         else:

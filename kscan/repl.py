@@ -44,7 +44,7 @@ BANNER = (
 
 
 def _safe_query(query: str) -> str:
-    """Kullanici sorgusunu prompt injection'a karsi kontrol eder."""
+    """Checks a user query against prompt injection."""
     try:
         return sanitize_user_input(query)
     except PromptInjectionError:

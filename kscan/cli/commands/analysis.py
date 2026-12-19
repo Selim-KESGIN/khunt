@@ -625,7 +625,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
 def cmd_fullscan(args: argparse.Namespace) -> int:
     """Real full scan (26 analyzers).
 
-    `--fast` verilirse old 5 cross-risk analizor calisir.
+    When `--fast` is given, only the 5 legacy cross-risk analyzers run.
     quick-scan da bu function cagirir; o namespace'te top_n/output/skip
     may not be defined in that namespace -> fallback defaults via getattr.
     """
@@ -795,7 +795,7 @@ def cmd_fullscan(args: argparse.Namespace) -> int:
 def _diff_py_files(project: str, base_ref: str) -> list[str]:
     """<base_ref>..calisma-tree between degisen .py dosyalarinin absolute yolu.
 
-    Git deponu degilse error doner (None); degisiklik yoksa empty liste.
+    Returns an error (None) when not a git repo; an empty list when there are no changes.
     Untracked (new) files da kapsama alinir (pre-commit in terms of dogru).
     """
     import subprocess

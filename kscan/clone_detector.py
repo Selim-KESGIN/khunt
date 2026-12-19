@@ -4,7 +4,7 @@ Kopyala-yapistir kod tespiti, AST ve embedding tabanli.
 
 Clone tipleri:
   Type 1: Birebir same kod (whitespace difference haric)
-  Type 2: Same yapi, different var isimleri
+  Type 2: same structure, different variable names
   Semantic: Embedding cosine similarity > 0.95
 
 Usage:
@@ -106,7 +106,7 @@ class CloneDetector:
 
     @staticmethod
     def _normalize_vars(code: str) -> str:
-        """Variable/function isimlerini jenerik hale getir.
+        """Normalize variable/function names.
 
         Tum identifier'lari sirali olarak VAR_0, VAR_1, ... ile degistir.
         Boylece same yapidaki kodlar same hash'i alir.
@@ -167,7 +167,7 @@ class CloneDetector:
             return code
 
     def detect_type2(self, min_lines: int = 5) -> List[Dict[str, Any]]:
-        """Type-2 clone: same yapi, different var isimleri."""
+        """Type-2 clone: same structure, different variable names."""
         if not self._loaded:
             return []
 
@@ -194,7 +194,7 @@ class CloneDetector:
         for h, entries in hashes.items():
             if len(entries) >= 2:
                 # To avoid overlap with Type-1: the smallest matching instance's
-                # gercek kodu different olmali (var isimleri different)
+                # the real code must differ (variable names differ)
                 _unique_texts = set(  # noqa: F841
                     self._normalize_ws(ch.get("text", ""))
                     for ch in self._chunks

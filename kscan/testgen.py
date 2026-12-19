@@ -31,7 +31,7 @@ class TestGenerator:
       - Dosya bazli test module
       - At least 2 tests for each public function
       - Mock suggestions (imports'dan cikarim)
-      - Docstring'ten anlamli test isimleri
+      - Meaningful test names derived from docstrings
     """
 
     def __init__(self) -> None:
@@ -266,7 +266,7 @@ class TestGenerator:
         return "None"
 
     def _suggest_mocks(self, dependencies: List[str]) -> List[str]:
-        """Bagimliliklardan mock fixture suggestions."""
+        """Mock fixture suggestions from the dependencies."""
         mocks = []
         for dep in dependencies[:5]:
             dep_clean = dep.strip().lower()

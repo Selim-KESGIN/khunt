@@ -1,6 +1,6 @@
 """
 Feature-Based Code Quality Analyzer — Faz 4.
-Projeyi feature'lara (auth, api, db vb) bolup her birinin health raporunu cikarir.
+Splits the project into features (auth, api, db, etc.) and reports the health of each.
 
 Feature tespiti:
   1. Dizin yapisindan (auth/, api/, db/ like alt dizinler)

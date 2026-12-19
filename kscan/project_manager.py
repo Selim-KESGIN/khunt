@@ -217,7 +217,7 @@ class ProjectManager:
         return result
 
     def current_score(self) -> Dict[str, Any]:
-        """Active projenin skorunu dondur."""
+        """Return the score of the active project."""
         info = self.current()
         if not info:
             return {"error": "Aktif proje yok"}

@@ -1,6 +1,6 @@
 """
 Smart Refactoring Engine — Somut iyilestirme suggestions.
-Reviewer tarafindan tespit edilen sorunlara karsi aksiyon alinabilir
+Produces actionable suggestions for issues found by the reviewer
 refactoring suggestions uretir.
 
 Refactoring tipleri:
@@ -189,7 +189,7 @@ class RefactorEngine:
         return template_suggestions
 
     def _parse_llm_response(self, response: str, chunk: Dict[str, Any], func_name: str) -> List[RefactorSuggestion]:
-        """LLM yanitindan RefactorSuggestion listesi cikarir."""
+        """Extract a list of RefactorSuggestion from the LLM response."""
         import json as _json
         import re as _re
 
@@ -426,7 +426,7 @@ class RefactorEngine:
                     function_name=fn,
                     before=f"def {fn}(",
                     after=f"def {snake}(",
-                    explanation="PEP8: function isimleri snake_case olmalidir.",
+                    explanation="PEP8: function names must be snake_case.",
                     effort="low",
                 )
             ]
@@ -502,7 +502,7 @@ class RefactorEngine:
         return sorted(blocks, key=lambda b: b["lines"], reverse=True)
 
     def _extract_params(self, sig: str) -> List[str]:
-        """Function imzasindan parametre isimlerini cikar."""
+        """Extract parameter names from a function signature."""
         if "(" not in sig:
             return []
         inner = sig.split("(", 1)[1].rsplit(")", 1)[0]
