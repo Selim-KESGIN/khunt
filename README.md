@@ -99,6 +99,11 @@ kscan/
 - `git_intel` yalnız git depolarında; `trend` benchmark geçmişi ister.
 - LLM kapalıyken `ask`/`files`/`self-consistency` çalışmaz (dürüst hata verirler).
 
+## Lisans
+
+**MIT** — ücretsiz kullanım, değişiklik ve dağıtım serbest; tek şart **telif satırının
+(`Copyright (c) 2026 Selim Keskin`) korunmasıdır**. Ayrıntı: [`LICENSE`](LICENSE).
+
 ## Kaynak ve geçmiş
 
 Çekirdek: `_test_only` (code-rag-pro v9.1.0) → `lib/` kuratlı kopya.
