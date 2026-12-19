@@ -56,6 +56,9 @@ khunt = "khunt.entry:main"
 
 [project.urls]
 Homepage = "https://github.com/Selim-KESGIN/khunt"
+Source = "https://github.com/Selim-KESGIN/khunt"
+Issues = "https://github.com/Selim-KESGIN/khunt/issues"
+Changelog = "https://github.com/Selim-KESGIN/khunt/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 include = ["khunt*"]

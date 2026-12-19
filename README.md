@@ -2,6 +2,8 @@
 
 🇬🇧 English · 🇹🇷 [Türkçe](README.tr.md)
 
+**PyPI:** https://pypi.org/project/khunt/ · **GitHub:** https://github.com/Selim-KESGIN/khunt · **Issues:** https://github.com/Selim-KESGIN/khunt/issues
+
 **Intro.** Code-quality tools usually come in one of two flavors: either LLM-free and
 shallow (pattern matching), or LLM-powered but expensive, slow, and different on every
 run. khunt separates the two: 26 deterministic analyzers work on the AST and data flow
