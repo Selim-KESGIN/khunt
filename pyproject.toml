@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kscan"
+version = "2.0.0"
+description = "LLM-free code intelligence for Python: 26 deterministic analyzers, BM25 search, SARIF/CI integration, YAML rule library"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Selim Keskin" }]
+requires-python = ">=3.10"
+keywords = ["static-analysis", "code-quality", "sarif", "ci", "cli", "linter", "rag"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+    "faiss-cpu>=1.14",
+    "numpy>=1.26",
+    "pandas>=2.0",
+    "networkx>=3.0",
+    "rich>=13.0",
+    "rich-toolkit>=0.10",
+    "PyYAML>=6.0",
+    "python-dotenv>=1.0",
+    "GitPython>=3.2",
+    "Jinja2>=3.1",
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+    "pydantic>=2.5",
+    "scikit-learn>=1.4",
+]
+
+[project.optional-dependencies]
+# Semantic layer (BGE-M3 embeddings + visor). Scanning works without it.
+embeddings = [
+    "sentence-transformers>=5.6",
+    "transformers>=4.40",
+    "torch>=2.1",
+]
+
+[project.scripts]
+kscan = "kscan.cli.cli_main:main"
+
+[project.urls]
+Homepage = "https://github.com/Selim-KESGIN/kscan"
+
+[tool.setuptools.packages.find]
+include = ["kscan*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+"kscan.coding_rules" = ["*.yaml"]
+"kscan.data" = ["rules/*.yaml"]

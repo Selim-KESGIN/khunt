@@ -15,7 +15,7 @@ import pytest
 
 KOK = Path(__file__).resolve().parent.parent
 PY = sys.executable
-KSCAN = [PY, str(KOK / "kscan.py")]
+KSCAN = [PY, str(KOK / "kscan_cli.py")]
 
 
 def _calistir(*args: str) -> subprocess.CompletedProcess:

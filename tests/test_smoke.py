@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-KSCAN = Path(__file__).resolve().parent.parent / "kscan.py"
+KSCAN = Path(__file__).resolve().parent.parent / "kscan_cli.py"
 PY = sys.executable
 
 
@@ -95,7 +95,7 @@ def test_llmsiz_index_metadata_birikme() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         os.chdir(tmp)
         try:
-            sys.path.insert(0, str(KSCAN.parent / "lib"))
+            sys.path.insert(0, str(KSCAN.parent / "kscan"))
             os.environ["LLM_DISABLED"] = "1"
             from indexer import CodeIndexer  # noqa: PLC0415
 
@@ -136,7 +136,7 @@ def test_llmsiz_index_arama_zinciri() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         os.chdir(tmp)
         try:
-            sys.path.insert(0, str(KSCAN.parent / "lib"))
+            sys.path.insert(0, str(KSCAN.parent / "kscan"))
             os.environ["LLM_DISABLED"] = "1"
             from indexer import CodeIndexer  # noqa: PLC0415
 
@@ -156,21 +156,21 @@ def test_llmsiz_index_arama_zinciri() -> None:
             os.chdir(KSCAN.parent)
 
 
-def test_llm_politikasi() -> None:
+def test_llm_policy() -> None:
     """C1 regresyon: KSCAN_LLM=1 LLM katmanini acar; varsayilan kapali."""
     import os
 
     sys.path.insert(0, str(KSCAN.parent))
-    import kscan as kscan_mod  # noqa: PLC0415
+    import kscan_cli as kscan_mod  # noqa: PLC0415
 
     try:
         os.environ.pop("KSCAN_LLM", None)
         os.environ.pop("LLM_DISABLED", None)
-        assert kscan_mod.apply_llm_policy() == "kapali"
+        assert kscan_mod.apply_llm_policy() == "off"
         assert os.environ.get("LLM_DISABLED") == "1", "varsayilan kapali degil"
 
         os.environ["KSCAN_LLM"] = "1"
-        assert kscan_mod.apply_llm_policy() == "acik"
+        assert kscan_mod.apply_llm_policy() == "on"
         assert "LLM_DISABLED" not in os.environ, "KSCAN_LLM=1 iken LLM_DISABLED kaldi"
     finally:
         os.environ.pop("KSCAN_LLM", None)
@@ -192,7 +192,7 @@ def test_fullscan_skip_flag() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         os.chdir(tmp)
         try:
-            sys.path.insert(0, str(KSCAN.parent / "lib"))
+            sys.path.insert(0, str(KSCAN.parent / "kscan"))
             os.environ["LLM_DISABLED"] = "1"
             from analyzer_context import AnalyzerContext  # noqa: PLC0415
             from indexer import CodeIndexer  # noqa: PLC0415
