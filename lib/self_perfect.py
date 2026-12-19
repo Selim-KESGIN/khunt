@@ -1,3 +1,4 @@
+import os
 import ast
 import importlib.util
 import logging
@@ -16,7 +17,7 @@ from reviewer import CodeReviewer
 logger = logging.getLogger(__name__)
 
 PROJECT_DIR = Path(__file__).parent.resolve()
-BACKUP_DIR = Path("/home/gm/_project_backups")
+BACKUP_DIR = Path(os.getenv("KSCAN_BACKUP_DIR", "/home/gm/_project_backups"))
 DB_PATH = PROJECT_DIR / "data/lessons_learned.db"
 
 

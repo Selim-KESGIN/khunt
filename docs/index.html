@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kscan — LLM'siz kod istihbaratı</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3;
+    --dim:#8b949e; --accent:#3fb950; --accent2:#58a6ff; --code:#1c2128;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px}
+  header{padding:72px 0 48px;border-bottom:1px solid var(--border)}
+  .logo{font:700 56px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent)}
+  .logo span{color:var(--dim)}
+  .tag{margin-top:12px;font-size:20px;color:var(--dim)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:40px 0 0}
+  .stat{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:16px;text-align:center}
+  .stat b{display:block;font:700 28px/1 ui-monospace,monospace;color:var(--accent)}
+  .stat small{color:var(--dim)}
+  section{padding:56px 0;border-bottom:1px solid var(--border)}
+  h2{font-size:26px;margin-bottom:20px;color:var(--accent2)}
+  p{margin:10px 0;color:var(--text)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:18px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:18px}
+  .card h3{font-size:16px;color:var(--accent);margin-bottom:8px;font-family:ui-monospace,monospace}
+  .card p{font-size:14px;color:var(--dim);margin:0}
+  pre{background:var(--code);border:1px solid var(--border);border-radius:8px;padding:16px;overflow-x:auto;font:13px/1.6 ui-monospace,monospace;color:#c9d1d9;margin:14px 0}
+  code{font:13px ui-monospace,monospace;color:var(--accent2)}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  th,td{border:1px solid var(--border);padding:9px 12px;text-align:left}
+  th{background:var(--panel);color:var(--accent2)}
+  td code{color:var(--accent)}
+  .note{background:var(--panel);border-left:3px solid var(--accent);padding:14px 16px;border-radius:0 8px 8px 0;margin:18px 0;font-size:15px}
+  ul{margin:10px 0 10px 22px}
+  li{margin:6px 0}
+  footer{padding:36px 0;color:var(--dim);font-size:14px}
+  @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.logo{font-size:40px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo">kscan<span> ▱▱▱</span></div>
+  <p class="tag">LLM'siz kod istihbaratı — bir Python kod tabanını deterministik olarak tarar.</p>
+  <div class="stats">
+    <div class="stat"><b>26</b><small>analizör</small></div>
+    <div class="stat"><b>56+</b><small>alt komut</small></div>
+    <div class="stat"><b>0,7 sn</b><small>index (339 dosya)</small></div>
+    <div class="stat"><b>0,5 sn</b><small>önbellekli tam tarama</small></div>
+  </div>
+</header>
+
+<section>
+  <h2>Nedir?</h2>
+  <p><b>kscan</b>, kod kalite araçlarının (bug, OWASP, standart, kopya, etki analizi) LLM'siz bir arada çalışan hâlidir.
+  Aynı soruyu tekrar tekrar sormaz; AST ve veri akışı üzerinden <b>aynı kod → aynı sonuç</b> ilkesiyle çalışır.
+  Semantik anlama ihtiyaç duyarsan <code>KSCAN_LLM=1</code> ile bir LLM'e bağlanır — ama varsayılanı <b>yoktur</b>.</p>
+  <div class="grid">
+    <div class="card"><h3>bugs · owasp · standards</h3><p>33 BugScanner kuralı, OWASP Top 10, 25 standart kuralı; CWE etiketli bulgular.</p></div>
+    <div class="card"><h3>dataflow · cfg · xref</h3><p>Veri akışı, kontrol grafiği ve "bu fonksiyonu kim çağırıyor" haritaları.</p></div>
+    <div class="card"><h3>clones · impact · risk</h3><p>Birebir/yapısal kopya tespiti, blast-radius ve ağırlıklı+Bayesian risk skoru.</p></div>
+    <div class="card"><h3>architect · depgraph</h3><p>Katman ve mimari tespiti, import/çağrı grafiği, ölü kod ve kullanılmayan import.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Hızlı başlangıç</h2>
+  <pre>kscan index /abs/proje            # index kur (0,7 sn)
+kscan bugs /abs/proje             # bug taraması
+kscan full-scan /abs/proje        # 26 analizör, paralel (9-16 sn)
+kscan search "retry mantigi"      # BM25 arama
+kscan rules --list                # kural kitapligi
+kscan status                      # sistem durumu</pre>
+  <p>Hedef yollar mutlak verilir. Kod değişmedikçe ikinci tarama <b>0,5 sn</b> (içerik-hash önbelleği).</p>
+</section>
+
+<section>
+  <h2>CI / IDE entegrasyonu</h2>
+  <pre>kscan full-scan /abs/proje --sarif           # SARIF 2.1.0 → GitHub Code Scanning
+kscan full-scan /abs/proje --save-baseline   # referans kaydet
+kscan full-scan /abs/proje --baseline        # yalniz YENI sorunlari vurgula
+kscan full-scan /abs/proje --strictness 8    # yalniz guven 8-9 arasi bulgular
+kscan full-scan /abs/proje --base HEAD~1     # diff modu: yalniz degisen .py</pre>
+</section>
+
+<section>
+  <h2>LLM politikası</h2>
+  <div class="note">LLM varsayılan olarak <b>KAPALI</b>. Tarama LLM'siz, hızlı ve deterministiktir;
+  LLM yalnız istek üzerine (<code>KSCAN_LLM=1</code>) ve yalnız semantik işlerde çalışır.</div>
+  <pre>KSCAN_LLM=1 kscan ask "hata yönetimi nerede?"   # RAG sorusu
+KSCAN_LLM=1 kscan files "retry mantigi"         # dogal dilde dosya siralamasi</pre>
+  <p>Sunucu adresi <code>LLM_BASE_URL</code> ile verilir (varsayılan <code>http://localhost:8080/v1</code>).</p>
+</section>
+
+<section>
+  <h2>Kurallar koddur, veri olarak yazılır</h2>
+  <p>Yeni kural eklemek için kod değiştirmene gerek yok — <code>data/rules/*.yaml</code> yeter:</p>
+  <pre>- id: "MY-RULE-001"
+  severity: "warning"
+  type: "regex"
+  pattern: "eval\\("
+  message: "eval() kullanimi"</pre>
+</section>
+
+<section>
+  <h2>Performans (RTX 5090, 28 çekirdek — ölçülmüş)</h2>
+  <table>
+    <tr><th>İşlem</th><th>Süre</th></tr>
+    <tr><td><code>index</code> — 339 dosya / 2776 chunk</td><td>0,7 sn</td></tr>
+    <tr><td><code>full-scan</code> — 26 analizör, paralel</td><td>9-16 sn</td></tr>
+    <tr><td><code>full-scan</code> — kod değişmedi (önbellek)</td><td>0,5 sn</td></tr>
+    <tr><td><code>search</code> — BM25-only</td><td>~2 sn</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Bilinen sınırlar</h2>
+  <ul>
+    <li>Yalnız <b>Python</b> hedefler (index kapsamı <code>*.py</code>).</li>
+    <li><code>self-perfect</code> hedef dosyaları yeniden yazar; ayrı çalıştırılır.</li>
+    <li><code>git_intel</code> yalnız git depolarında; <code>trend</code> benchmark geçmişi ister.</li>
+    <li>LLM kapalıyken <code>ask</code> / <code>files</code> / <code>self-consistency</code> dürüst hata verir.</li>
+  </ul>
+</section>
+
+<footer>
+  Kaynak: code-rag-pro v9.1.0 kuratlı çekirdek · Yerel araç · Düzeltme geçmişi: <code>docs/kscan_duzeltme_gecmisi.md</code>
+</footer>
+
+</div>
+</body>
+</html>
