@@ -16,6 +16,8 @@ key uzayi degisir, old vectors otomatik invalid sayilir.
 Skorlama: cosinus benzerlik (vectors L2-normalize -> nokta carpim).
 Dosya score = o dosyanin chunk'lari icindeki MAKS score (en guclu eslesme);
 ek olarak top-3 chunk ortalamasi "tutarlilik" sinyali olarak raporlanir.
+
+Author: Selim Keskin
 """
 
 from __future__ import annotations

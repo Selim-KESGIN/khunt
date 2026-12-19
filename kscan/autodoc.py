@@ -14,6 +14,8 @@ Usage:
     docgen.load("./data/code_metadata.json")
     md = docgen.function_doc("generate")
     docgen.save_project_docs("./docs/")
+
+Author: Selim Keskin
 """
 
 import json

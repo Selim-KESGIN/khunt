@@ -9,6 +9,8 @@ Usage:
 
     chunk = CodeChunk(**raw_dict)  # Validates automatically
     chunks = validate_metadata(json_path)  # Validates entire file
+
+Author: Selim Keskin
 """
 
 from typing import Any, Dict, List

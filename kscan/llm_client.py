@@ -12,6 +12,8 @@ Retry + Circuit Breaker:
 Usage:
     client = LLMClient()
     answer = client.generate(prompt, context_chunks)
+
+Author: Selim Keskin
 """
 
 import logging

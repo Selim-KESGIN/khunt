@@ -30,6 +30,8 @@ Usage:
     report = rev.review_function("generate")
     report = rev.review_file("llm_client.py")
     report = rev.review_all()  # Tum projeyi tara
+
+Author: Selim Keskin
 """
 
 import json

@@ -6,6 +6,8 @@ Usage:
     gen = PDFReportGenerator()
     gen.collect()
     gen.save("report.pdf")
+
+Author: Selim Keskin
 """
 
 import logging

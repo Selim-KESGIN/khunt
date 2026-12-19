@@ -16,6 +16,8 @@ Usage:
     dash = HealthDashboard()
     dash.show()
     dash.export_json("health_report.json")
+
+Author: Selim Keskin
 """
 
 import json

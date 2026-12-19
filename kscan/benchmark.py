@@ -7,6 +7,8 @@ Usage:
     result = br.run("/path/to/project")
     br.save("benchmark_history.json")
     trend = br.trend()
+
+Author: Selim Keskin
 """
 
 import json

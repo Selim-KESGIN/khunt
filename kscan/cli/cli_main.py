@@ -3,6 +3,8 @@
 
 All commands are loaded from here. Each command group lives in its own module
 defined here; registered via register_subparsers().
+
+Author: Selim Keskin
 """
 
 import argparse

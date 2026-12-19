@@ -6,6 +6,8 @@ Usage:
     indexer = CodeIndexer()
     indexer.index("/path")                 # Tam index
     indexer.index("/path", incremental=True)  # Only degisenler
+
+Author: Selim Keskin
 """
 
 import json

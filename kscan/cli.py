@@ -2,6 +2,8 @@
 """Code-RAG Pro — CLI (ince dispatcher).
 
 All commands are split into modules under the `cli/commands/` package.
+
+Author: Selim Keskin
 """
 
 import sys

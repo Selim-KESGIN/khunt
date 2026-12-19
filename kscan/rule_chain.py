@@ -11,6 +11,8 @@ Usage:
     engine = RuleChainEngine()
     engine.load_rules("rules.yaml")
     findings = engine.evaluate(analyzer_context, "generate")
+
+Author: Selim Keskin
 """
 
 import json

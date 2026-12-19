@@ -16,6 +16,8 @@ Usage:
   profiles.create("myproject", "/path/to/project")
   profiles.switch("myproject")
   profiles.list()
+
+Author: Selim Keskin
 """
 
 import json

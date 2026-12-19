@@ -25,6 +25,8 @@ Usage:
   code-rag stats                   Index istatistikleri
   code-rag history                 Query history
   code-rag like <file>             Feedback
+
+Author: Selim Keskin
 """
 
 from cli import main as cli_main

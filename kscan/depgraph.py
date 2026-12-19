@@ -8,6 +8,8 @@ Usage:
     dg.import_tree("openai")        # Kim openai'i import ediyor?
     dg.call_chain("generate", 3)    # generate → ask → main chain
     dg.most_imported(10)            # En many import edilen modules
+
+Author: Selim Keskin
 """
 
 import json

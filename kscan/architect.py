@@ -19,6 +19,8 @@ Usage:
     arch.load("./data/code_metadata.json")
     print(arch.diagram())
     arch.export_dot("architecture.dot")
+
+Author: Selim Keskin
 """
 
 import json

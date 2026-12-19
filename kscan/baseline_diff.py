@@ -8,6 +8,8 @@ Karsilastirma key: (ruleId, uri, line) — line kayarlari new finding
 olarak gorunur (v1; beklenen, dokumante).
 
 Input/icip output: SARIF 2.1.0 (build_sarif output) — standart format.
+
+Author: Selim Keskin
 """
 
 from __future__ import annotations

@@ -12,6 +12,8 @@ Usage:
 CVSS v3.1 Base Score = min(Impact + Exploitability, 10)
   where Impact = 6.42 × ISC_base
   and Exploitability = 8.22 × AV × AC × PR × UI
+
+Author: Selim Keskin
 """
 
 import logging

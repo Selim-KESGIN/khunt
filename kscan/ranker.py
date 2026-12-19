@@ -18,6 +18,8 @@ Usage:
     ranker = SmartRanker()
     ranker.load_feedback()
     results = ranker.rerank(raw_results, query)
+
+Author: Selim Keskin
 """
 
 import json

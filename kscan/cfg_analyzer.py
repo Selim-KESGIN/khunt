@@ -8,6 +8,8 @@ Usage:
     analyzer.build(code)
     print(analyzer.complexity())      # McCabe E - N + 2P
     print(analyzer.find_dead_code())  # Ulasilamaz kod
+
+Author: Selim Keskin
 """
 
 import ast

@@ -12,6 +12,8 @@ Usage:
     df = DataFlowAnalyzer()
     df.analyze(code)
     issues = df.find_taint_flows()
+
+Author: Selim Keskin
 """
 
 import ast

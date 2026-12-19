@@ -21,6 +21,8 @@ Usage:
     patterns = pd.detect()
     for p in patterns:
         print(f"{p['pattern']}: {p['location']}")
+
+Author: Selim Keskin
 """
 
 import json

@@ -18,6 +18,8 @@ Usage:
     report = gi.blame("generate")
     report = gi.history("generate")
     report = gi.changelog("HEAD~10..HEAD")
+
+Author: Selim Keskin
 """
 
 import logging

@@ -1,14 +1,21 @@
-"""Code-RAG Pro — CLI Paket Module.
+"""Code-RAG Pro — CLI package module.
 
 Commands are split into modules under the `cli.commands` subpackage.
+
+Author: Selim Keskin
 """
 
 from typing import Any, List, Optional
 
-__version__ = "2.0.0"
+try:
+    from importlib.metadata import version as _version
+
+    __version__ = _version("kscan")
+except Exception:
+    __version__ = "0.1.0"
 
 # Lazy imports — to avoid top-level import cost
-# Functions only cagrildiginda loads
+# Functions are only loaded when called
 
 
 def create_parser() -> Any:

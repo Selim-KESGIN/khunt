@@ -14,6 +14,8 @@ Usage:
         engine.index(path)
     runner = ParallelRunner()
     results = runner.run_all(func_name)
+
+Author: Selim Keskin
 """
 
 import logging

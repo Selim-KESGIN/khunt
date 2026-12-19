@@ -13,6 +13,8 @@ Usage:
         with create_span("search.query"):
             results = engine.search(query)
             return results
+
+Author: Selim Keskin
 """
 
 import logging

@@ -29,6 +29,8 @@ Token Blacklist:
 Rate Limiting:
   - Varsayilan: 100 istek / dakika / IP
   - Ortam var: RATE_LIMIT_REQUESTS, RATE_LIMIT_WINDOW
+
+Author: Selim Keskin
 """
 
 import hashlib

@@ -13,6 +13,8 @@ Usage:
     clones = cd.detect_type1()
     clones = cd.detect_type2()
     similar = cd.find_semantic_similar("generate", top_n=5)
+
+Author: Selim Keskin
 """
 
 import ast

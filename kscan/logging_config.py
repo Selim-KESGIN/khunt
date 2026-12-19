@@ -13,6 +13,8 @@ Usage:
 
     # With JSON format:
     setup_logging(level="INFO", json_format=True)
+
+Author: Selim Keskin
 """
 
 import json

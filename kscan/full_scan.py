@@ -29,6 +29,8 @@ Parameter compatibility (how different input contracts are merged):
 Usage:
     suite = FullScanSuite("/abs/proje", top_n=10)
     report = suite.run()
+
+Author: Selim Keskin
 """
 
 from __future__ import annotations

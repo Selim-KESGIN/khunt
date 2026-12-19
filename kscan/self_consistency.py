@@ -12,6 +12,8 @@ Usage:
     from self_consistency import SelfConsistentRefactor
     scr = SelfConsistentRefactor(llm_client)
     result = scr.suggest_with_consistency(code, target_func)
+
+Author: Selim Keskin
 """
 
 import logging

@@ -15,6 +15,8 @@ Usage:
     bm25 = BM25Index()
     bm25.index(chunks)
     results = bm25.search("authentication middleware", top_k=20)
+
+Author: Selim Keskin
 """
 
 import logging

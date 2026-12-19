@@ -11,6 +11,8 @@ Usage:
     mgr.switch("my-project")
     score = mgr.current_score()
     comparison = mgr.compare(["proj1", "proj2"])
+
+Author: Selim Keskin
 """
 
 import json

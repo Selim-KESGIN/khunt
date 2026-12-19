@@ -15,6 +15,8 @@ Usage:
     registry = get_registry()
     registry.register(LegalAnalyzer())
     registry.enable("legal")
+
+Author: Selim Keskin
 """
 
 import logging

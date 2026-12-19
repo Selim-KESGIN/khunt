@@ -13,6 +13,8 @@ Usage:
     hotspots = ins.hotspots(top_n=10)
     summary = ins.summary()
     risks = ins.risk_assessment()
+
+Author: Selim Keskin
 """
 
 import json

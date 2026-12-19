@@ -9,6 +9,8 @@ Metrikler:
   - code_rag_request_duration_seconds (histogram) — Answer sureleri
   - code_rag_index_size            (gauge) — Index boyutu
   - code_rag_cache_hit_rate        (gauge) — Cache hit oran
+
+Author: Selim Keskin
 """
 
 import logging

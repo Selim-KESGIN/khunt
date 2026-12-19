@@ -14,6 +14,8 @@ Usage:
 
 Source: _test_only (code-rag-pro v9.1.0) -> kscan/ (curated copy).
 Data:   /home/gm/_kscan/data/ (relative ./data/ defaults resolve here).
+
+Author: Selim Keskin
 """
 
 from __future__ import annotations

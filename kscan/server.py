@@ -22,6 +22,8 @@ Baslatma:
   uvicorn server:app --host 0.0.0.0 --port 8001
   or:
   python server.py
+
+Author: Selim Keskin
 """
 
 import asyncio

@@ -16,6 +16,8 @@ Komutlar:
     history              Query history
     help                 Komut listesi
     quit / exit / Ctrl+D Cikis
+
+Author: Selim Keskin
 """
 
 import sys

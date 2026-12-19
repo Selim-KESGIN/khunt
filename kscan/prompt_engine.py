@@ -14,6 +14,8 @@ Usage:
     pe = PromptEngine()
     prompt = pe.build("code_review", context={"code": "...", "language": "python"})
     result = pe.ground_check(llm_response, metadata_chunks)
+
+Author: Selim Keskin
 """
 
 import json

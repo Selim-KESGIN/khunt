@@ -19,6 +19,8 @@ Usage:
         print(s.before)   # Mevcut kod (ilk 20 line)
         print(s.after)    # Suggested refactor
         print(s.explanation)
+
+Author: Selim Keskin
 """
 
 import json

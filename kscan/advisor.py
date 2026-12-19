@@ -15,6 +15,8 @@ Usage:
     advisor.load("./data/code_metadata.json")
     report = advisor.briefing()
     print(report)
+
+Author: Selim Keskin
 """
 
 import json

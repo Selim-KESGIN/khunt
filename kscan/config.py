@@ -5,6 +5,8 @@ Optimized for the RTX 5090 32 GB VRAM.
 Usage:
     from config import get_config
     cfg = get_config()
+
+Author: Selim Keskin
 """
 
 import os

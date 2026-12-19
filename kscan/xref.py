@@ -15,6 +15,8 @@ Usage:
     xref.load()  # Index'teki tum metadata'yi yukle
     results = xref.who_calls("generate")
     xref.print_callers("generate")
+
+Author: Selim Keskin
 """
 
 import json

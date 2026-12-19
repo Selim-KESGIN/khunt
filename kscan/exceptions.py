@@ -10,6 +10,8 @@ Usage:
         engine.index("/path")
     except RAGIndexError as e:
         logger.error(f"Indexleme error: {e}")
+
+Author: Selim Keskin
 """
 
 import os

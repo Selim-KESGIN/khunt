@@ -18,6 +18,8 @@ Usage:
     report.save("executive_summary.md")
 
 Entegrasyon: Pipeline'in sonunda Gatekeeper olarak calisir.
+
+Author: Selim Keskin
 """
 
 import json

@@ -13,6 +13,8 @@ Seviye haritasi (saydam ve deterministik):
     5  warning (other)
     3  info
     1  none / belirsiz
+
+Author: Selim Keskin
 """
 
 from __future__ import annotations

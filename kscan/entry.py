@@ -7,6 +7,8 @@ files into that project, so the working directory is pinned here:
 1. ``KSCAN_DATA``            — explicit override (wins over everything)
 2. source/editable checkout  — the tool home (parent of the package)
 3. wheel install             — ``$XDG_DATA_HOME/kscan`` or ``~/.local/share/kscan``
+
+Author: Selim Keskin
 """
 
 import os

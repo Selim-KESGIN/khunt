@@ -16,6 +16,8 @@ Usage:
     rp.load("./data/code_metadata.json")
     risk = rp.predict_function("generate")
     top10 = rp.top_risks(10)
+
+Author: Selim Keskin
 """
 
 import json

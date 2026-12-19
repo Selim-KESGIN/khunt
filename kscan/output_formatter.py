@@ -7,6 +7,8 @@ Usage:
     fmt.print_search_results(results)
     fmt.print_index_stats(stats)
     fmt.print_code_chunk(chunk)
+
+Author: Selim Keskin
 """
 
 import logging

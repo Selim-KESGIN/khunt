@@ -17,6 +17,8 @@ Usage:
 
     hybrid = HybridSearcher(bm25, store, embedder)
     results = hybrid.search("JWT authentication", top_k=10)
+
+Author: Selim Keskin
 """
 
 import gc

@@ -30,6 +30,8 @@ Usage:
     engine.load_builtin()
     engine.load_file("my_rules.json")
     findings = engine.scan(code, file_path="app.py")
+
+Author: Selim Keskin
 """
 
 import ast as ast_module

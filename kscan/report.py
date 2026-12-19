@@ -22,6 +22,8 @@ Usage:
   python report.py                     # Markdown output
   python report.py --format json       # JSON output
   python report.py --output report.md  # Dosyaya save
+
+Author: Selim Keskin
 """
 
 import json

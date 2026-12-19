@@ -14,6 +14,8 @@ Usage:
     registry.discover()
     registry.enable("legal")
     results = registry.analyze(code)
+
+Author: Selim Keskin
 """
 
 import logging

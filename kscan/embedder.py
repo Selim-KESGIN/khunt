@@ -3,6 +3,8 @@ Embedding module — code vectorization.
 BGE-M3 (default) or any sentence-transformers model.
 
 On the RTX 5090: BGE-M3 ~3 GB VRAM, batch=32, ~200 code pieces/s.
+
+Author: Selim Keskin
 """
 
 import logging

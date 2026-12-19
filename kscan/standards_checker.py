@@ -24,6 +24,8 @@ Review Protocol (code-review-protocol.md):
 
 Deviation Process:
   DEVIATION-001: unapproved violation    DEVIATION-002: malformed
+
+Author: Selim Keskin
 """
 
 import ast

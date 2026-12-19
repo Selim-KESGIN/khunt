@@ -1,5 +1,7 @@
 """
 Web Routes — a web UI for all code-analysis functions.
+
+Author: Selim Keskin
 """
 
 import json as _json

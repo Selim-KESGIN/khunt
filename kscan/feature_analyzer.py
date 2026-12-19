@@ -13,6 +13,8 @@ Usage:
     features = fa.detect_features()
     for f in features:
         print(fa.feature_health(f))
+
+Author: Selim Keskin
 """
 
 import json

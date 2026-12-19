@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kscan"
-version = "2.0.0"
+version = "0.1.0"
 description = "LLM-free code intelligence for Python: 26 deterministic analyzers, BM25 search, SARIF/CI integration, YAML rule library"
 readme = "README.md"
 license = { text = "MIT" }

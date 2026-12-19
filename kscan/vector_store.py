@@ -7,6 +7,8 @@ Usage:
     store.add(vectors, metadatas)
     results = store.search(query_vector, top_k=10)
     store.save()
+
+Author: Selim Keskin
 """
 
 import json

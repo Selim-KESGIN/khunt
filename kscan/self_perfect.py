@@ -1,3 +1,8 @@
+"""Self-perfect — self-healing code loop (LLM-assisted).
+
+Author: Selim Keskin
+"""
+
 import ast
 import importlib.util
 import logging

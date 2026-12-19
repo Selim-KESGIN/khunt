@@ -23,6 +23,8 @@ Usage:
     html = generator.render("executive", fmt="html")
     generator.save(html, "report.html")
     log = generator.audit_log()
+
+Author: Selim Keskin
 """
 
 import json

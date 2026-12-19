@@ -14,6 +14,8 @@ Usage:
     ia.load("./data/code_metadata.json")
     report = ia.analyze("generate")
     # → "generate degisirse 5 upstream, 3 downstream, risk: MEDIUM"
+
+Author: Selim Keskin
 """
 
 import json

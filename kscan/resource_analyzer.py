@@ -26,6 +26,8 @@ Usage (Feature Toggle — production'da sifir overhead):
     export RESOURCE_ANALYZER_ENABLED=true  # only test/benchmark'ta
 
 Entegrasyon: Mevcut finding formati, domain plugin, dashboard API.
+
+Author: Selim Keskin
 """
 
 import json

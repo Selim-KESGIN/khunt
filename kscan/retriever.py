@@ -5,6 +5,8 @@ Usage:
     retriever = CodeRetriever()
     retriever.load_index()
     results = retriever.search("auth middleware", method="hybrid")
+
+Author: Selim Keskin
 """
 
 import hashlib

@@ -22,6 +22,8 @@ Usage:
     scanner = BugScanner()
     scanner.load("./data/code_metadata.json")
     bugs = scanner.scan()
+
+Author: Selim Keskin
 """
 
 import ast

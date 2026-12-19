@@ -17,6 +17,8 @@ Usage:
     ctx.load()
     result = ctx.analyze("generate")
     print(ctx.combined_risk_score("generate"))
+
+Author: Selim Keskin
 """
 
 import json

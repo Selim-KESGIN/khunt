@@ -9,6 +9,8 @@ Usage:
     model = SmartRiskModel()
     model.load_history()
     score = model.evaluate(context_result, rule_findings)
+
+Author: Selim Keskin
 """
 
 import json

@@ -12,6 +12,8 @@ Usage:
     tg.load("./data/code_metadata.json")
     test_code = tg.generate("search")
     tg.generate_all("./tests/generated/")
+
+Author: Selim Keskin
 """
 
 import json

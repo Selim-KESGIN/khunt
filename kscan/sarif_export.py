@@ -12,6 +12,8 @@ Desteklenen analizorleri:
         {rule_id, severity, message, location, suggestion?}
 
 Other shapes are silently skipped (not an error — the known core is preserved).
+
+Author: Selim Keskin
 """
 
 from __future__ import annotations

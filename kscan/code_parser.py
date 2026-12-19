@@ -13,6 +13,8 @@ Her chunk'a zengin metadata adds:
 Usage:
     parser = CodeParser()
     chunks = parser.parse_file(Path("app.py"))
+
+Author: Selim Keskin
 """
 
 import ast

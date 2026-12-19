@@ -13,6 +13,8 @@ Usage:
     result = v.validate(original_code, suggested_code)
     if result["pass_rate"] >= 80:
         apply(suggested_code)
+
+Author: Selim Keskin
 """
 
 import ast

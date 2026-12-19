@@ -6,6 +6,8 @@ Usage:
     hist.save(query="auth middleware", results_count=5, method="hybrid", elapsed_ms=230)
     recent = hist.recent(limit=10)
     hist.replay(3)  # 3 numarali query tekrar et
+
+Author: Selim Keskin
 """
 
 import logging

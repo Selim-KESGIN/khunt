@@ -8,6 +8,8 @@ Usage:
     from services import get_services
     svcs = get_services()
     bugs = svcs.bug_scanner.summary()
+
+Author: Selim Keskin
 """
 
 from typing import Optional

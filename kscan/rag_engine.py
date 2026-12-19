@@ -7,6 +7,8 @@ Usage:
     engine.index("/path", incremental=True)
     engine.load_index()
     answer = engine.ask("How does auth work?", method="hybrid")
+
+Author: Selim Keskin
 """
 
 import logging

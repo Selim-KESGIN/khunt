@@ -6,6 +6,8 @@ Requires the watchdog library (optional dependency).
 Usage:
   python watch.py /path/to/project        # watch and auto-index
   python watch.py /path/to/project --debounce 5  # 5 s debounce
+
+Author: Selim Keskin
 """
 
 import logging
